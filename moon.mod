@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmuse"
 
-version = "0.2.1"
+version = "0.2.2"
 
 readme = "README.md"
 
@@ -72,16 +72,16 @@ description = "Talk to language models from MoonBit: one contract for chat, stre
 source = "src"
 
 import {
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moonfetch@0.2.1",
-  "moonbitstack/moonhttp@0.16.1",
-  "moonbitstack/moonasgi@0.11.3",
-  "moonbitstack/moonjson@0.5.1",
-  "moonbitstack/moonschema@0.3.1",
-  "moonbitstack/moonpug@0.2.1",
-  "moonbitstack/mooncat@0.21.1",
-  "moonbitstack/mooncrypt@0.5.2",
-  "moonbitstack/moontel@0.2.3",
-  "moonbitstack/moontoken@0.2.1",
-  "moonbitstack/moonnet@0.2.2",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moonfetch@0.2.2",
+  "moonbitstack/moonhttp@0.16.2",
+  "moonbitstack/moonasgi@0.11.4",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonschema@0.3.2",
+  "moonbitstack/moonpug@0.2.2",
+  "moonbitstack/mooncat@0.21.3",
+  "moonbitstack/mooncrypt@0.5.3",
+  "moonbitstack/moontel@0.2.4",
+  "moonbitstack/moontoken@0.2.2",
+  "moonbitstack/moonnet@0.2.3",
 }

@@ -87,25 +87,25 @@ async test "bedrock: chat signs the request and reads the answer" {
 ///|
 async test "bedrock: a streamed answer arrives as events" {
   let frames = Buffer()
-  frames.write_bytes(
+  frames.write_bytesview(
     encode_frame("messageStart", @utf8.encode("{\"role\":\"assistant\"}"))[:],
   )
-  frames.write_bytes(
+  frames.write_bytesview(
     encode_frame(
       "contentBlockDelta",
       @utf8.encode("{\"contentBlockIndex\":0,\"delta\":{\"text\":\"hel\"}}"),
     )[:],
   )
-  frames.write_bytes(
+  frames.write_bytesview(
     encode_frame(
       "contentBlockDelta",
       @utf8.encode("{\"contentBlockIndex\":0,\"delta\":{\"text\":\"lo\"}}"),
     )[:],
   )
-  frames.write_bytes(
+  frames.write_bytesview(
     encode_frame("messageStop", @utf8.encode("{\"stopReason\":\"end_turn\"}"))[:],
   )
-  frames.write_bytes(
+  frames.write_bytesview(
     encode_frame(
       "metadata",
       @utf8.encode("{\"usage\":{\"inputTokens\":4,\"outputTokens\":2}}"),

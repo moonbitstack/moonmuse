@@ -148,8 +148,8 @@ async fn Streaming::take(self : Streaming) -> String? raise @moonmuse.LlmError {
         data
       } else {
         let buf = Buffer()
-        buf.write_bytes(self.pending[:])
-        buf.write_bytes(data[:])
+        buf.write_bytesview(self.pending[:])
+        buf.write_bytesview(data[:])
         buf.to_bytes()
       }
       let cut = complete_prefix(joined[:])

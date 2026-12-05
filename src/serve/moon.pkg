@@ -47,6 +47,13 @@ import {
   "moonbitlang/async",
 } for "wbtest"
 
+// Work around upstream moonc v1.0.0-rc1 + moonbitlang/async@0.22.11 wasm-gc scheduler global type mismatch on async tests.
+
 options(
-  targets: { "stream_wbtest.mbt": [ "native" ] },
+  targets: {
+    "count_test.mbt": [ "native", "wasm", "js" ],
+    "langchain_wbtest.mbt": [ "native", "wasm", "js" ],
+    "serve_test.mbt": [ "native", "wasm", "js" ],
+    "stream_wbtest.mbt": [ "native" ],
+  },
 )

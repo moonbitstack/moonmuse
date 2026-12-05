@@ -51,7 +51,7 @@ pub fn form(
         "\"\r\n",
       )
       write_text(buffer, "Content-Type: " + kind + "\r\n\r\n")
-      buffer.write_bytes(data[:])
+      buffer.write_bytesview(data[:])
       write_text(buffer, "\r\n")
     }
     None => ()
@@ -92,5 +92,5 @@ fn boundary_of(
 ///|
 /// Append text as UTF-8 bytes.
 fn write_text(buffer : Buffer, text : String) -> Unit {
-  buffer.write_bytes(@utf8.encode(text)[:])
+  buffer.write_bytesview(@utf8.encode(text)[:])
 }

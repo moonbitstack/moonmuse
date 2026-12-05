@@ -44,10 +44,10 @@ test "bedrock: a frame split across two reads is one frame" {
   let reader = @bedrock.Reader::new()
   let first = b""
   let head = Buffer()
-  head.write_bytes(frame[0:7])
+  head.write_bytesview(frame[0:7])
   assert_eq(reader.push(head.to_bytes()).length(), 0)
   let tail = Buffer()
-  tail.write_bytes(frame[7:size])
+  tail.write_bytesview(frame[7:size])
   let frames = reader.push(tail.to_bytes())
   assert_eq(frames.length(), 1)
   assert_eq(frames[0].kind, "messageStop")
@@ -62,8 +62,8 @@ test "bedrock: two frames in one read are two frames" {
     @utf8.encode("{\"usage\":{\"inputTokens\":3}}"),
   )
   let joined = Buffer()
-  joined.write_bytes(first[:])
-  joined.write_bytes(second[:])
+  joined.write_bytesview(first[:])
+  joined.write_bytesview(second[:])
   let frames = @bedrock.Reader::new().push(joined.to_bytes())
   assert_eq(frames.length(), 2)
   assert_eq(frames[0].kind, "messageStart")

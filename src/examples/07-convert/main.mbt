@@ -67,6 +67,7 @@ fn rewrite(
 ///|
 /// The entry point the page calls. Never raises: a body the format cannot read comes back as
 /// `{ok: false, error}`, which is the shape the page shows under the pane that was edited.
+#export_name("convert")
 pub fn convert(
   source : String,
   target : String,

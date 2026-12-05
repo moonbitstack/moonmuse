@@ -3,7 +3,6 @@ import {
   "moonbitstack/moonmuse/fake",
   "moonbitstack/moonasgi/testing",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/async",
 }
 
 pkgtype(kind: "executable")

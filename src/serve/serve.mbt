@@ -98,7 +98,7 @@ pub fn serve(
           match event {
             HttpResponseStart(..) => break
             HttpRequest(body~, more_body~) => {
-              buf.write_bytes(body[:])
+              buf.write_bytesview(body[:])
               if !more_body {
                 break
               }

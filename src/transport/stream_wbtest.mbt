@@ -82,7 +82,7 @@ async test "stream: a frame arrives before the body ends" {
 /// A byte range as its own array, for a piece the transport has to send separately.
 fn slice(data : Bytes, start : Int32, end : Int32) -> Bytes {
   let buf = Buffer()
-  buf.write_bytes(data[start:end])
+  buf.write_bytesview(data[start:end])
   buf.to_bytes()
 }
 

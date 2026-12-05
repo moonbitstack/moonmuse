@@ -39,8 +39,8 @@ pub fn Reader::push(self : Reader, data : BytesView) -> Array[Frame] {
     data.to_owned()
   } else {
     let buffer = Buffer()
-    buffer.write_bytes(self.buf[:])
-    buffer.write_bytes(data[:])
+    buffer.write_bytesview(self.buf[:])
+    buffer.write_bytesview(data[:])
     buffer.to_bytes()
   }
   let frames = []
@@ -164,8 +164,8 @@ pub fn encode_frame(kind : String, payload : Bytes) -> Bytes {
   write_u32(out, header_bytes.length())
   let prelude = out.to_bytes()
   write_u32(out, crc32(prelude[:]))
-  out.write_bytes(header_bytes[:])
-  out.write_bytes(payload[:])
+  out.write_bytesview(header_bytes[:])
+  out.write_bytesview(payload[:])
   let so_far = out.to_bytes()
   write_u32(out, crc32(so_far[:]))
   out.to_bytes()
@@ -176,12 +176,12 @@ pub fn encode_frame(kind : String, payload : Bytes) -> Bytes {
 /// value. A string value is at most 65535 bytes, which the two-byte length says.
 fn write_header(out : Buffer, name : String, value : String) -> Unit {
   out.write_byte(name.length().to_byte())
-  out.write_bytes(@utf8.encode(name)[:])
+  out.write_bytesview(@utf8.encode(name)[:])
   out.write_byte(b'\x07')
   let size = value.length()
   out.write_byte(((size >> 8) & 0xFF).to_byte())
   out.write_byte((size & 0xFF).to_byte())
-  out.write_bytes(@utf8.encode(value)[:])
+  out.write_bytesview(@utf8.encode(value)[:])
 }
 
 ///|
