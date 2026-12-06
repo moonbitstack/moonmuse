@@ -401,7 +401,7 @@ TEMPLATE = """<!doctype html>
 <meta name="theme-color" id="theme-color" content="#F2EBDD">
 <meta name="description" content="Every public type, function, value and trait in moonmuse, grouped by package and generated from the source.">
 <title>API reference — moonmuse</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
