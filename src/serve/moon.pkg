@@ -34,13 +34,11 @@ import {
 import {
   "moonbitstack/moonasgi/client",
   "moonbitstack/moonasgi/testing",
-  "moonbitstack/mooncat",
   "moonbitstack/moonmuse/fake",
   "moonbitstack/moonmuse/openai",
   "moonbitstack/moonmuse/anthropic",
   "moonbitstack/moonmuse/gemini",
   "moonbitstack/moonmuse/ollama",
-  "moonbitstack/moonnet/tcp",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonjson",
   "moonbitstack/moonjson/json",
@@ -54,6 +52,5 @@ options(
     "count_test.mbt": [ "native", "wasm", "js" ],
     "langchain_wbtest.mbt": [ "native", "wasm", "js" ],
     "serve_test.mbt": [ "native", "wasm", "js" ],
-    "stream_wbtest.mbt": [ "native" ],
   },
 )

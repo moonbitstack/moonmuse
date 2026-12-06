@@ -34,6 +34,22 @@ pub fn Template::render(
 }
 
 ///|
+/// Render the template through any custom `TemplateEngine` implementation.
+pub fn Template::render_with(
+  self : Template,
+  values : Map[String, Json],
+  engine : &@spec.TemplateEngine,
+) -> String raise PromptError {
+  let ctx : Map[String, @spec.Value] = Map([])
+  for k, v in values {
+    ctx[k] = @spec.Value::of_json(v)
+  }
+  engine.render_source(self.source[:], ctx) catch {
+    error => raise PromptError::Render(error.to_string())
+  }
+}
+
+///|
 /// Render and wrap in a message of `role`.
 pub fn Template::message(
   self : Template,

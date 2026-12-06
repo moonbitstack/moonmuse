@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmuse"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -75,13 +75,12 @@ import {
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonfetch@0.2.2",
   "moonbitstack/moonhttp@0.16.2",
-  "moonbitstack/moonasgi@0.11.4",
+  "moonbitstack/moonasgi@0.12.0",
   "moonbitstack/moonjson@0.5.2",
   "moonbitstack/moonschema@0.3.2",
-  "moonbitstack/moonpug@0.2.2",
-  "moonbitstack/mooncat@0.21.3",
+  "moonbitstack/moonpug@0.3.0",
   "moonbitstack/mooncrypt@0.5.3",
-  "moonbitstack/moontel@0.2.4",
+  "moonbitstack/moontel@0.3.0",
   "moonbitstack/moontoken@0.2.2",
-  "moonbitstack/moonnet@0.2.3",
+  "moonbitstack/moonnet@0.3.0",
 }

@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 468 public declarations across 17 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 469 public declarations across 17 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -1029,7 +1029,7 @@
 <div class="name"><span class="kind">type</span>Template</div>
 <div class="body"><div class="sig">pub struct Template {
   source : String
-}</div><p>A prompt template.</p><div class="methods"><div class="sig">pub fn Template::message(Self, @moonmuse.Role, Map[String, @json.Json]) -&gt; @moonmuse.Message raise PromptError</div><p>Render and wrap in a message of <code>role</code>.</p><div class="sig">pub fn Template::new(String) -&gt; Self</div><p>A template from its source text.</p><div class="sig">pub fn Template::render(Self, Map[String, @json.Json]) -&gt; String raise PromptError</div><p>Render the template against <code>values</code>. A missing variable renders as the engine's default for it, which is what a template author expects.</p></div></div>
+}</div><p>A prompt template.</p><div class="methods"><div class="sig">pub fn Template::message(Self, @moonmuse.Role, Map[String, @json.Json]) -&gt; @moonmuse.Message raise PromptError</div><p>Render and wrap in a message of <code>role</code>.</p><div class="sig">pub fn Template::new(String) -&gt; Self</div><p>A template from its source text.</p><div class="sig">pub fn Template::render(Self, Map[String, @json.Json]) -&gt; String raise PromptError</div><p>Render the template against <code>values</code>. A missing variable renders as the engine's default for it, which is what a template author expects.</p><div class="sig">pub fn Template::render_with(Self, Map[String, @json.Json], &amp;@spec.TemplateEngine) -&gt; String raise PromptError</div><p>Render the template through any custom <code>TemplateEngine</code> implementation.</p></div></div>
 </div>
 <div class="item" id="prompt-PromptError">
 <div class="name"><span class="kind">error</span>PromptError</div>

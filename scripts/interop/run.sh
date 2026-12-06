@@ -5,8 +5,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 
-moon build src/examples/04-gateway --target native
-_build/native/debug/build/examples/04-gateway/04-gateway.exe &
+(cd integration/stream && moon build src/examples/04-gateway --target native)
+integration/stream/_build/native/debug/build/examples/04-gateway/04-gateway.exe &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 

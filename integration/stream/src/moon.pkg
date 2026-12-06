@@ -1,0 +1,15 @@
+import {
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonasgi/testing",
+  "moonbitstack/mooncat",
+  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/anthropic",
+  "moonbitstack/moonmuse/fake",
+  "moonbitstack/moonmuse/gemini",
+  "moonbitstack/moonmuse/ollama",
+  "moonbitstack/moonmuse/openai",
+  "moonbitstack/moonmuse/serve",
+  "moonbitstack/moonnet/tcp",
+  "moonbitlang/async",
+  "moonbitlang/core/encoding/utf8",
+} for "test"

@@ -67,7 +67,7 @@ fn request() -> @moonmuse.Request {
 
 ///|
 async test "stream: an OpenAI client reads the answer as it is produced" {
-  let app = serve(@fake.Fake::text("abcdefghij"), dialects=default_dialects())
+  let app = @serve.serve(@fake.Fake::text("abcdefghij"), dialects=@serve.default_dialects())
   with_gateway(app, async fn(port) {
     let base = "http://127.0.0.1:" + port.to_string() + "/v1"
     let client = @openai.Client::new(base~)
@@ -81,7 +81,7 @@ async test "stream: an OpenAI client reads the answer as it is produced" {
 
 ///|
 async test "stream: an Anthropic client reads the event sequence" {
-  let app = serve(@fake.Fake::text("abcdefghij"), dialects=[@anthropic.dialect])
+  let app = @serve.serve(@fake.Fake::text("abcdefghij"), dialects=[@anthropic.dialect])
   with_gateway(app, async fn(port) {
     let base = "http://127.0.0.1:" + port.to_string() + "/v1"
     let client = @anthropic.Client::new(base~)
@@ -95,7 +95,7 @@ async test "stream: an Anthropic client reads the event sequence" {
 
 ///|
 async test "stream: a Gemini client reads the answer from its own path" {
-  let app = serve(@fake.Fake::text("abcdefghij"), dialects=[@gemini.dialect])
+  let app = @serve.serve(@fake.Fake::text("abcdefghij"), dialects=[@gemini.dialect])
   with_gateway(app, async fn(port) {
     let base = "http://127.0.0.1:" + port.to_string() + "/v1beta"
     let client = @gemini.Client::new(base~)
@@ -109,7 +109,7 @@ async test "stream: a Gemini client reads the answer from its own path" {
 
 ///|
 async test "stream: an Ollama client reads the newline-delimited answer" {
-  let app = serve(@fake.Fake::text("abcdefghij"), dialects=[@ollama.dialect])
+  let app = @serve.serve(@fake.Fake::text("abcdefghij"), dialects=[@ollama.dialect])
   with_gateway(app, async fn(port) {
     let base = "http://127.0.0.1:" + port.to_string()
     let client = @ollama.Client::new(base~)
@@ -157,7 +157,7 @@ fn ollama_request() -> Bytes {
 /// converted unevenly would show it here as a different number of pieces or a different
 /// order, which is what "chunk for chunk" means.
 async test "stream: one request converts into the four formats chunk for chunk" {
-  let app = serve(@fake.Fake::text("abcdefghij"), dialects=[
+  let app = @serve.serve(@fake.Fake::text("abcdefghij"), dialects=[
     @openai.dialect, @anthropic.dialect, @gemini.dialect, @ollama.dialect,
   ])
   let client = @testing.Client::new(app)
@@ -191,7 +191,7 @@ async test "stream: one request converts into the four formats chunk for chunk" 
 /// A tool call split across frames, in every direction: the arguments arrive in pieces and
 /// have to come back as one call whose arguments are the JSON the model wrote.
 async test "stream: a tool call survives every conversion" {
-  let app = serve(@fake.Fake::calls("add", { "a": 2, "b": 3 }), dialects=[
+  let app = @serve.serve(@fake.Fake::calls("add", { "a": 2, "b": 3 }), dialects=[
     @openai.dialect, @anthropic.dialect, @gemini.dialect, @ollama.dialect,
   ])
   let client = @testing.Client::new(app)
