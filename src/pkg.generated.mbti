@@ -4,6 +4,7 @@ package "moonbitstack/moonmuse"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "moonbitstack/moonhttp/sse",
 }
 
 // Values
@@ -283,10 +284,8 @@ pub fn RouteKind::not_equal(Self, Self) -> Bool
 pub fn RouteKind::to_repr(Self) -> @debug.Repr
 
 pub struct Sse {
-  mut buf : String
-  mut event : String?
-  mut data : Array[String]
-  mut started : Bool
+  parser : @sse.Parser
+  mut idle : Bool
 }
 pub fn Sse::feed(Self, StringView) -> Array[Frame]
 pub fn Sse::finish(Self) -> Array[Frame]

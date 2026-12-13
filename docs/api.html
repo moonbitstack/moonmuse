@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 469 public declarations across 17 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 473 public declarations across 17 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -205,10 +205,8 @@
 <div class="item" id="Sse">
 <div class="name"><span class="kind">type</span>Sse</div>
 <div class="body"><div class="sig">pub struct Sse {
-  mut buf : String
-  mut event : String?
-  mut data : Array[String]
-  mut started : Bool
+  parser : @sse.Parser
+  mut idle : Bool
 }</div><p>A server-sent-events reader that takes the stream in whatever pieces the network delivers. A frame's fields may be split across two reads, and one read may carry several frames; the reader only dispatches at the blank line that ends a frame, so the boundaries of the transport never leak into the dialect.</p><div class="methods"><div class="sig">pub fn Sse::feed(Self, StringView) -&gt; Array[Frame]</div><p>Take one piece of the stream and return the frames it completed.</p><div class="sig">pub fn Sse::finish(Self) -&gt; Array[Frame]</div><p>Dispatch whatever a truncated stream left behind. A server that closes without the final blank line has still sent a complete frame.</p><div class="sig">pub fn Sse::is_idle(Self) -&gt; Bool</div><p>Whether a frame is in progress.</p><div class="sig">pub fn Sse::new() -&gt; Self</div><p>A reader with nothing buffered.</p></div></div>
 </div>
 <div class="item" id="Tool">
@@ -1085,13 +1083,19 @@
   clock : () -&gt; Int64
 }</div><p>A token bucket. <code>rate</code> is tokens per second and <code>burst</code> is the capacity.</p><div class="methods"><div class="sig">pub fn Limiter::new(Double, burst? : Double, clock? : () -&gt; Int64) -&gt; Self</div><p>A bucket that refills at <code>rate</code> tokens per second and holds <code>burst</code> of them.</p></div></div>
 </div>
+<div class="item" id="layers-Lru">
+<div class="name"><span class="kind">type</span>Lru</div>
+<div class="body"><div class="sig">pub struct Lru {
+  inner : @moonkart.Cache[String, @moonmuse.Reply]
+}</div><p>An LRU-evicting in-memory cache backed by <code>@moonkart.lru_cache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Lru::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Lru::put(Self, String, @moonmuse.Reply) -&gt; Unit</div></div></div>
+</div>
 <div class="item" id="layers-Memory">
 <div class="name"><span class="kind">type</span>Memory</div>
 <div class="body"><div class="sig">pub struct Memory {
   entries : Map[String, @moonmuse.Reply]
   mut order : Array[String]
   limit : Int32
-}</div><p>An in-memory cache with a fixed number of entries, oldest evicted first.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Memory::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Memory::new(limit? : Int32) -&gt; Self</div><p>A cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::put(Self, String, @moonmuse.Reply) -&gt; Unit</div><div class="sig">pub fn Memory::size(Self) -&gt; Int32</div><p>How many answers are held.</p></div></div>
+}</div><p>An in-memory cache with a fixed number of entries, oldest evicted first.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Memory::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Memory::lru(limit? : Int32) -&gt; Lru</div><p>Create an LRU cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::new(limit? : Int32) -&gt; Self</div><p>A cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::put(Self, String, @moonmuse.Reply) -&gt; Unit</div><div class="sig">pub fn Memory::size(Self) -&gt; Int32</div><p>How many answers are held.</p></div></div>
 </div>
 <div class="item" id="layers-Retry">
 <div class="name"><span class="kind">type</span>Retry</div>

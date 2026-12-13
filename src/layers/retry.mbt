@@ -30,14 +30,18 @@ pub let once : Retry = { attempts: 1, base_ms: 0, cap_ms: 0, factor: 1.0, }
 ///|
 /// The nominal wait before attempt number `attempt` (0 for the first retry).
 pub fn Retry::delay_ms(self : Retry, attempt : Int32) -> Int32 {
-  let mut wait = self.base_ms.to_double()
-  for i = 0; i < attempt; i = i + 1 {
-    wait = wait * self.factor
-  }
-  if wait > self.cap_ms.to_double() {
-    self.cap_ms
+  let bo = @moonward.Backoff::new(
+    base=@moondate.Span::new(millis=self.base_ms.to_int64()),
+    factor=self.factor,
+    cap=@moondate.Span::new(millis=self.cap_ms.to_int64()),
+    attempts=self.attempts,
+    jitter=@moonward.Jitter::Rigid,
+  )
+  let ms = (bo.delay(attempt + 1).total_seconds() * 1000.0 + 0.5).to_int()
+  if ms <= 0 {
+    0
   } else {
-    wait.to_int()
+    ms
   }
 }
 

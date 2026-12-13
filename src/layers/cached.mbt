@@ -54,6 +54,31 @@ pub impl Cache for Memory with fn put(self, key, reply) {
 pub extend Memory with Cache::{get, put}
 
 ///|
+/// An LRU-evicting in-memory cache backed by `@moonkart.lru_cache`.
+pub struct Lru {
+  inner : @moonkart.Cache[String, @moonmuse.Reply]
+}
+
+///|
+/// Create an LRU cache of at most `limit` answers.
+pub fn Memory::lru(limit~ : Int32 = 256) -> Lru {
+  { inner: @moonkart.lru_cache(cap=limit.to_int64()), }
+}
+
+///|
+pub impl Cache for Lru with fn get(self, key) {
+  self.inner.get(key)
+}
+
+///|
+pub impl Cache for Lru with fn put(self, key, reply) {
+  self.inner.set(key, reply)
+}
+
+///|
+pub extend Lru with Cache::{get, put}
+
+///|
 /// A provider that answers from `cache` when it can.
 pub struct Cached {
   inner : &@moonmuse.Provider

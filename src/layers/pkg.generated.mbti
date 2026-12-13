@@ -3,6 +3,7 @@ package "moonbitstack/moonmuse/layers"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonkart",
   "moonbitstack/moonmuse",
 }
 
@@ -64,12 +65,20 @@ pub struct Limiter {
 }
 pub fn Limiter::new(Double, burst? : Double, clock? : () -> Int64) -> Self
 
+pub struct Lru {
+  inner : @moonkart.Cache[String, @moonmuse.Reply]
+}
+pub fn Lru::get(Self, String) -> @moonmuse.Reply?
+pub fn Lru::put(Self, String, @moonmuse.Reply) -> Unit
+pub impl Cache for Lru
+
 pub struct Memory {
   entries : Map[String, @moonmuse.Reply]
   mut order : Array[String]
   limit : Int32
 }
 pub fn Memory::get(Self, String) -> @moonmuse.Reply?
+pub fn Memory::lru(limit? : Int32) -> Lru
 pub fn Memory::new(limit? : Int32) -> Self
 pub fn Memory::put(Self, String, @moonmuse.Reply) -> Unit
 pub fn Memory::size(Self) -> Int32

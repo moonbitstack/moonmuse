@@ -4,4 +4,5 @@
 import {
   "moonbitstack/moonjson",
   "moonbitstack/moonjson/json",
+  "moonbitstack/moonhttp/sse",
 }

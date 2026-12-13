@@ -3,6 +3,9 @@
 
 import {
   "moonbitstack/moonmuse",
+  "moonbitstack/moonward",
+  "moonbitstack/moonkart",
+  "moonbitstack/moondate",
   "moonbitlang/async",
   "moonbitstack/moonjson/json",
 }

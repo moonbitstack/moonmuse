@@ -4,107 +4,55 @@
 /// several frames; the reader only dispatches at the blank line that ends a frame, so
 /// the boundaries of the transport never leak into the dialect.
 pub struct Sse {
-  mut buf : String
-  mut event : String?
-  mut data : Array[String]
-  mut started : Bool
+  parser : @sse.Parser
+  mut idle : Bool
 }
 
 ///|
 /// A reader with nothing buffered.
 pub fn Sse::new() -> Sse {
-  { buf: "", event: None, data: [], started: false, }
+  { parser: @sse.Parser::new(raw=true), idle: true, }
 }
 
 ///|
 /// Take one piece of the stream and return the frames it completed.
 pub fn Sse::feed(self : Sse, chunk : StringView) -> Array[Frame] {
-  self.buf = self.buf + chunk.to_owned()
-  let frames = []
-  while true {
-    match self.buf.find("\n") {
-      None => break
-      Some(at) => {
-        let line = self.buf.exact_view(start=0, end=at).to_owned()
-        self.buf = self.buf.exact_view(start=at + 1).to_owned()
-        let line = strip_cr(line)
-        self.line(line, frames)
-      }
+  let events = self.parser.push(chunk)
+  self.idle = events.is_empty() && self.idle && chunk.trim() == ""
+  let out : Array[Frame] = []
+  for ev in events {
+    if !(ev.kind is None && ev.data == "" && ev.comment is Some(_)) {
+      out.push({ event: ev.kind, data: ev.data, })
     }
   }
-  frames
+  out
 }
 
 ///|
 /// Dispatch whatever a truncated stream left behind. A server that closes without the
 /// final blank line has still sent a complete frame.
 pub fn Sse::finish(self : Sse) -> Array[Frame] {
-  let frames = []
-  if self.buf != "" {
-    let line = strip_cr(self.buf)
-    self.buf = ""
-    self.line(line, frames)
+  let events = if self.idle {
+    self.parser.finish()
+  } else {
+    let a = self.parser.push("\n\n")
+    let b = self.parser.finish()
+    a + b
   }
-  self.dispatch(frames)
-  frames
+  self.idle = true
+  let out : Array[Frame] = []
+  for ev in events {
+    if !(ev.kind is None && ev.data == "" && ev.comment is Some(_)) {
+      out.push({ event: ev.kind, data: ev.data, })
+    }
+  }
+  out
 }
 
 ///|
 /// Whether a frame is in progress.
 pub fn Sse::is_idle(self : Sse) -> Bool {
-  !self.started && self.event is None && self.data.is_empty() && self.buf == ""
-}
-
-///|
-/// One line of the stream.
-fn Sse::line(self : Sse, line : String, frames : Array[Frame]) -> Unit {
-  if line == "" {
-    self.dispatch(frames)
-    return
-  }
-  if line.has_prefix(":") {
-    // A comment, which is also the keep-alive most servers send.
-    return
-  }
-  let (field, value) = match line.find(":") {
-    None => (line, "")
-    Some(at) => {
-      let rest = line.exact_view(start=at + 1).to_owned()
-      let value = if rest.has_prefix(" ") {
-        rest.exact_view(start=1).to_owned()
-      } else {
-        rest
-      }
-      (line.exact_view(start=0, end=at).to_owned(), value)
-    }
-  }
-  match field {
-    "event" => {
-      self.event = Some(value)
-      self.started = true
-    }
-    "data" => {
-      self.data.push(value)
-      self.started = true
-    }
-    _ =>
-      // `id` and `retry` do not change what a model stream means.
-      self.started = true
-  }
-}
-
-///|
-/// Emit the frame the accumulated fields describe, if any.
-fn Sse::dispatch(self : Sse, frames : Array[Frame]) -> Unit {
-  if self.event is None && self.data.is_empty() {
-    self.started = false
-    return
-  }
-  let data = self.data.join("\n")
-  frames.push({ event: self.event, data, })
-  self.event = None
-  self.data = []
-  self.started = false
+  self.idle
 }
 
 ///|
