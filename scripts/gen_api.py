@@ -51,6 +51,7 @@ GROUPS = [
     ),
     ("local", "A local engine", "An inference engine and a chat template behind the same contract.", ["local"]),
     ("observation", "Observation", "Traces and metrics under the OpenTelemetry GenAI names.", ["otel"]),
+    ("laws", "Laws", "Formally proved invariants for token budgets, retries, rate limits and fallback.", ["laws"]),
 ]
 
 # Added by `#derive`. They are public, but they are not what a reader came for.

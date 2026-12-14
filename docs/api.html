@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 473 public declarations across 17 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 477 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -86,6 +86,8 @@
           <li><a href="#pkg-local" style="padding-left:22px">local</a></li>
           <li><a href="#group-observation"><span class="n">›</span>Observation</a></li>
           <li><a href="#pkg-otel" style="padding-left:22px">otel</a></li>
+          <li><a href="#group-laws"><span class="n">›</span>Laws</a></li>
+          <li><a href="#pkg-laws" style="padding-left:22px">laws</a></li>
         </ol>
       </aside>
 
@@ -1393,6 +1395,27 @@
 <div class="item" id="otel-traced">
 <div class="name"><span class="kind">fn</span>traced</div>
 <div class="body"><div class="sig">pub fn traced(&amp;@moonmuse.Provider, @trace.Tracer, content? : Bool) -&gt; &amp;@moonmuse.Provider</div><p>Observe <code>provider</code> through <code>tracer</code>. Spans are named after the operation and the model, which is how the convention names them.</p></div>
+</div>
+</section>
+</div>
+<div class="group" id="group-laws"><div class="group-head"><h2>Laws</h2></div><p class="pkg-note">Formally proved invariants for token budgets, retries, rate limits and fallback.</p>
+<section class="pkg" id="pkg-laws">
+<div class="pkg-head"><h3>laws</h3><span class="path">moonbitstack/moonmuse/laws</span></div><p class="pkg-ref">Formal verification laws for moonmuse.</p>
+<div class="item" id="laws-fallback-index-in-range">
+<div class="name"><span class="kind">fn</span>fallback_index_in_range</div>
+<div class="body"><div class="sig">pub fn fallback_index_in_range(Int32, Int32) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-rate-limit-blocks-zero-tokens">
+<div class="name"><span class="kind">fn</span>rate_limit_blocks_zero_tokens</div>
+<div class="body"><div class="sig">pub fn rate_limit_blocks_zero_tokens(Int32, Int32) -&gt; Bool</div></div>
+</div>
+<div class="item" id="laws-retry-attempt-bounded">
+<div class="name"><span class="kind">fn</span>retry_attempt_bounded</div>
+<div class="body"><div class="sig">pub fn retry_attempt_bounded(Int32, Int32) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-token-budget-non-negative">
+<div class="name"><span class="kind">fn</span>token_budget_non_negative</div>
+<div class="body"><div class="sig">pub fn token_budget_non_negative(Int32, Int32) -&gt; Int32</div></div>
 </div>
 </section>
 </div>
