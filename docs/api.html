@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 477 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 488 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -1068,6 +1068,12 @@
   providers : Array[&amp;@moonmuse.Provider]
 }</div><p>A chain of providers tried in order.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Fallback::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
 </div>
+<div class="item" id="layers-Flight">
+<div class="name"><span class="kind">type</span>Flight</div>
+<div class="body"><div class="sig">pub struct Flight {
+  inner : @concurrent.FlightCache[String, @moonmuse.Reply]
+}</div><p>Singleflight + LRU cache layer backed by <code>moonkart/concurrent::FlightCache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Flight::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Flight::get_or_load(Self, String, (String) -&gt; @moonmuse.Reply) -&gt; (@moonmuse.Reply, Bool)</div><p>Lookup <code>key</code> or invoke <code>load(key)</code> once, returning <code>(reply, hit)</code>.</p><div class="sig">pub fn Flight::new(limit? : Int32) -&gt; Self</div><p>Create a <code>Flight</code> cache of at most <code>limit</code> replies.</p><div class="sig">pub fn Flight::put(Self, String, @moonmuse.Reply) -&gt; Unit</div><div class="sig">pub fn Flight::size(Self) -&gt; Int64</div><p>Number of cached replies currently held.</p></div></div>
+</div>
 <div class="item" id="layers-Limited">
 <div class="name"><span class="kind">type</span>Limited</div>
 <div class="body"><div class="sig">pub struct Limited {
@@ -1121,6 +1127,13 @@
 <div class="body"><div class="sig">pub struct Routed {
   routes : Map[String, &amp;@moonmuse.Provider]
 }</div><p>A table of prefixes to providers.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Routed::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Routed::prefixes(Self) -&gt; Array[String]</div><p>The prefixes this table knows, longest first.</p><div class="sig">pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+</div>
+<div class="item" id="layers-StreamHub">
+<div class="name"><span class="kind">type</span>StreamHub</div>
+<div class="body"><div class="sig">pub struct StreamHub {
+  queue : @chan.Mpmc[String]
+  cancel : @moonsync.CancelToken
+}</div><p>Bounded streaming chunk hub backed by <code>moonsync/chan::Mpmc</code> and <code>CancelToken</code>.</p><p class="impls">Implements <code>@moonsync.Closable</code></p><div class="methods"><div class="sig">pub fn StreamHub::drain_chunks(Self, max? : Int32) -&gt; Array[String]</div><p>Drain up to <code>max</code> queued chunks in FIFO order.</p><div class="sig">pub fn StreamHub::new(capacity? : Int32) -&gt; Self</div><p>Create a <code>StreamHub</code> with optional chunk queue <code>capacity</code>.</p><div class="sig">pub fn StreamHub::push_chunk(Self, String) -&gt; Bool</div><p>Push a streamed chunk without blocking. Returns <code>false</code> if cancelled, closed, or full.</p><div class="sig">pub fn StreamHub::token(Self) -&gt; @moonsync.CancelToken</div><p>Return the underlying <code>CancelToken</code> for downstream stream cancellation.</p></div></div>
 </div>
 <div class="item" id="layers-once">
 <div class="name"><span class="kind">let</span>once</div>

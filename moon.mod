@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmuse"
 
-version = "0.3.2"
+version = "0.3.3"
 
 readme = "README.md"
 
@@ -82,8 +82,9 @@ import {
   "moonbitstack/mooncrypt@0.5.3",
   "moonbitstack/moontel@0.3.6",
   "moonbitstack/moontoken@0.3.2",
-  "moonbitstack/moonnet@0.4.0",
-  "moonbitstack/moonward@0.3.3",
-  "moonbitstack/moonkart@0.2.3",
+  "moonbitstack/moonnet@0.4.1",
+  "moonbitstack/moonward@0.3.4",
+  "moonbitstack/moonkart@0.2.5",
+  "moonbitstack/moonsync@0.0.2",
   "moonbitstack/moondate@0.2.3",
 }

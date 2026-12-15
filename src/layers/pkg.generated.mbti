@@ -4,7 +4,10 @@ package "moonbitstack/moonmuse/layers"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonkart",
+  "moonbitstack/moonkart/concurrent",
   "moonbitstack/moonmuse",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/chan",
 }
 
 // Values
@@ -45,6 +48,16 @@ pub async fn Fallback::embed(Self, String, Array[String]) -> Array[Array[Double]
 pub async fn Fallback::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
 pub async fn Fallback::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
 pub impl @moonmuse.Provider for Fallback
+
+pub struct Flight {
+  inner : @concurrent.FlightCache[String, @moonmuse.Reply]
+}
+pub fn Flight::get(Self, String) -> @moonmuse.Reply?
+pub fn Flight::get_or_load(Self, String, (String) -> @moonmuse.Reply) -> (@moonmuse.Reply, Bool)
+pub fn Flight::new(limit? : Int32) -> Self
+pub fn Flight::put(Self, String, @moonmuse.Reply) -> Unit
+pub fn Flight::size(Self) -> Int64
+pub impl Cache for Flight
 
 pub struct Limited {
   inner : &@moonmuse.Provider
@@ -118,6 +131,16 @@ pub async fn Routed::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.
 pub fn Routed::prefixes(Self) -> Array[String]
 pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
 pub impl @moonmuse.Provider for Routed
+
+pub struct StreamHub {
+  queue : @chan.Mpmc[String]
+  cancel : @moonsync.CancelToken
+}
+pub fn StreamHub::drain_chunks(Self, max? : Int32) -> Array[String]
+pub fn StreamHub::new(capacity? : Int32) -> Self
+pub fn StreamHub::push_chunk(Self, String) -> Bool
+pub fn StreamHub::token(Self) -> @moonsync.CancelToken
+pub impl @moonsync.Closable for StreamHub
 
 // Type aliases
 
