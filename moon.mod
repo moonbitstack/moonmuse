@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmuse"
 
-version = "0.3.6"
+version = "0.4.0"
 
 readme = "README.md"
 
@@ -64,7 +64,6 @@ keywords = [
   "count-tokens",
   "audio",
   "transcription",
-  "moonbit",
 ]
 
 description = "Talk to language models from MoonBit: one contract for chat, streaming, tools and embeddings, with a subpackage per wire format."
@@ -81,7 +80,7 @@ import {
   "moonbitstack/moonpug@0.4.3",
   "moonbitstack/mooncrypt@0.5.5",
   "moonbitstack/moontel@0.3.8",
-  "moonbitstack/moontoken@0.3.5",
+  "moonbitstack/moontoken@0.3.6",
   "moonbitstack/moonnet@0.4.3",
   "moonbitstack/moonward@0.3.6",
   "moonbitstack/moonkart@0.2.8",

@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 488 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 512 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -95,6 +95,19 @@
 <div class="group" id="group-contract"><div class="group-head"><h2>The contract</h2></div><p class="pkg-note">The request, the reply, the two traits, and the event stream reader.</p>
 <section class="pkg" id="pkg-root">
 <div class="pkg-head"><h3>moonmuse</h3><span class="path">moonbitstack/moonmuse</span></div><p class="pkg-ref">The shared vocabulary: messages, requests, replies, the two contracts, and the server-sent-events reader every streaming client needs.</p>
+<div class="item" id="AudioModel">
+<div class="name"><span class="kind">trait</span>AudioModel</div>
+<div class="body"><div class="sig">pub(open) trait AudioModel {
+  async fn transcribe(Self, String, Bytes, mime~ : String) -&gt; String raise LlmError
+  async fn speech(Self, String, String, voice~ : String) -&gt; Bytes raise LlmError
+}</div><p>Standalone speech synthesis and transcription contract.</p></div>
+</div>
+<div class="item" id="BatchClient">
+<div class="name"><span class="kind">trait</span>BatchClient</div>
+<div class="body"><div class="sig">pub(open) trait BatchClient {
+  async fn submit_batch(Self, Array[String]) -&gt; String raise LlmError
+}</div><p>Standalone asynchronous batch job client contract.</p></div>
+</div>
 <div class="item" id="Counter">
 <div class="name"><span class="kind">trait</span>Counter</div>
 <div class="body"><div class="sig">pub(open) trait Counter {
@@ -119,6 +132,24 @@
   fn error(Self, LlmError) -&gt; (Int32, @json.Json)
 }</div><p>One vendor's wire format, read and written in the same place. The client half turns a <code>Request</code> into a <code>Call</code> and a body into a <code>Reply</code>; the server half turns a body into a <code>Request</code> and a <code>Reply</code> into a body. Because both halves live here, a gateway that speaks a format out cannot drift from the client that speaks it in.</p></div>
 </div>
+<div class="item" id="EmbedModel">
+<div class="name"><span class="kind">trait</span>EmbedModel</div>
+<div class="body"><div class="sig">pub(open) trait EmbedModel {
+  async fn embed_batch(Self, String, Array[String]) -&gt; Array[Array[Double]] raise LlmError
+}</div><p>Standalone vector embedding model contract (aligns with <code>moonrag.Embedder</code>).</p></div>
+</div>
+<div class="item" id="ImageModel">
+<div class="name"><span class="kind">trait</span>ImageModel</div>
+<div class="body"><div class="sig">pub(open) trait ImageModel {
+  async fn generate_image(Self, String, String, count~ : Int32) -&gt; Array[String] raise LlmError
+}</div><p>Standalone image generation contract.</p></div>
+</div>
+<div class="item" id="Moderator">
+<div class="name"><span class="kind">trait</span>Moderator</div>
+<div class="body"><div class="sig">pub(open) trait Moderator {
+  async fn flagged(Self, String, String) -&gt; Bool raise LlmError
+}</div><p>Standalone content moderation contract.</p></div>
+</div>
 <div class="item" id="Provider">
 <div class="name"><span class="kind">trait</span>Provider</div>
 <div class="body"><div class="sig">pub(open) trait Provider {
@@ -127,6 +158,12 @@
   async fn embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise LlmError
   async fn models(Self) -&gt; Array[ModelInfo] raise LlmError
 }</div><p>The one contract every model endpoint implements: a remote API, a local server, a scripted fake, or a layer wrapped around another provider. Swapping providers is a change to the constructor line, not to the calling code.</p></div>
+</div>
+<div class="item" id="RerankModel">
+<div class="name"><span class="kind">trait</span>RerankModel</div>
+<div class="body"><div class="sig">pub(open) trait RerankModel {
+  async fn rerank(Self, String, String, Array[String]) -&gt; Array[(Int32, Double)] raise LlmError
+}</div><p>Standalone cross-encoder document reranking contract.</p></div>
 </div>
 <div class="item" id="Assembly">
 <div class="name"><span class="kind">type</span>Assembly</div>
@@ -148,6 +185,20 @@
   query : Array[(String, String)]
   payload : Bytes?
 }</div><p>One HTTP request a dialect produced from a <code>Request</code> — verb, path, headers, body. A client only has to send it; nothing in it is provider-specific beyond what the dialect already decided.</p><div class="methods"><div class="sig">pub fn Call::bytes(String, String, String, Bytes) -&gt; Self</div><p>A call whose body is bytes rather than JSON: speech, a file, a form.</p><div class="sig">pub fn Call::field(Self, String, @json.Json) -&gt; Self</div><p>A copy of the body with one field added or replaced.</p><div class="sig">pub fn Call::header(Self, String, String) -&gt; Self</div><p>A copy with a header set, replacing any previous value of the same name.</p><div class="sig">pub fn Call::new(String, String, @json.Json) -&gt; Self</div><p>A call with the provider's JSON content type and no extra header.</p><div class="sig">pub fn Call::query(Self, String, String) -&gt; Self</div><p>A copy with a query parameter appended.</p><div class="sig">pub fn Call::streaming(Self) -&gt; Self</div><p>A copy that asks the endpoint to stream: the same body with <code>stream</code> set true. Every format this library speaks spells that field the same way, and a streamed request is otherwise the request it would have been.</p></div></div>
+</div>
+<div class="item" id="Capabilities">
+<div class="name"><span class="kind">type</span>Capabilities</div>
+<div class="body"><div class="sig">pub(all) struct Capabilities {
+  chat : Bool
+  stream : Bool
+  embed : Bool
+  rerank : Bool
+  audio : Bool
+  image : Bool
+  moderate : Bool
+  batch : Bool
+  responses : Bool
+}</div><p>Static capability descriptor advertising which optional role traits a backend implements.</p><div class="methods"><div class="sig">pub fn Capabilities::chat_only() -&gt; Self</div><p>Default chat+stream-only capability descriptor.</p></div></div>
 </div>
 <div class="item" id="Frame">
 <div class="name"><span class="kind">type</span>Frame</div>
@@ -481,6 +532,25 @@
   flagged_categories : Map[String, Double]
 }</div><p>What a moderation call found.</p></div>
 </div>
+<div class="item" id="openai-ResponsesReply">
+<div class="name"><span class="kind">type</span>ResponsesReply</div>
+<div class="body"><div class="sig">pub(all) struct ResponsesReply {
+  id : String
+  model : String
+  output_text : String
+}</div><p>Parsed reply summary from an OpenAI <code>/v1/responses</code> JSON payload.</p></div>
+</div>
+<div class="item" id="openai-ResponsesRequest">
+<div class="name"><span class="kind">type</span>ResponsesRequest</div>
+<div class="body"><div class="sig">pub(all) struct ResponsesRequest {
+  model : String
+  input : String
+  previous_response_id : String?
+  instructions : String?
+  max_output_tokens : Int32?
+  stream : Bool
+}</div><p>Request payload for OpenAI's stateful <code>/v1/responses</code> endpoint.</p><div class="methods"><div class="sig">pub fn ResponsesRequest::new(String, String, previous_response_id? : String, instructions? : String, max_output_tokens? : Int32, stream? : Bool) -&gt; Self</div><p>Create a minimal <code>/v1/responses</code> request.</p><div class="sig">pub fn ResponsesRequest::to_wire_json(Self) -&gt; @json.Json</div><p>Encode a [<code>ResponsesRequest</code>] to OpenAI wire JSON.</p></div></div>
+</div>
 <div class="item" id="openai-Wire">
 <div class="name"><span class="kind">type</span>Wire</div>
 <div class="body"><div class="sig">pub struct Wire {
@@ -605,6 +675,10 @@
 <div class="item" id="openai-content-json">
 <div class="name"><span class="kind">fn</span>content_json</div>
 <div class="body"><div class="sig">pub fn content_json(@moonmuse.Message) -&gt; @json.Json</div><p>The content of a message as OpenAI writes it: a plain string when it is all text, an array of typed parts when it carries images.</p></div>
+</div>
+<div class="item" id="openai-decode-responses-reply">
+<div class="name"><span class="kind">fn</span>decode_responses_reply</div>
+<div class="body"><div class="sig">pub fn decode_responses_reply(@json.Json) -&gt; ResponsesReply?</div><p>Decode a <code>/v1/responses</code> JSON response body into a [<code>ResponsesReply</code>].</p></div>
 </div>
 <div class="item" id="openai-embed-answer">
 <div class="name"><span class="kind">fn</span>embed_answer</div>
@@ -1022,6 +1096,10 @@
 <div class="name"><span class="kind">fn</span>repair</div>
 <div class="body"><div class="sig">pub fn repair(String) -&gt; String</div><p>The follow-up when a reply did not fit: the failure, then the same request.</p></div>
 </div>
+<div class="item" id="structured-repair-partial-json">
+<div class="name"><span class="kind">fn</span>repair_partial_json</div>
+<div class="body"><div class="sig">pub fn repair_partial_json(StringView) -&gt; String</div><p>Close any unclosed JSON string, trailing comma, array, or object in <code>partial</code> so it can be parsed safely during mid-stream rendering.</p></div>
+</div>
 </section>
 <section class="pkg" id="pkg-prompt">
 <div class="pkg-head"><h3>prompt</h3><span class="path">moonbitstack/moonmuse/prompt</span></div><p class="pkg-ref">Prompt templates, rendered by moonpug: the same Jinja syntax a web template uses.</p>
@@ -1061,6 +1139,13 @@
   inner : &amp;@moonmuse.Provider
   cache : &amp;Cache
 }</div><p>A provider that answers from <code>cache</code> when it can.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Cached::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+</div>
+<div class="item" id="layers-CostLedger">
+<div class="name"><span class="kind">type</span>CostLedger</div>
+<div class="body"><div class="sig">pub struct CostLedger {
+  limit : Double
+  mut spent : Double
+}</div><p>Cumulative spend ledger denominated in USD cents (or caller-chosen units).</p><div class="methods"><div class="sig">pub fn CostLedger::charge(Self, Double) -&gt; Unit raise @moonmuse.LlmError</div><p>Charge <code>cost</code> to the ledger, raising HTTP 429 <code>LlmError::Status</code> when the charge would exceed <code>limit</code>.</p><div class="sig">pub fn CostLedger::new(Double) -&gt; Self</div><p>Create a [<code>CostLedger</code>] capped at <code>limit</code> (must be non-negative).</p><div class="sig">pub fn CostLedger::remaining(Self) -&gt; Double</div><p>Remaining budget before hitting the cap.</p><div class="sig">pub fn CostLedger::spent(Self) -&gt; Double</div><p>Total amount charged so far.</p></div></div>
 </div>
 <div class="item" id="layers-Fallback">
 <div class="name"><span class="kind">type</span>Fallback</div>
@@ -1127,6 +1212,22 @@
 <div class="body"><div class="sig">pub struct Routed {
   routes : Map[String, &amp;@moonmuse.Provider]
 }</div><p>A table of prefixes to providers.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Routed::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Routed::prefixes(Self) -&gt; Array[String]</div><p>The prefixes this table knows, longest first.</p><div class="sig">pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+</div>
+<div class="item" id="layers-SemanticCache">
+<div class="name"><span class="kind">type</span>SemanticCache</div>
+<div class="body"><div class="sig">pub struct SemanticCache[V] {
+  entries : Array[SemanticEntry[V]]
+  threshold : Double
+  mut hits : Int32
+  mut misses : Int32
+}</div><p>In-memory cosine-similarity cache returning the closest cached value when similarity meets or exceeds <code>threshold</code>.</p></div>
+</div>
+<div class="item" id="layers-SemanticEntry">
+<div class="name"><span class="kind">type</span>SemanticEntry</div>
+<div class="body"><div class="sig">pub struct SemanticEntry[V] {
+  vector : Array[Double]
+  value : V
+}</div><p>Cached embedding entry pairing its vector representation with the stored reply.</p></div>
 </div>
 <div class="item" id="layers-StreamHub">
 <div class="name"><span class="kind">type</span>StreamHub</div>
@@ -1414,6 +1515,18 @@
 <div class="group" id="group-laws"><div class="group-head"><h2>Laws</h2></div><p class="pkg-note">Formally proved invariants for token budgets, retries, rate limits and fallback.</p>
 <section class="pkg" id="pkg-laws">
 <div class="pkg-head"><h3>laws</h3><span class="path">moonbitstack/moonmuse/laws</span></div><p class="pkg-ref">Formal verification laws for moonmuse.</p>
+<div class="item" id="laws-cost-ledger-monotone-bounded">
+<div class="name"><span class="kind">fn</span>cost_ledger_monotone_bounded</div>
+<div class="body"><div class="sig">pub fn cost_ledger_monotone_bounded(Int32, Int32, Int32) -&gt; Bool</div></div>
+</div>
+<div class="item" id="laws-delta-seq-monotonic">
+<div class="name"><span class="kind">fn</span>delta_seq_monotonic</div>
+<div class="body"><div class="sig">pub fn delta_seq_monotonic(Int32) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-dual-bucket-debit-non-negative">
+<div class="name"><span class="kind">fn</span>dual_bucket_debit_non_negative</div>
+<div class="body"><div class="sig">pub fn dual_bucket_debit_non_negative(Int32, Int32, Int32) -&gt; Bool</div></div>
+</div>
 <div class="item" id="laws-fallback-index-in-range">
 <div class="name"><span class="kind">fn</span>fallback_index_in_range</div>
 <div class="body"><div class="sig">pub fn fallback_index_in_range(Int32, Int32) -&gt; Int32</div></div>

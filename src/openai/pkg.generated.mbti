@@ -43,6 +43,8 @@ pub fn complete_answer(@moonmuse.Reply) -> @json.Json
 
 pub fn content_json(@moonmuse.Message) -> @json.Json
 
+pub fn decode_responses_reply(@json.Json) -> ResponsesReply?
+
 pub let dialect : Wire
 
 pub fn embed_answer(String, Array[Array[Double]]) -> @json.Json
@@ -164,6 +166,25 @@ pub(all) struct Moderation {
   flagged : Bool
   flagged_categories : Map[String, Double]
 }
+
+#derive(Eq)
+pub(all) struct ResponsesReply {
+  id : String
+  model : String
+  output_text : String
+}
+
+#derive(Eq)
+pub(all) struct ResponsesRequest {
+  model : String
+  input : String
+  previous_response_id : String?
+  instructions : String?
+  max_output_tokens : Int32?
+  stream : Bool
+}
+pub fn ResponsesRequest::new(String, String, previous_response_id? : String, instructions? : String, max_output_tokens? : Int32, stream? : Bool) -> Self
+pub fn ResponsesRequest::to_wire_json(Self) -> @json.Json
 
 pub struct Wire {
 }

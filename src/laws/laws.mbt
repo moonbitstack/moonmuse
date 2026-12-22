@@ -56,3 +56,46 @@ pub fn fallback_index_in_range(
 } {
   idx % count
 }
+
+///|
+pub fn dual_bucket_debit_non_negative(
+  rpm_avail : Int32,
+  tpm_avail : Int32,
+  token_cost : Int32,
+) -> Bool where {
+  proof_require: rpm_avail >= 1 &&
+  tpm_avail >= token_cost &&
+  token_cost >= 0 &&
+  rpm_avail <= 1000000 &&
+  tpm_avail <= 10000000,
+  proof_ensure: res => res,
+} {
+  rpm_avail - 1 >= 0 && tpm_avail - token_cost >= 0
+}
+
+///|
+pub fn delta_seq_monotonic(
+  cur_seq : Int32,
+) -> Int32 where {
+  proof_require: cur_seq >= 0 && cur_seq < 2147483647,
+  proof_ensure: res => res == cur_seq + 1 && res > cur_seq,
+} {
+  cur_seq + 1
+}
+
+///|
+pub fn cost_ledger_monotone_bounded(
+  spent_cents : Int32,
+  delta_cents : Int32,
+  budget_cents : Int32,
+) -> Bool where {
+  proof_require: spent_cents >= 0 &&
+  delta_cents >= 0 &&
+  budget_cents >= 0 &&
+  spent_cents <= 100000000 &&
+  delta_cents <= 100000000 &&
+  budget_cents <= 100000000,
+  proof_ensure: res => res == (spent_cents + delta_cents <= budget_cents),
+} {
+  spent_cents + delta_cents <= budget_cents
+}

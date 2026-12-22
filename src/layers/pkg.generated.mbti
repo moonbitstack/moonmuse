@@ -40,6 +40,15 @@ pub async fn Cached::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.
 pub async fn Cached::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
 pub impl @moonmuse.Provider for Cached
 
+pub struct CostLedger {
+  limit : Double
+  mut spent : Double
+}
+pub fn CostLedger::charge(Self, Double) -> Unit raise @moonmuse.LlmError
+pub fn CostLedger::new(Double) -> Self
+pub fn CostLedger::remaining(Self) -> Double
+pub fn CostLedger::spent(Self) -> Double
+
 pub struct Fallback {
   providers : Array[&@moonmuse.Provider]
 }
@@ -131,6 +140,23 @@ pub async fn Routed::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.
 pub fn Routed::prefixes(Self) -> Array[String]
 pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
 pub impl @moonmuse.Provider for Routed
+
+pub struct SemanticCache[V] {
+  entries : Array[SemanticEntry[V]]
+  threshold : Double
+  mut hits : Int32
+  mut misses : Int32
+}
+pub fn[V] SemanticCache::hits(Self[V]) -> Int32
+pub fn[V] SemanticCache::lookup(Self[V], ArrayView[Double]) -> V?
+pub fn[V] SemanticCache::misses(Self[V]) -> Int32
+pub fn[V] SemanticCache::new(threshold? : Double) -> Self[V]
+pub fn[V] SemanticCache::put(Self[V], Array[Double], V) -> Unit
+
+pub struct SemanticEntry[V] {
+  vector : Array[Double]
+  value : V
+}
 
 pub struct StreamHub {
   queue : @chan.Mpmc[String]

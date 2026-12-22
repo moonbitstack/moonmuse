@@ -5,7 +5,7 @@ one run:
 
 - `fields.json` — the field names of each schema this library writes or reads. It is committed,
   so the table is reviewable in a diff and CI needs no network.
-- `src/openai/openapi_fields.generated.mbt` — the same table as MoonBit arrays, which the tests
+- `src/openai/fields.mbt` — the same table as MoonBit arrays, which the tests
   use to reject a body that carries a key the description does not have.
 
 Usage:
@@ -22,7 +22,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIELDS = ROOT / "scripts" / "openapi" / "fields.json"
-OUT = ROOT / "src" / "openai" / "openapi_fields.generated.mbt"
+OUT = ROOT / "src" / "openai" / "fields.mbt"
 
 # MoonBit constant name -> schema in the description.
 SCHEMAS = {

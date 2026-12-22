@@ -113,6 +113,20 @@ pub fn Call::streaming(Self) -> Self
 pub fn Call::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Capabilities {
+  chat : Bool
+  stream : Bool
+  embed : Bool
+  rerank : Bool
+  audio : Bool
+  image : Bool
+  moderate : Bool
+  batch : Bool
+  responses : Bool
+}
+pub fn Capabilities::chat_only() -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Capability {
   Chat
   Tools
@@ -348,6 +362,15 @@ pub fn Usage::zero() -> Self
 pub type AnyProvider = &Provider
 
 // Traits
+pub(open) trait AudioModel {
+  async fn transcribe(Self, String, Bytes, mime~ : String) -> String raise LlmError
+  async fn speech(Self, String, String, voice~ : String) -> Bytes raise LlmError
+}
+
+pub(open) trait BatchClient {
+  async fn submit_batch(Self, Array[String]) -> String raise LlmError
+}
+
 pub(open) trait Counter {
   fn count(Self, Request) -> Int32 raise LlmError
 }
@@ -368,9 +391,25 @@ pub(open) trait Dialect {
   fn error(Self, LlmError) -> (Int32, @json.Json)
 }
 
+pub(open) trait EmbedModel {
+  async fn embed_batch(Self, String, Array[String]) -> Array[Array[Double]] raise LlmError
+}
+
+pub(open) trait ImageModel {
+  async fn generate_image(Self, String, String, count~ : Int32) -> Array[String] raise LlmError
+}
+
+pub(open) trait Moderator {
+  async fn flagged(Self, String, String) -> Bool raise LlmError
+}
+
 pub(open) trait Provider {
   async fn chat(Self, Request) -> Reply raise LlmError
   async fn stream(Self, Request, (Delta) -> Unit) -> Reply raise LlmError
   async fn embed(Self, String, Array[String]) -> Array[Array[Double]] raise LlmError
   async fn models(Self) -> Array[ModelInfo] raise LlmError
+}
+
+pub(open) trait RerankModel {
+  async fn rerank(Self, String, String, Array[String]) -> Array[(Int32, Double)] raise LlmError
 }
