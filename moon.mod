@@ -1,6 +1,6 @@
 name = "moonbitstack/moonmuse"
 
-version = "0.4.0"
+version = "0.4.1"
 
 readme = "README.md"
 
@@ -72,18 +72,18 @@ source = "src"
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonfetch@0.3.2",
-  "moonbitstack/moonhttp@0.17.0",
-  "moonbitstack/moonasgi@0.14.2",
-  "moonbitstack/moonjson@0.5.5",
-  "moonbitstack/moonschema@0.3.4",
-  "moonbitstack/moonpug@0.4.3",
-  "moonbitstack/mooncrypt@0.5.5",
-  "moonbitstack/moontel@0.3.8",
-  "moonbitstack/moontoken@0.3.6",
-  "moonbitstack/moonnet@0.4.3",
-  "moonbitstack/moonward@0.3.6",
-  "moonbitstack/moonkart@0.2.8",
-  "moonbitstack/moonsync@0.2.1",
-  "moonbitstack/moondate@0.2.3",
+  "moonbitstack/moonfetch@0.4.1",
+  "moonbitstack/moonhttp@0.18.1",
+  "moonbitstack/moonasgi@0.15.2",
+  "moonbitstack/moonjson@0.6.1",
+  "moonbitstack/moonschema@0.4.1",
+  "moonbitstack/moonpug@0.5.1",
+  "moonbitstack/mooncrypt@0.7.1",
+  "moonbitstack/moontel@0.4.2",
+  "moonbitstack/moontoken@0.3.7",
+  "moonbitstack/moonnet@0.5.1",
+  "moonbitstack/moonward@0.4.1",
+  "moonbitstack/moonkart@0.3.1",
+  "moonbitstack/moonsync@0.3.1",
+  "moonbitstack/moondate@0.3.0",
 }
