@@ -1,0 +1,7 @@
+// The shared vocabulary: messages, requests, replies, capability traits, and the
+// bidirectional dialect contract.
+
+import {
+  "moonbitstack/moonjson",
+  "moonbitstack/moonjson/json",
+}

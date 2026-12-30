@@ -51,10 +51,10 @@ two reads is held back until it is whole — and returns the assembled reply, th
 ```mbt native
 let streamed = provider.stream(request, delta => {
   match delta {
-    @moonmuse.Text(chunk) => println(chunk)
-    @moonmuse.CallStart(name~, ..) => println("call " + name)
-    @moonmuse.CallArgs(chunk~, ..) => println(chunk)
-    @moonmuse.Done(_) => println("")
+    @moonmuse.Delta::Text(chunk) => println(chunk)
+    @moonmuse.Delta::CallStart(name~, ..) => println("call " + name)
+    @moonmuse.Delta::CallArgs(chunk~, ..) => println(chunk)
+    @moonmuse.Delta::Done(_) => println("")
   }
 })
 ```
@@ -65,8 +65,8 @@ loop and stops at `limit` rounds.
 ```mbt native
 let tools = @toolbox.Toolbox::new()
 tools.add(@moonmuse.Tool::new("add", "add two integers"), args => {
-  let a = @moonmuse.json_int(args, "a").unwrap_or(0)
-  let b = @moonmuse.json_int(args, "b").unwrap_or(0)
+  let a = @moonjson.get_int(args, "a").unwrap_or(0)
+  let b = @moonjson.get_int(args, "b").unwrap_or(0)
   (a + b).to_string()
 })
 let looped = @toolbox.run(provider, request, tools, limit=4)

@@ -4,11 +4,11 @@ package "moonbitstack/moonmuse/realtime"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
-pub fn decode_server(StringView) -> ServerEvent raise @moonmuse.LlmError
+pub fn decode_server(StringView) -> ServerEvent raise @spec.LlmError
 
 pub fn encode_client(ClientEvent, event_id? : String) -> String
 
@@ -32,19 +32,19 @@ pub struct Client {
   session : Session
   mut seq : Int32
 }
-pub async fn Client::append_audio(Self, String) -> Unit raise @moonmuse.LlmError
-pub async fn Client::cancel(Self) -> String? raise @moonmuse.LlmError
-pub async fn Client::clear_audio(Self) -> Unit raise @moonmuse.LlmError
+pub async fn Client::append_audio(Self, String) -> Unit raise @spec.LlmError
+pub async fn Client::cancel(Self) -> String? raise @spec.LlmError
+pub async fn Client::clear_audio(Self) -> Unit raise @spec.LlmError
 pub async fn Client::close(Self) -> Unit
-pub async fn Client::commit_audio(Self) -> Unit raise @moonmuse.LlmError
-pub async fn Client::create_response(Self, instructions? : String) -> Unit raise @moonmuse.LlmError
+pub async fn Client::commit_audio(Self) -> Unit raise @spec.LlmError
+pub async fn Client::create_response(Self, instructions? : String) -> Unit raise @spec.LlmError
 pub fn Client::new(&Transport) -> Self
-pub async fn Client::next_event(Self) -> ServerEvent? raise @moonmuse.LlmError
-pub async fn Client::send_event(Self, ClientEvent) -> Unit raise @moonmuse.LlmError
-pub async fn Client::send_text(Self, String) -> Unit raise @moonmuse.LlmError
-pub async fn Client::send_tool_result(Self, String, String) -> Unit raise @moonmuse.LlmError
+pub async fn Client::next_event(Self) -> ServerEvent? raise @spec.LlmError
+pub async fn Client::send_event(Self, ClientEvent) -> Unit raise @spec.LlmError
+pub async fn Client::send_text(Self, String) -> Unit raise @spec.LlmError
+pub async fn Client::send_tool_result(Self, String, String) -> Unit raise @spec.LlmError
 pub fn Client::session(Self) -> Session
-pub async fn Client::update_session(Self, SessionConfig) -> Unit raise @moonmuse.LlmError
+pub async fn Client::update_session(Self, SessionConfig) -> Unit raise @spec.LlmError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ClientEvent {
@@ -84,7 +84,7 @@ pub(all) enum ServerEvent {
 }
 pub fn ServerEvent::equal(Self, Self) -> Bool
 pub fn ServerEvent::not_equal(Self, Self) -> Bool
-pub fn ServerEvent::to_delta(Self) -> @moonmuse.Delta?
+pub fn ServerEvent::to_delta(Self) -> @spec.Delta?
 pub fn ServerEvent::to_repr(Self) -> @debug.Repr
 
 pub struct Session {
@@ -120,11 +120,11 @@ pub(all) struct SessionConfig {
   input_format : AudioFormat
   output_format : AudioFormat
   turn_detection : TurnDetection
-  tools : Array[@moonmuse.Tool]
+  tools : Array[@spec.Tool]
   temperature : Double?
 }
 pub fn SessionConfig::equal(Self, Self) -> Bool
-pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@moonmuse.Tool], temperature? : Double) -> Self
+pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@spec.Tool], temperature? : Double) -> Self
 pub fn SessionConfig::not_equal(Self, Self) -> Bool
 pub fn SessionConfig::to_repr(Self) -> @debug.Repr
 
@@ -141,7 +141,7 @@ pub fn TurnDetection::to_repr(Self) -> @debug.Repr
 
 // Traits
 pub(open) trait Transport {
-  async fn send(Self, String) -> Unit raise @moonmuse.LlmError
-  async fn recv(Self) -> String? raise @moonmuse.LlmError
+  async fn send(Self, String) -> Unit raise @spec.LlmError
+  async fn recv(Self) -> String? raise @spec.LlmError
   async fn close(Self) -> Unit
 }

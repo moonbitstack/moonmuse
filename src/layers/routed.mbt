@@ -33,7 +33,7 @@ fn Routed::pick(
   match best {
     Some(provider) => provider
     None =>
-      raise @moonmuse.Unsupported(
+      raise @moonmuse.LlmError::Unsupported(
         "no route for model " +
         model +
         "; known prefixes: " +

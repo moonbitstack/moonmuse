@@ -2,17 +2,17 @@
 package "moonbitstack/moonmuse/models"
 
 import {
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
-pub fn catalog() -> Array[@moonmuse.ModelInfo]
+pub fn catalog() -> Array[@spec.ModelInfo]
 
-pub fn estimate_cost(String, @moonmuse.Usage) -> Double?
+pub fn estimate_cost(String, @spec.Usage) -> Double?
 
-pub fn find(String) -> @moonmuse.ModelInfo?
+pub fn find(String) -> @spec.ModelInfo?
 
-pub fn with_capability(@moonmuse.Capability) -> Array[@moonmuse.ModelInfo]
+pub fn with_capability(@spec.Capability) -> Array[@spec.ModelInfo]
 
 // Errors
 

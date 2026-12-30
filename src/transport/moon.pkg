@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonmuse",
   "moonbitstack/moonfetch",
   "moonbitstack/moonhttp/method",
+  "moonbitstack/moonhttp/sse",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonjson",
   "moonbitstack/moonjson/json",

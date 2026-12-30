@@ -9,6 +9,7 @@ import {
   "moonbitstack/moontel/semconv",
   "moonbitlang/async",
   "moonbitlang/core/bench",
+  "moonbitstack/moonjson",
 }
 
 import {

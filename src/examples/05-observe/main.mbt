@@ -127,8 +127,11 @@ fn host_and_port(address : String) -> (String, Int32) {
     None => abort("an address needs a port: " + address)
   }
   let host = address.exact_view(start=0, end=at).to_owned()
-  let port = @moonmuse.parse_int_lossy(
-    address.exact_view(start=at + 1).to_owned(),
-  )
+  let mut port = 0
+  for ch in address.exact_view(start=at + 1) {
+    if ch >= '0' && ch <= '9' {
+      port = port * 10 + (ch.to_int() - '0'.to_int())
+    }
+  }
   (host, port)
 }

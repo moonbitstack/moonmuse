@@ -3,37 +3,37 @@ package "moonbitstack/moonmuse/ollama"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
-pub fn chat_answer(@moonmuse.Reply) -> @json.Json
+pub fn chat_answer(@spec.Reply) -> @json.Json
 
-pub fn chat_call(@moonmuse.Request) -> @moonmuse.Call
+pub fn chat_call(@spec.Request) -> @spec.Call
 
-pub fn chat_parse(@json.Json) -> @moonmuse.Request raise @moonmuse.LlmError
+pub fn chat_parse(@json.Json) -> @spec.Request raise @spec.LlmError
 
-pub fn chat_reply(Int32, @json.Json) -> @moonmuse.Reply raise @moonmuse.LlmError
+pub fn chat_reply(Int32, @json.Json) -> @spec.Reply raise @spec.LlmError
 
 pub let dialect : Wire
 
 pub fn embed_answer(String, Array[Array[Double]]) -> @json.Json
 
-pub fn error_json(@moonmuse.LlmError) -> (Int32, @json.Json)
+pub fn error_json(@spec.LlmError) -> (Int32, @json.Json)
 
-pub fn finish_code(@moonmuse.Finish) -> String
+pub fn finish_code(@spec.Finish) -> String
 
-pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -> @moonmuse.Reply
+pub fn reply_of(@spec.Turn, @spec.Finish) -> @spec.Reply
 
-pub fn show_answer(@moonmuse.ModelInfo) -> @json.Json
+pub fn show_answer(@spec.ModelInfo) -> @json.Json
 
-pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -> Array[@moonmuse.Delta] raise @moonmuse.LlmError
+pub fn stream_delta(@spec.Frame, @spec.Turn) -> Array[@spec.Delta] raise @spec.LlmError
 
-pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -> Array[@moonmuse.Frame]
+pub fn stream_frame(@spec.Delta, @spec.Turn) -> Array[@spec.Frame]
 
-pub fn tags_answer(Array[@moonmuse.ModelInfo]) -> @json.Json
+pub fn tags_answer(Array[@spec.ModelInfo]) -> @json.Json
 
-pub fn tool_json(@moonmuse.Tool) -> @json.Json
+pub fn tool_json(@spec.Tool) -> @json.Json
 
 // Errors
 
@@ -43,30 +43,30 @@ pub struct Client {
   headers : Array[(String, String)]
   timeout : Int32
 }
-pub async fn Client::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Client::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Client::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
+pub async fn Client::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Client::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Client::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
 pub fn Client::new(base? : String, headers? : Array[(String, String)], timeout? : Int32) -> Self
-pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Client::version(Self) -> String raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Client
+pub async fn Client::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub async fn Client::version(Self) -> String raise @spec.LlmError
+pub impl @spec.Provider for Client
 
 pub struct Wire {
 }
-pub fn Wire::answer(Self, @moonmuse.Reply) -> @json.Json
-pub fn Wire::answer_at(Self, @moonmuse.RouteKind, @moonmuse.Reply) -> @json.Json
+pub fn Wire::answer(Self, @spec.Reply) -> @json.Json
+pub fn Wire::answer_at(Self, @spec.RouteKind, @spec.Reply) -> @json.Json
 pub fn Wire::answer_count(Self, Int32) -> @json.Json
 pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -> @json.Json
-pub fn Wire::answer_models(Self, Array[@moonmuse.ModelInfo]) -> @json.Json
-pub fn Wire::delta(Self, @moonmuse.Frame, @moonmuse.Turn) -> Array[@moonmuse.Delta] raise @moonmuse.LlmError
-pub fn Wire::error(Self, @moonmuse.LlmError) -> (Int32, @json.Json)
-pub fn Wire::frame(Self, @moonmuse.Delta, @moonmuse.Turn) -> Array[@moonmuse.Frame]
+pub fn Wire::answer_models(Self, Array[@spec.ModelInfo]) -> @json.Json
+pub fn Wire::delta(Self, @spec.Frame, @spec.Turn) -> Array[@spec.Delta] raise @spec.LlmError
+pub fn Wire::error(Self, @spec.LlmError) -> (Int32, @json.Json)
+pub fn Wire::frame(Self, @spec.Delta, @spec.Turn) -> Array[@spec.Frame]
 pub fn Wire::name(Self) -> String
-pub fn Wire::parse(Self, @moonmuse.Route, @json.Json) -> @moonmuse.Asked raise @moonmuse.LlmError
-pub fn Wire::reply(Self, Int32, @json.Json) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub fn Wire::request(Self, @moonmuse.Request) -> @moonmuse.Call raise @moonmuse.LlmError
-pub fn Wire::routes(Self) -> Array[@moonmuse.Route]
-pub impl @moonmuse.Dialect for Wire
+pub fn Wire::parse(Self, @spec.Route, @json.Json) -> @spec.Asked raise @spec.LlmError
+pub fn Wire::reply(Self, Int32, @json.Json) -> @spec.Reply raise @spec.LlmError
+pub fn Wire::request(Self, @spec.Request) -> @spec.Call raise @spec.LlmError
+pub fn Wire::routes(Self) -> Array[@spec.Route]
+pub impl @spec.Dialect for Wire
 
 // Type aliases
 

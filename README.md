@@ -103,10 +103,10 @@ remaining bytes arrive, so a callback never sees half of one.
 ```mbt native
 let streamed = provider.stream(request, delta => {
   match delta {
-    @moonmuse.Text(chunk) => println(chunk)
-    @moonmuse.CallStart(name~, ..) => println("call " + name)
-    @moonmuse.CallArgs(chunk~, ..) => println(chunk)
-    @moonmuse.Done(_) => println("")
+    @moonmuse.Delta::Text(chunk) => println(chunk)
+    @moonmuse.Delta::CallStart(name~, ..) => println("call " + name)
+    @moonmuse.Delta::CallArgs(chunk~, ..) => println(chunk)
+    @moonmuse.Delta::Done(_) => println("")
   }
 })
 ```
@@ -124,8 +124,8 @@ rule that a failing tool produces an error result rather than an exception.
 ```mbt native
 let tools = @toolbox.Toolbox::new()
 tools.add(@moonmuse.Tool::new("add", "Add two integers"), args => {
-  let a = @moonmuse.json_int(args, "a").unwrap_or(0)
-  let b = @moonmuse.json_int(args, "b").unwrap_or(0)
+  let a = @moonjson.get_int(args, "a").unwrap_or(0)
+  let b = @moonjson.get_int(args, "b").unwrap_or(0)
   (a + b).to_string()
 })
 let looped = @toolbox.run(provider, request, tools, limit=10)
@@ -155,7 +155,7 @@ The schema is stated in the prompt and the reply is checked against it with moon
 that does not fit goes back with the reason, up to a budget, and the last failure is raised.
 
 ```mbt native
-let weather = @moonmuse.parse_json_lossy(
+let weather = @moonjson.loads(
   "{\"type\":\"object\",\"properties\":{\"celsius\":{\"type\":\"number\"}}}",
 )
 let celsius = @structured.ask(
@@ -163,7 +163,7 @@ let celsius = @structured.ask(
   request,
   name="weather",
   schema=weather,
-  decode=json => @moonmuse.json_int(json, "celsius"),
+  decode=json => @moonjson.get_int(json, "celsius"),
 )
 ```
 

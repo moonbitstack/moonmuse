@@ -25,20 +25,18 @@ test "ollama: options nest under options" {
       temperature=0.1,
     ),
   )
-  let options = @moonmuse.json_field(call.body, "options").unwrap_or(
-    Json::null(),
-  )
-  assert_eq(@moonmuse.json_number(options, "temperature"), Some(0.1))
+  let options = @moonjson.field(call.body, "options").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_double(options, "temperature"), Some(0.1))
 }
 
 ///|
 test "ollama: a reply becomes a body and reads back the same" {
   let reply = @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::text("four"),
       @moonmuse.Part::call("call_0", "add", { "a": 2 }),
     ]),
-    finish=@moonmuse.Calls,
+    finish=@moonmuse.Finish::Calls,
     usage=@moonmuse.Usage::new(8, 3),
   )
   let back = chat_reply(200, chat_answer(reply))
@@ -56,17 +54,33 @@ let recorded : String = [
 ].join("\n")
 
 ///|
+fn parse_ndjson_test(text : StringView) -> Array[@moonmuse.Frame] {
+  let frames = []
+  for line in text.split("\n") {
+    let mut s = line.to_owned()
+    if s.has_suffix("\r") {
+      s = s.exact_view(start=0, end=s.length() - 1).to_owned()
+    }
+    let trimmed = s.trim()
+    if trimmed != "" {
+      frames.push(@moonmuse.Frame::new(trimmed.to_owned()))
+    }
+  }
+  frames
+}
+
+///|
 test "ollama: a recorded stream folds into one reply" {
   let turn = @moonmuse.Turn::new()
   let assembly = @moonmuse.Assembly::new()
-  for frame in @moonmuse.parse_ndjson(recorded) {
+  for frame in parse_ndjson_test(recorded) {
     for delta in stream_delta(frame, turn) {
       assembly.push(delta)
     }
   }
   let reply = assembly.reply()
   assert_eq(reply.message.text_content(separator=""), "Hello")
-  assert_eq(reply.finish, @moonmuse.Stop)
+  assert_eq(reply.finish, @moonmuse.Finish::Stop)
   assert_eq(reply.usage.input, Some(4))
   assert_eq(reply.usage.output, Some(2))
 }
@@ -74,8 +88,10 @@ test "ollama: a recorded stream folds into one reply" {
 ///|
 test "ollama: the server writes lines the client reads back" {
   let reply = @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [@moonmuse.Part::text("ok")]),
-    finish=@moonmuse.Stop,
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
+      @moonmuse.Part::text("ok"),
+    ]),
+    finish=@moonmuse.Finish::Stop,
     usage=@moonmuse.Usage::new(2, 1),
   )
   let write_turn = @moonmuse.Turn::new()

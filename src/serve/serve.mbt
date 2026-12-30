@@ -85,7 +85,7 @@ async fn respond(
     Some(keys) =>
       if !keys.accepts(headers) {
         return error_response(
-          @moonmuse.Status(
+          @moonmuse.LlmError::Status(
             code=401,
             body="missing or invalid credential",
             retry_after=None,
@@ -97,7 +97,7 @@ async fn respond(
   }
   if body.length() > limits.body {
     return error_response(
-      @moonmuse.Status(
+      @moonmuse.LlmError::Status(
         code=413,
         body="request body is too large",
         retry_after=None,
@@ -112,7 +112,7 @@ async fn respond(
     @json.loads(text, flavor=@moonjson.strict) catch {
       _ =>
         return error_response(
-          @moonmuse.Decode("request body is not JSON"),
+          @moonmuse.LlmError::Decode("request body is not JSON"),
           first_dialect(dialects),
         )
     }
@@ -121,7 +121,7 @@ async fn respond(
     Some(found) => found
     None =>
       return error_response(
-        @moonmuse.Unsupported("no endpoint at " + path),
+        @moonmuse.LlmError::Unsupported("no endpoint at " + path),
         first_dialect(dialects),
       )
   }
@@ -181,7 +181,7 @@ async fn respond(
         }
         None =>
           error_response(
-            @moonmuse.Unsupported(
+            @moonmuse.LlmError::Unsupported(
               "counting tokens needs a tokenizer, which this gateway has not",
             ),
             dialect,
@@ -200,7 +200,7 @@ fn wants_stream(query : Bytes, body : Json, path : String) -> Bool {
   if query.contains("alt=sse") {
     return true
   }
-  @moonmuse.json_bool(body, "stream").unwrap_or(false)
+  @moonjson.get_bool(body, "stream").unwrap_or(false)
 }
 
 ///|
@@ -299,7 +299,7 @@ fn stream_response(
   let sse = !path.contains("/api/chat") && !path.contains("/api/generate")
   for frame in frames {
     let text = if sse {
-      @moonmuse.encode_sse([frame])
+      @sse.Event::new(kind?=frame.event, data=frame.data).encode()
     } else {
       frame.data + "\n"
     }

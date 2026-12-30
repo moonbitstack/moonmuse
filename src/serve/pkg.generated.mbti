@@ -3,16 +3,14 @@ package "moonbitstack/moonmuse/serve"
 
 import {
   "moonbitlang/core/debug",
-  "moonbitstack/moonasgi/spec",
-  "moonbitstack/moonmuse",
 }
 
 // Values
 pub fn credentials(Array[(String, String)]) -> String?
 
-pub fn default_dialects() -> Array[&@moonmuse.Dialect]
+pub fn default_dialects() -> Array[&@moonbitstack/moonmuse/spec.Dialect]
 
-pub fn serve(&@moonmuse.Provider, dialects~ : Array[&@moonmuse.Dialect], keys? : &Keys, limits? : Limits, counter? : &@moonmuse.Counter) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+pub fn serve(&@moonbitstack/moonmuse/spec.Provider, dialects~ : Array[&@moonbitstack/moonmuse/spec.Dialect], keys? : &Keys, limits? : Limits, counter? : &@moonbitstack/moonmuse/spec.Counter) -> async (@moonbitstack/moonasgi/spec.Scope, async () -> @moonbitstack/moonasgi/spec.Event, async (@moonbitstack/moonasgi/spec.Event) -> Unit) -> Unit
 
 // Errors
 

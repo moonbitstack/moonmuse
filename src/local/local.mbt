@@ -46,9 +46,9 @@ pub fn Local::prompt(
 /// so it is `Decode`; an engine that fails is worth another attempt, so it is `Stream`.
 fn as_llm(error : LocalError) -> @moonmuse.LlmError {
   match error {
-    Engine(message) => @moonmuse.Stream(message)
-    Template(message) => @moonmuse.Decode("template: " + message)
-    Unsupported(what) => @moonmuse.Unsupported(what)
+    Engine(message) => @moonmuse.LlmError::Stream(message)
+    Template(message) => @moonmuse.LlmError::Decode("template: " + message)
+    Unsupported(what) => @moonmuse.LlmError::Unsupported(what)
   }
 }
 
@@ -64,12 +64,12 @@ fn reply_of(text : String, calls~ : Calls) -> @moonmuse.Reply {
     parts.push(call)
   }
   let finish = if parsed.calls.is_empty() {
-    @moonmuse.Stop
+    @moonmuse.Finish::Stop
   } else {
-    @moonmuse.Calls
+    @moonmuse.Finish::Calls
   }
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
   )
 }
@@ -147,8 +147,8 @@ pub impl @moonmuse.Provider for Local with fn models(self) {
   if from_engine.is_empty() {
     return [
       @moonmuse.ModelInfo::new(self.model, capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
       ]),
     ]
   }

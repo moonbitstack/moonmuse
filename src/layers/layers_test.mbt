@@ -43,7 +43,7 @@ async test "retry: a bad request is not retried" {
     let _ = retried.chat(ask("m"))
     false
   } catch {
-    @moonmuse.Status(code~, ..) => code == 400
+    @moonmuse.LlmError::Status(code~, ..) => code == 400
     _ => false
   }
   assert_eq(failed, true)
@@ -62,7 +62,7 @@ async test "retry: the budget stops the attempts" {
     let _ = retried.chat(ask("m"))
     false
   } catch {
-    @moonmuse.Status(..) => true
+    @moonmuse.LlmError::Status(..) => true
     _ => false
   }
   assert_eq(failed, true)
@@ -87,7 +87,7 @@ async test "fallback: a bad request does not switch" {
     let _ = chain.chat(ask("m"))
     false
   } catch {
-    @moonmuse.Status(code~, ..) => code == 400
+    @moonmuse.LlmError::Status(code~, ..) => code == 400
     _ => false
   }
   assert_eq(failed, true)
@@ -101,7 +101,7 @@ async test "fallback: an empty chain refuses instead of crashing" {
     let _ = chain.chat(ask("m"))
     false
   } catch {
-    @moonmuse.Unsupported(_) => true
+    @moonmuse.LlmError::Unsupported(_) => true
     _ => false
   }
   assert_eq(refused, true)
@@ -128,7 +128,7 @@ async test "routed: an unknown model is unsupported" {
     let _ = routed.chat(ask("gpt-4o"))
     false
   } catch {
-    @moonmuse.Unsupported(_) => true
+    @moonmuse.LlmError::Unsupported(_) => true
     _ => false
   }
   assert_eq(refused, true)
@@ -195,22 +195,22 @@ struct Broken {}
 
 ///|
 impl @moonmuse.Provider for Broken with fn chat(_self, _request) {
-  raise @moonmuse.Decode("the body was not the shape promised")
+  raise @moonmuse.LlmError::Decode("the body was not the shape promised")
 }
 
 ///|
 impl @moonmuse.Provider for Broken with fn stream(_self, _request, _on_delta) {
-  raise @moonmuse.Decode("the body was not the shape promised")
+  raise @moonmuse.LlmError::Decode("the body was not the shape promised")
 }
 
 ///|
 impl @moonmuse.Provider for Broken with fn embed(_self, _model, _inputs) {
-  raise @moonmuse.Decode("the body was not the shape promised")
+  raise @moonmuse.LlmError::Decode("the body was not the shape promised")
 }
 
 ///|
 impl @moonmuse.Provider for Broken with fn models(_self) {
-  raise @moonmuse.Decode("the body was not the shape promised")
+  raise @moonmuse.LlmError::Decode("the body was not the shape promised")
 }
 
 ///|
@@ -225,7 +225,7 @@ async test "fallback: a decode failure does not switch" {
     let _ = chain.chat(ask("m"))
     false
   } catch {
-    @moonmuse.Decode(_) => true
+    @moonmuse.LlmError::Decode(_) => true
     _ => false
   }
   assert_eq(failed, true)

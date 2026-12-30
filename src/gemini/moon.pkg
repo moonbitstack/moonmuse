@@ -7,7 +7,12 @@ import {
   "moonbitstack/moonmuse/transport",
   "moonbitlang/async",
   "moonbitstack/moonjson/json",
+  "moonbitstack/moonjson",
 }
+
+import {
+  "moonbitstack/moonhttp/sse",
+} for "wbtest"
 
 warnings = "-29"
 

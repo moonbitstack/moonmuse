@@ -54,7 +54,7 @@ test "count: a tool declaration is part of the request" {
 ///|
 test "count: an image is charged the amount the caller named" {
   let request = @moonmuse.Request::new("m", [
-    @moonmuse.Message::new(@moonmuse.User, [
+    @moonmuse.Message::new(@moonmuse.Role::User, [
       @moonmuse.Part::text("what is this"),
       @moonmuse.Part::Image(url="https://example.com/a.png", media=None),
     ]),

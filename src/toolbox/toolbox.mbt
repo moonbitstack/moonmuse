@@ -112,7 +112,9 @@ pub async fn run(
       results.push(result)
     }
     current = current.push(reply.message)
-    current = current.push(@moonmuse.Message::new(@moonmuse.Tool, results))
+    current = current.push(
+      @moonmuse.Message::new(@moonmuse.Role::Tool, results),
+    )
     round = round + 1
   }
   abort("unreachable")

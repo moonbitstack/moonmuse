@@ -15,10 +15,10 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       input_price=2.0,
       output_price=8.0,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -28,10 +28,10 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       input_price=0.4,
       output_price=1.6,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -41,11 +41,11 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       input_price=2.5,
       output_price=10.0,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Audio,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Audio,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -55,10 +55,10 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       input_price=0.15,
       output_price=0.6,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -67,7 +67,11 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       output=100_000,
       input_price=1.1,
       output_price=4.4,
-      capabilities=[@moonmuse.Chat, @moonmuse.Tools, @moonmuse.Reasoning],
+      capabilities=[
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Reasoning,
+      ],
     ),
     @moonmuse.ModelInfo::new(
       "text-embedding-3-small",
@@ -75,7 +79,7 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       output=1_536,
       input_price=0.02,
       output_price=0.0,
-      capabilities=[@moonmuse.Embedding],
+      capabilities=[@moonmuse.Capability::Embedding],
     ),
     @moonmuse.ModelInfo::new(
       "text-embedding-3-large",
@@ -83,7 +87,7 @@ fn openai_models() -> Array[@moonmuse.ModelInfo] {
       output=3_072,
       input_price=0.13,
       output_price=0.0,
-      capabilities=[@moonmuse.Embedding],
+      capabilities=[@moonmuse.Capability::Embedding],
     ),
   ]
 }
@@ -99,10 +103,10 @@ fn anthropic_models() -> Array[@moonmuse.ModelInfo] {
       input_price=15.0,
       output_price=75.0,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Reasoning,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Reasoning,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -112,10 +116,10 @@ fn anthropic_models() -> Array[@moonmuse.ModelInfo] {
       input_price=3.0,
       output_price=15.0,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Reasoning,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Reasoning,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -124,7 +128,7 @@ fn anthropic_models() -> Array[@moonmuse.ModelInfo] {
       output=8_192,
       input_price=0.8,
       output_price=4.0,
-      capabilities=[@moonmuse.Chat, @moonmuse.Tools],
+      capabilities=[@moonmuse.Capability::Chat, @moonmuse.Capability::Tools],
     ),
   ]
 }
@@ -140,11 +144,11 @@ fn google_models() -> Array[@moonmuse.ModelInfo] {
       input_price=1.25,
       output_price=10.0,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Reasoning,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Reasoning,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -154,10 +158,10 @@ fn google_models() -> Array[@moonmuse.ModelInfo] {
       input_price=0.3,
       output_price=2.5,
       capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Vision,
-        @moonmuse.Json,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Vision,
+        @moonmuse.Capability::Json,
       ],
     ),
     @moonmuse.ModelInfo::new(
@@ -166,7 +170,7 @@ fn google_models() -> Array[@moonmuse.ModelInfo] {
       output=768,
       input_price=0.0,
       output_price=0.0,
-      capabilities=[@moonmuse.Embedding],
+      capabilities=[@moonmuse.Capability::Embedding],
     ),
   ]
 }
@@ -181,7 +185,11 @@ fn deepseek_models() -> Array[@moonmuse.ModelInfo] {
       output=8_192,
       input_price=0.27,
       output_price=1.1,
-      capabilities=[@moonmuse.Chat, @moonmuse.Tools, @moonmuse.Json],
+      capabilities=[
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Json,
+      ],
     ),
     @moonmuse.ModelInfo::new(
       "deepseek-reasoner",
@@ -189,7 +197,7 @@ fn deepseek_models() -> Array[@moonmuse.ModelInfo] {
       output=8_192,
       input_price=0.55,
       output_price=2.19,
-      capabilities=[@moonmuse.Chat, @moonmuse.Reasoning],
+      capabilities=[@moonmuse.Capability::Chat, @moonmuse.Capability::Reasoning],
     ),
   ]
 }
@@ -205,7 +213,7 @@ fn ollama_models() -> Array[@moonmuse.ModelInfo] {
       output=4_096,
       input_price=0.0,
       output_price=0.0,
-      capabilities=[@moonmuse.Chat, @moonmuse.Tools],
+      capabilities=[@moonmuse.Capability::Chat, @moonmuse.Capability::Tools],
     ),
     @moonmuse.ModelInfo::new(
       "qwen2.5",
@@ -213,7 +221,11 @@ fn ollama_models() -> Array[@moonmuse.ModelInfo] {
       output=4_096,
       input_price=0.0,
       output_price=0.0,
-      capabilities=[@moonmuse.Chat, @moonmuse.Tools, @moonmuse.Json],
+      capabilities=[
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Json,
+      ],
     ),
     @moonmuse.ModelInfo::new(
       "nomic-embed-text",
@@ -221,7 +233,7 @@ fn ollama_models() -> Array[@moonmuse.ModelInfo] {
       output=768,
       input_price=0.0,
       output_price=0.0,
-      capabilities=[@moonmuse.Embedding],
+      capabilities=[@moonmuse.Capability::Embedding],
     ),
   ]
 }

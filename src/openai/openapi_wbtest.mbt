@@ -49,7 +49,7 @@ test "openapi: a plain chat request uses documented fields only" {
   let body = chat_call(request).body
   assert_documented(body, chat_completion_request_fields, "a chat request")
   assert_documented(
-    @moonmuse.json_array(body, "messages")[0],
+    @moonjson.get_array(body, "messages").unwrap_or([])[0],
     chat_message_user_fields,
     "a user message",
   )
@@ -63,11 +63,11 @@ test "openapi: a request with tools, a choice and an image uses documented field
     "gpt-4o",
     [
       @moonmuse.Message::system("be brief"),
-      @moonmuse.Message::new(@moonmuse.User, [
+      @moonmuse.Message::new(@moonmuse.Role::User, [
         @moonmuse.Part::text("what is this?"),
-        @moonmuse.Image(url="https://example.com/a.png", media=None),
+        @moonmuse.Part::Image(url="https://example.com/a.png", media=None),
       ]),
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call("call_1", "add", { "a": 1 }),
       ]),
       @moonmuse.Message::tool("2", id="call_1"),
@@ -75,12 +75,12 @@ test "openapi: a request with tools, a choice and an image uses documented field
     tools=[
       @moonmuse.Tool::new("add", "add numbers", schema={ "type": "object" }),
     ],
-    choice=@moonmuse.Named("add"),
+    choice=@moonmuse.ToolChoice::Named("add"),
     extra~,
   )
   let body = chat_call(request).body
   assert_documented(body, chat_completion_request_fields, "a chat request")
-  let messages = @moonmuse.json_array(body, "messages")
+  let messages = @moonjson.get_array(body, "messages").unwrap_or([])
   assert_documented(messages[0], chat_message_system_fields, "a system message")
   assert_documented(messages[1], chat_message_user_fields, "a user message")
   assert_documented(
@@ -90,12 +90,12 @@ test "openapi: a request with tools, a choice and an image uses documented field
   )
   assert_documented(messages[3], chat_message_tool_fields, "a tool message")
   assert_documented(
-    @moonmuse.json_array(messages[2], "tool_calls")[0],
+    @moonjson.get_array(messages[2], "tool_calls").unwrap_or([])[0],
     chat_message_tool_call_fields,
     "a tool call",
   )
   assert_documented(
-    @moonmuse.json_array(body, "tools")[0],
+    @moonjson.get_array(body, "tools").unwrap_or([])[0],
     chat_completion_tool_fields,
     "a tool declaration",
   )
@@ -103,9 +103,9 @@ test "openapi: a request with tools, a choice and an image uses documented field
 
 ///|
 test "openapi: an embeddings request uses documented fields only" {
-  let request = @moonmuse.object_json([
+  let request = object_json([
     ("model", Json::string("text-embedding-3-small")),
-    ("input", @moonmuse.strings_json(["a", "b"])),
+    ("input", strings_json(["a", "b"])),
   ])
   assert_documented(request, embedding_request_fields, "an embeddings request")
 }
@@ -113,24 +113,21 @@ test "openapi: an embeddings request uses documented fields only" {
 ///|
 test "openapi: the tool arguments are a string, as the description says" {
   let request = @moonmuse.Request::new("m", [
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::call("c1", "add", { "a": 1 }),
     ]),
   ])
   let body = chat_call(request).body
-  let messages = @moonmuse.json_array(body, "messages")
-  let call = @moonmuse.json_array(messages[0], "tool_calls")[0]
-  let function = @moonmuse.json_field(call, "function").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(call, "type"), Some("function"))
-  assert_eq(
-    @moonmuse.json_field(function, "arguments") is Some(String(_)),
-    true,
-  )
+  let messages = @moonjson.get_array(body, "messages").unwrap_or([])
+  let call = @moonjson.get_array(messages[0], "tool_calls").unwrap_or([])[0]
+  let function = @moonjson.field(call, "function").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(call, "type"), Some("function"))
+  assert_eq(@moonjson.field(function, "arguments") is Some(String(_)), true)
 }
 
 ///|
 test "openapi: a fully populated response parses, and unknown fields survive in raw" {
-  let body = @moonmuse.parse_json_lossy(
+  let body = parse_json_lossy(
     "{\"id\":\"chatcmpl-1\",\"object\":\"chat.completion\",\"created\":1700000000,\"model\":\"gpt-4o\",\"system_fingerprint\":\"fp_1\",\"service_tier\":\"default\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"hello\",\"refusal\":null,\"annotations\":[]},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":2,\"total_tokens\":7,\"prompt_tokens_details\":{\"cached_tokens\":1}}}",
   )
   let reply = chat_reply(200, body)
@@ -139,11 +136,8 @@ test "openapi: a fully populated response parses, and unknown fields survive in 
   assert_eq(reply.usage.output, Some(2))
   assert_eq(reply.usage.cached, Some(1))
   // Everything the shared vocabulary does not model stays reachable.
-  assert_eq(
-    @moonmuse.json_string(reply.raw, "system_fingerprint"),
-    Some("fp_1"),
-  )
-  assert_eq(@moonmuse.json_string(reply.raw, "service_tier"), Some("default"))
+  assert_eq(@moonjson.get_string(reply.raw, "system_fingerprint"), Some("fp_1"))
+  assert_eq(@moonjson.get_string(reply.raw, "service_tier"), Some("default"))
 }
 
 ///|

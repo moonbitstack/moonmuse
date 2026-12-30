@@ -79,7 +79,7 @@ pub impl @moonmuse.Provider for Client with fn chat(self, request) {
     converse_body(request),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -126,7 +126,7 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
   // (id, name, arguments so far) per tool call, in the order they started.
   let calls : Array[(String, String, String)] = []
   let mut text = ""
-  let mut finish = @moonmuse.Stop
+  let mut finish = @moonmuse.Finish::Stop
   let mut usage = @moonmuse.Usage::zero()
   let mut ended = false
   while !ended {
@@ -138,10 +138,10 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
           let payload = event.payload
           match event.kind {
             "contentBlockDelta" => {
-              let delta = @moonmuse.json_field(payload, "delta").unwrap_or(
+              let delta = @moonjson.field(payload, "delta").unwrap_or(
                 Json::null(),
               )
-              match @moonmuse.json_string(delta, "text") {
+              match @moonjson.get_string(delta, "text") {
                 Some(chunk) =>
                   if chunk != "" {
                     text = text + chunk
@@ -150,9 +150,9 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
                 None => ()
               }
               if !calls.is_empty() {
-                match @moonmuse.json_object(delta, "toolUse") {
+                match @moonjson.get_object(delta, "toolUse") {
                   Some(fields) =>
-                    match @moonmuse.json_string(Json::object(fields), "input") {
+                    match @moonjson.get_string(Json::object(fields), "input") {
                       Some(chunk) =>
                         if chunk != "" {
                           let index = calls.length() - 1
@@ -167,13 +167,13 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
               }
             }
             "contentBlockStart" =>
-              match @moonmuse.json_object(payload, "start") {
+              match @moonjson.get_object(payload, "start") {
                 Some(fields) =>
-                  match @moonmuse.json_object(Json::object(fields), "toolUse") {
+                  match @moonjson.get_object(Json::object(fields), "toolUse") {
                     Some(found) => {
                       let spec = Json::object(found)
-                      let id = @moonmuse.json_string_or(spec, "toolUseId", "")
-                      let name = @moonmuse.json_string_or(spec, "name", "")
+                      let id = @moonjson.get_str_or(spec, "toolUseId", "")
+                      let name = @moonjson.get_str_or(spec, "name", "")
                       calls.push((id, name, ""))
                       on_delta(@moonmuse.Delta::CallStart(id~, name~))
                     }
@@ -183,10 +183,10 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
               }
             "messageStop" =>
               finish = @moonmuse.Finish::of(
-                @moonmuse.json_string_or(payload, "stopReason", ""),
+                @moonjson.get_str_or(payload, "stopReason", ""),
               )
             "metadata" =>
-              match @moonmuse.json_field(payload, "usage") {
+              match @moonjson.field(payload, "usage") {
                 Some(value) => usage = usage_of(value)
                 None => ()
               }
@@ -201,10 +201,17 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
   }
   for call in calls {
     let (id, name, args) = call
-    parts.push(@moonmuse.Part::call(id, name, @moonmuse.parse_json_lossy(args)))
+    let parsed = if args.trim().is_empty() {
+      Json::object(Map([]))
+    } else {
+      @moonjson.loads(args, flavor=@moonjson.strict) catch {
+        _ => Json::object(Map([]))
+      }
+    }
+    parts.push(@moonmuse.Part::call(id, name, parsed))
   }
   let reply = @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
     usage~,
   )
@@ -218,7 +225,7 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
 /// `InvokeModel`, which is a model-specific body, so this refuses rather than guessing.
 pub impl @moonmuse.Provider for Client with fn embed(self, _model, _inputs) {
   let _ = self
-  raise @moonmuse.Unsupported(
+  raise @moonmuse.LlmError::Unsupported(
     "Bedrock embeddings are one body per model; use InvokeModel with that model's shape",
   )
 }
@@ -228,7 +235,7 @@ pub impl @moonmuse.Provider for Client with fn embed(self, _model, _inputs) {
 /// signature scope and a different API. This client speaks only the runtime.
 pub impl @moonmuse.Provider for Client with fn models(self) {
   let _ = self
-  raise @moonmuse.Unsupported(
+  raise @moonmuse.LlmError::Unsupported(
     "the model list is a control-plane call on a different endpoint",
   )
 }

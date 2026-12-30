@@ -27,16 +27,16 @@ fn dump(
   model : String,
 ) -> Json raise @moonmuse.LlmError {
   let call = @moonmuse.Dialect::request(dialect, canonical(model))
-  let query = []
+  let query : Map[String, Json] = Map([])
   for pair in call.query {
-    query.push((pair.0, Json::string(pair.1)))
+    query[pair.0] = Json::string(pair.1)
   }
-  @moonmuse.object_json([
-    ("verb", Json::string(call.verb)),
-    ("path", Json::string(call.path)),
-    ("query", @moonmuse.object_json(query)),
-    ("body", call.body),
-  ])
+  let out : Map[String, Json] = Map([])
+  out["verb"] = Json::string(call.verb)
+  out["path"] = Json::string(call.path)
+  out["query"] = Json::object(query)
+  out["body"] = call.body
+  Json::object(out)
 }
 
 ///|

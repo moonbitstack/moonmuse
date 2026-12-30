@@ -24,10 +24,7 @@ pub fn content_json(message : @moonmuse.Message) -> Json {
   let text = message.text_content(separator="")
   if text != "" {
     parts.push(
-      @moonmuse.object_json([
-        ("type", Json::string("text")),
-        ("text", Json::string(text)),
-      ]),
+      object_json([("type", Json::string("text")), ("text", Json::string(text))]),
     )
   }
   for part in images {
@@ -43,9 +40,9 @@ pub fn content_json(message : @moonmuse.Message) -> Json {
           None => url
         }
         parts.push(
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("image_url")),
-            ("image_url", @moonmuse.object_json([("url", Json::string(url))])),
+            ("image_url", object_json([("url", Json::string(url))])),
           ]),
         )
       }
@@ -61,12 +58,12 @@ pub fn content_json(message : @moonmuse.Message) -> Json {
 pub fn messages_json(message : @moonmuse.Message) -> Array[Json] {
   let out = []
   match message.role {
-    @moonmuse.Tool =>
+    @moonmuse.Role::Tool =>
       for part in message.parts {
         match part {
           Result(id~, content~, ..) =>
             out.push(
-              @moonmuse.object_json([
+              object_json([
                 ("role", Json::string("tool")),
                 ("tool_call_id", Json::string(id)),
                 ("content", Json::string(content)),
@@ -97,12 +94,12 @@ pub fn messages_json(message : @moonmuse.Message) -> Array[Json] {
           match part {
             Call(id~, name~, args~) =>
               encoded.push(
-                @moonmuse.object_json([
+                object_json([
                   ("id", Json::string(id)),
                   ("type", Json::string("function")),
                   (
                     "function",
-                    @moonmuse.object_json([
+                    object_json([
                       ("name", Json::string(name)),
                       ("arguments", Json::string(@json.dumps(args))),
                     ]),
@@ -114,7 +111,7 @@ pub fn messages_json(message : @moonmuse.Message) -> Array[Json] {
         }
         fields.push(("tool_calls", Json::array(encoded)))
       }
-      out.push(@moonmuse.object_json(fields))
+      out.push(object_json(fields))
     }
   }
   out
@@ -123,11 +120,11 @@ pub fn messages_json(message : @moonmuse.Message) -> Array[Json] {
 ///|
 /// A tool as OpenAI writes it.
 pub fn tool_json(tool : @moonmuse.Tool) -> Json {
-  @moonmuse.object_json([
+  object_json([
     ("type", Json::string("function")),
     (
       "function",
-      @moonmuse.object_json([
+      object_json([
         ("name", Json::string(tool.name)),
         ("description", Json::string(tool.description)),
         ("parameters", tool.schema),
@@ -144,9 +141,9 @@ pub fn tool_choice_json(choice : @moonmuse.ToolChoice) -> Json {
     NoTools => Json::string("none")
     Required => Json::string("required")
     Named(name) =>
-      @moonmuse.object_json([
+      object_json([
         ("type", Json::string("function")),
-        ("function", @moonmuse.object_json([("name", Json::string(name))])),
+        ("function", object_json([("name", Json::string(name))])),
       ])
   }
 }
@@ -176,9 +173,7 @@ pub fn usage_json(usage : @moonmuse.Usage) -> Json {
       fields.push(
         (
           "prompt_tokens_details",
-          @moonmuse.object_json([
-            ("cached_tokens", Json::number(cached.to_double())),
-          ]),
+          object_json([("cached_tokens", Json::number(cached.to_double()))]),
         ),
       )
     None => ()
@@ -189,22 +184,21 @@ pub fn usage_json(usage : @moonmuse.Usage) -> Json {
 ///|
 /// The usage an OpenAI body reports.
 pub fn usage_of(body : Json) -> @moonmuse.Usage {
-  let usage = @moonmuse.json_object(body, "usage")
-  let cached = @moonmuse.json_object(body, "usage").bind(map => {
+  let usage = @moonjson.get_object(body, "usage")
+  let cached = @moonjson.get_object(body, "usage").bind(map => {
     match map.get("prompt_tokens_details") {
-      Some(details) => @moonmuse.json_int(details, "cached_tokens")
+      Some(details) => @moonjson.get_int(details, "cached_tokens")
       None => None
     }
   })
   match usage {
     Some(fields) =>
       {
-        input: @moonmuse.json_field(Json::object(fields), "prompt_tokens").bind(value => {
-            @moonmuse.json_as_number(value).map(number => number.to_int())
-          },
-        ),
-        output: @moonmuse.json_field(Json::object(fields), "completion_tokens").bind(value => {
-            @moonmuse.json_as_number(value).map(number => number.to_int())
+        input: @moonjson.field(Json::object(fields), "prompt_tokens").bind(value => {
+          @moonjson.as_double(value).map(number => number.to_int())
+        }),
+        output: @moonjson.field(Json::object(fields), "completion_tokens").bind(value => {
+            @moonjson.as_double(value).map(number => number.to_int())
           },
         ),
         cached,
@@ -227,24 +221,24 @@ fn of_fields(fields : Array[(String, Json)]) -> Map[String, Json] {
 /// The error body OpenAI sends, for a status the client turned into an `LlmError`.
 pub fn error_json(error : @moonmuse.LlmError) -> (Int32, Json) {
   match error {
-    @moonmuse.Status(code~, body~, ..) => {
+    @moonmuse.LlmError::Status(code~, body~, ..) => {
       let parsed = @json.loads(body, flavor=@moonjson.strict) catch {
         _ => Json::string(body)
       }
       let message = match parsed {
         Object(map) =>
           match map.get("error") {
-            Some(inner) => @moonmuse.json_string_or(inner, "message", body)
+            Some(inner) => @moonjson.get_str_or(inner, "message", body)
             None => body
           }
         _ => body
       }
       (
         code,
-        @moonmuse.object_json([
+        object_json([
           (
             "error",
-            @moonmuse.object_json([
+            object_json([
               ("message", Json::string(message)),
               ("type", Json::string("invalid_request_error")),
             ]),
@@ -252,39 +246,39 @@ pub fn error_json(error : @moonmuse.LlmError) -> (Int32, Json) {
         ]),
       )
     }
-    @moonmuse.Stream(message) =>
+    @moonmuse.LlmError::Stream(message) =>
       (
         400,
-        @moonmuse.object_json([
+        object_json([
           (
             "error",
-            @moonmuse.object_json([
+            object_json([
               ("message", Json::string(message)),
               ("type", Json::string("stream_error")),
             ]),
           ),
         ]),
       )
-    @moonmuse.Decode(message) =>
+    @moonmuse.LlmError::Decode(message) =>
       (
         400,
-        @moonmuse.object_json([
+        object_json([
           (
             "error",
-            @moonmuse.object_json([
+            object_json([
               ("message", Json::string(message)),
               ("type", Json::string("invalid_request_error")),
             ]),
           ),
         ]),
       )
-    @moonmuse.Unsupported(what) =>
+    @moonmuse.LlmError::Unsupported(what) =>
       (
         404,
-        @moonmuse.object_json([
+        object_json([
           (
             "error",
-            @moonmuse.object_json([
+            object_json([
               ("message", Json::string(what)),
               ("type", Json::string("not_found_error")),
             ]),
@@ -292,4 +286,72 @@ pub fn error_json(error : @moonmuse.LlmError) -> (Int32, Json) {
         ]),
       )
   }
+}
+
+///|
+fn json_strings(value : Json) -> Array[String] {
+  match value {
+    Array(items) => items.filter_map(item => @moonjson.as_string(item))
+    _ => []
+  }
+}
+
+///|
+fn merge_json(
+  base : Map[String, Json],
+  overrides : Map[String, Json],
+) -> Map[String, Json] {
+  let merged = Map([])
+  for key, value in base {
+    merged[key] = value
+  }
+  for key, value in overrides {
+    merged[key] = value
+  }
+  merged
+}
+
+///|
+fn numbers_json(values : Array[Double]) -> Json {
+  Json::array(values.map(value => Json::number(value)))
+}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}
+
+///|
+fn parse_int_lossy(text : String) -> Int32 {
+  let mut sign = 1
+  let mut value = 0
+  let mut seen = false
+  for char in text {
+    if char == '-' && !seen {
+      sign = -1
+    } else if char >= '0' && char <= '9' {
+      value = value * 10 + (char.to_int() - '0'.to_int())
+      seen = true
+    }
+  }
+  value * sign
+}
+
+///|
+fn parse_json_lossy(text : String) -> Json {
+  if text.trim().is_empty() {
+    return Json::object(Map([]))
+  }
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::object(Map([]))
+  }
+}
+
+///|
+fn strings_json(items : Array[String]) -> Json {
+  Json::array(items.map(item => Json::string(item)))
 }

@@ -134,10 +134,10 @@ pub fn request_key(request : @moonmuse.Request) -> String {
     for part in message.parts {
       match part {
         @moonmuse.Part::Text(text) =>
-          parts.push(@moonmuse.object_json([("t", Json::string(text))]))
+          parts.push(object_json([("t", Json::string(text))]))
         @moonmuse.Part::Call(id~, name~, args~) =>
           parts.push(
-            @moonmuse.object_json([
+            object_json([
               ("c", Json::string(id)),
               ("n", Json::string(name)),
               ("a", args),
@@ -145,7 +145,7 @@ pub fn request_key(request : @moonmuse.Request) -> String {
           )
         @moonmuse.Part::Result(id~, content~, error~) =>
           parts.push(
-            @moonmuse.object_json([
+            object_json([
               ("r", Json::string(id)),
               ("o", Json::string(content)),
               ("e", Json::boolean(error)),
@@ -153,7 +153,7 @@ pub fn request_key(request : @moonmuse.Request) -> String {
           )
         @moonmuse.Part::Image(url~, media~) =>
           parts.push(
-            @moonmuse.object_json([
+            object_json([
               ("i", Json::string(url)),
               ("m", Json::string(media.unwrap_or(""))),
             ]),
@@ -161,7 +161,7 @@ pub fn request_key(request : @moonmuse.Request) -> String {
       }
     }
     messages.push(
-      @moonmuse.object_json([
+      object_json([
         ("role", Json::string(message.role.code())),
         ("parts", Json::array(parts)),
       ]),
@@ -170,14 +170,14 @@ pub fn request_key(request : @moonmuse.Request) -> String {
   let fields = [
     ("model", Json::string(request.model)),
     ("messages", Json::array(messages)),
-    ("tools", @moonmuse.strings_json(request.tools.map(tool => tool.name))),
+    ("tools", strings_json(request.tools.map(tool => tool.name))),
     (
       "choice",
       match request.choice {
-        @moonmuse.Auto => Json::string("auto")
-        @moonmuse.NoTools => Json::string("none")
-        @moonmuse.Required => Json::string("required")
-        @moonmuse.Named(name) => Json::string("named:" + name)
+        @moonmuse.ToolChoice::Auto => Json::string("auto")
+        @moonmuse.ToolChoice::NoTools => Json::string("none")
+        @moonmuse.ToolChoice::Required => Json::string("required")
+        @moonmuse.ToolChoice::Named(name) => Json::string("named:" + name)
       },
     ),
   ]
@@ -190,10 +190,24 @@ pub fn request_key(request : @moonmuse.Request) -> String {
     None => ()
   }
   if !request.stop.is_empty() {
-    fields.push(("stop", @moonmuse.strings_json(request.stop)))
+    fields.push(("stop", strings_json(request.stop)))
   }
   for key, value in request.extra {
     fields.push(("extra:" + key, value))
   }
-  @json.dumps(@moonmuse.object_json(fields))
+  @json.dumps(object_json(fields))
+}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}
+
+///|
+fn strings_json(items : Array[String]) -> Json {
+  Json::array(items.map(item => Json::string(item)))
 }

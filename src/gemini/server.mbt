@@ -24,18 +24,18 @@ pub fn models_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
   let data = []
   for model in models {
     data.push(
-      @moonmuse.object_json([
+      object_json([
         ("name", Json::string("models/" + model.id)),
         ("displayName", Json::string(model.id)),
         ("description", Json::string("")),
         (
           "supportedGenerationMethods",
-          @moonmuse.strings_json(["generateContent", "embedContent"]),
+          strings_json(["generateContent", "embedContent"]),
         ),
       ]),
     )
   }
-  @moonmuse.object_json([("models", Json::array(data))])
+  object_json([("models", Json::array(data))])
 }
 
 ///|
@@ -43,11 +43,9 @@ pub fn models_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
 pub fn embed_answer(_model : String, vectors : Array[Array[Double]]) -> Json {
   let data = []
   for vector in vectors {
-    data.push(
-      @moonmuse.object_json([("values", @moonmuse.numbers_json(vector))]),
-    )
+    data.push(object_json([("values", numbers_json(vector))]))
   }
-  @moonmuse.object_json([("embeddings", Json::array(data))])
+  object_json([("embeddings", Json::array(data))])
 }
 
 ///|
@@ -74,40 +72,40 @@ pub impl @moonmuse.Dialect for Wire with fn delta(_self, frame, turn) {
 pub impl @moonmuse.Dialect for Wire with fn routes(_self) {
   [
     @moonmuse.Route::new(
-      @moonmuse.Embed,
+      @moonmuse.RouteKind::Embed,
       "POST",
       "/v1beta/models/*:embedContent",
     ),
     @moonmuse.Route::new(
-      @moonmuse.Embed,
+      @moonmuse.RouteKind::Embed,
       "POST",
       "/v1beta/models/*:batchEmbedContents",
     ),
     @moonmuse.Route::new(
-      @moonmuse.Chat,
+      @moonmuse.RouteKind::Chat,
       "POST",
       "/v1beta/models/*:generateContent",
     ),
     @moonmuse.Route::new(
-      @moonmuse.Chat,
+      @moonmuse.RouteKind::Chat,
       "POST",
       "/v1beta/models/*:streamGenerateContent",
     ),
-    @moonmuse.Route::new(@moonmuse.Models, "GET", "/v1beta/models"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Models, "GET", "/v1beta/models"),
   ]
 }
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn parse(_self, route, body) {
   match route.kind {
-    @moonmuse.Chat =>
+    @moonmuse.RouteKind::Chat =>
       @moonmuse.Asked::Chat(generate_parse(body, model_of(route.path)))
-    @moonmuse.Embed => {
+    @moonmuse.RouteKind::Embed => {
       let model = model_of(route.path)
       // `batchEmbedContents` wraps each input in its own request; `embedContent` is one.
       // The first is an array at `requests`, not an object, so the test is on what the
       // array holds rather than on the field's own kind.
-      let requests = @moonmuse.json_array(body, "requests")
+      let requests = @moonjson.get_array(body, "requests").unwrap_or([])
       let inputs = if requests.is_empty() {
         [part_text(body)]
       } else {
@@ -115,9 +113,9 @@ pub impl @moonmuse.Dialect for Wire with fn parse(_self, route, body) {
       }
       @moonmuse.Asked::Embed(model~, inputs~)
     }
-    @moonmuse.Models => @moonmuse.Asked::Models
+    @moonmuse.RouteKind::Models => @moonmuse.Asked::Models
     _ =>
-      raise @moonmuse.Unsupported(
+      raise @moonmuse.LlmError::Unsupported(
         "the Gemini format has no " + route.path + " endpoint",
       )
   }
@@ -126,10 +124,11 @@ pub impl @moonmuse.Dialect for Wire with fn parse(_self, route, body) {
 ///|
 /// The text of one embedContent request.
 fn part_text(body : Json) -> String {
-  match @moonmuse.json_object(body, "content") {
+  match @moonjson.get_object(body, "content") {
     Some(fields) =>
-      @moonmuse.json_array(Json::object(fields), "parts")
-      .filter_map(part => @moonmuse.json_string(part, "text"))
+      @moonjson.get_array(Json::object(fields), "parts")
+      .unwrap_or([])
+      .filter_map(part => @moonjson.get_string(part, "text"))
       .join("")
     None => ""
   }
@@ -147,7 +146,7 @@ pub impl @moonmuse.Dialect for Wire with fn answer_embed(_self, model, vectors) 
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn answer_count(_self, count) {
-  @moonmuse.object_json([("input_tokens", Json::number(count.to_double()))])
+  object_json([("input_tokens", Json::number(count.to_double()))])
 }
 
 ///|

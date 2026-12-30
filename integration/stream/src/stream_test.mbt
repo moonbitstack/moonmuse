@@ -220,6 +220,16 @@ async test "stream: a tool call survives every conversion" {
       }
     })
     let joined = args.join("")
-    assert_eq(@moonmuse.parse_json_lossy(joined), { "a": 2, "b": 3 })
+    assert_eq(parse_json_lossy(joined), { "a": 2, "b": 3 })
+  }
+}
+
+///|
+fn parse_json_lossy(text : String) -> Json {
+  if text.trim().is_empty() {
+    return Json::object(Map([]))
+  }
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::object(Map([]))
   }
 }

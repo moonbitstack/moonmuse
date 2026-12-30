@@ -11,10 +11,10 @@ pub fn converse_body(request : @moonmuse.Request) -> Json {
   let system = []
   for message in request.messages {
     match message.role {
-      @moonmuse.System => {
+      @moonmuse.Role::System => {
         let text = message.text_content(separator="\n")
         if text != "" {
-          system.push(@moonmuse.object_json([("text", Json::string(text))]))
+          system.push(object_json([("text", Json::string(text))]))
         }
       }
       _ => messages.push(message_json(message))
@@ -34,39 +34,37 @@ pub fn converse_body(request : @moonmuse.Request) -> Json {
     None => ()
   }
   if !request.stop.is_empty() {
-    config.push(("stopSequences", @moonmuse.strings_json(request.stop)))
+    config.push(("stopSequences", strings_json(request.stop)))
   }
   if !config.is_empty() {
-    fields.push(("inferenceConfig", @moonmuse.object_json(config)))
+    fields.push(("inferenceConfig", object_json(config)))
   }
   if !request.tools.is_empty() {
     let tools = []
     for tool in request.tools {
       tools.push(
-        @moonmuse.object_json([
+        object_json([
           (
             "toolSpec",
-            @moonmuse.object_json([
+            object_json([
               ("name", Json::string(tool.name)),
               ("description", Json::string(tool.description)),
-              ("inputSchema", @moonmuse.object_json([("json", tool.schema)])),
+              ("inputSchema", object_json([("json", tool.schema)])),
             ]),
           ),
         ]),
       )
     }
-    fields.push(
-      ("toolConfig", @moonmuse.object_json([("tools", Json::array(tools))])),
-    )
+    fields.push(("toolConfig", object_json([("tools", Json::array(tools))])))
   }
-  Json::object(@moonmuse.merge_json(of_pairs(fields), request.extra))
+  Json::object(merge_json(of_pairs(fields), request.extra))
 }
 
 ///|
 /// One message in Converse's shape. A tool result answers a tool use, so it goes back as a
 /// user message whose block names the call it answers.
 fn message_json(message : @moonmuse.Message) -> Json {
-  let role = if message.role == @moonmuse.Assistant {
+  let role = if message.role == @moonmuse.Role::Assistant {
     "assistant"
   } else {
     "user"
@@ -75,28 +73,25 @@ fn message_json(message : @moonmuse.Message) -> Json {
   for part in message.parts {
     match part {
       @moonmuse.Part::Text(text) =>
-        blocks.push(@moonmuse.object_json([("text", Json::string(text))]))
+        blocks.push(object_json([("text", Json::string(text))]))
       @moonmuse.Part::Image(url~, ..) =>
         blocks.push(
-          @moonmuse.object_json([
+          object_json([
             (
               "image",
-              @moonmuse.object_json([
+              object_json([
                 ("format", Json::string(media_of(url))),
-                (
-                  "source",
-                  @moonmuse.object_json([("bytes", Json::string(url))]),
-                ),
+                ("source", object_json([("bytes", Json::string(url))])),
               ]),
             ),
           ]),
         )
       @moonmuse.Part::Call(id~, name~, args~) =>
         blocks.push(
-          @moonmuse.object_json([
+          object_json([
             (
               "toolUse",
-              @moonmuse.object_json([
+              object_json([
                 ("toolUseId", Json::string(id)),
                 ("name", Json::string(name)),
                 ("input", args),
@@ -106,16 +101,14 @@ fn message_json(message : @moonmuse.Message) -> Json {
         )
       @moonmuse.Part::Result(id~, content~, error~) =>
         blocks.push(
-          @moonmuse.object_json([
+          object_json([
             (
               "toolResult",
-              @moonmuse.object_json([
+              object_json([
                 ("toolUseId", Json::string(id)),
                 (
                   "content",
-                  Json::array([
-                    @moonmuse.object_json([("text", Json::string(content))]),
-                  ]),
+                  Json::array([object_json([("text", Json::string(content))])]),
                 ),
                 (
                   "status",
@@ -127,10 +120,7 @@ fn message_json(message : @moonmuse.Message) -> Json {
         )
     }
   }
-  @moonmuse.object_json([
-    ("role", Json::string(role)),
-    ("content", Json::array(blocks)),
-  ])
+  object_json([("role", Json::string(role)), ("content", Json::array(blocks))])
 }
 
 ///|
@@ -152,28 +142,28 @@ fn media_of(url : String) -> String {
 ///|
 /// The reply a Converse body describes.
 pub fn converse_reply(body : Json) -> @moonmuse.Reply raise @moonmuse.LlmError {
-  let message = match @moonmuse.json_object(body, "output") {
+  let message = match @moonjson.get_object(body, "output") {
     Some(fields) => Json::object(fields)
-    None => raise @moonmuse.Decode("a Converse answer has no output")
+    None => raise @moonmuse.LlmError::Decode("a Converse answer has no output")
   }
-  let message = match @moonmuse.json_object(message, "message") {
+  let message = match @moonjson.get_object(message, "message") {
     Some(fields) => Json::object(fields)
-    None => raise @moonmuse.Decode("a Converse answer has no message")
+    None => raise @moonmuse.LlmError::Decode("a Converse answer has no message")
   }
   let parts = []
-  for block in @moonmuse.json_array(message, "content") {
-    match @moonmuse.json_string(block, "text") {
+  for block in @moonjson.get_array(message, "content").unwrap_or([]) {
+    match @moonjson.get_string(block, "text") {
       Some(text) => if text != "" { parts.push(@moonmuse.Part::text(text)) }
       None => ()
     }
-    match @moonmuse.json_object(block, "toolUse") {
+    match @moonjson.get_object(block, "toolUse") {
       Some(fields) => {
         let spec = Json::object(fields)
         parts.push(
           @moonmuse.Part::call(
-            @moonmuse.json_string_or(spec, "toolUseId", ""),
-            @moonmuse.json_string_or(spec, "name", ""),
-            @moonmuse.json_field(spec, "input").unwrap_or(Json::object(Map([]))),
+            @moonjson.get_str_or(spec, "toolUseId", ""),
+            @moonjson.get_str_or(spec, "name", ""),
+            @moonjson.field(spec, "input").unwrap_or(Json::object(Map([]))),
           ),
         )
       }
@@ -181,13 +171,11 @@ pub fn converse_reply(body : Json) -> @moonmuse.Reply raise @moonmuse.LlmError {
     }
   }
   let finish = @moonmuse.Finish::of(
-    @moonmuse.json_string_or(body, "stopReason", ""),
+    @moonjson.get_str_or(body, "stopReason", ""),
   )
-  let usage = usage_of(
-    @moonmuse.json_field(body, "usage").unwrap_or(Json::null()),
-  )
+  let usage = usage_of(@moonjson.field(body, "usage").unwrap_or(Json::null()))
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
     usage~,
     raw=body,
@@ -199,9 +187,9 @@ pub fn converse_reply(body : Json) -> @moonmuse.Reply raise @moonmuse.LlmError {
 /// the number the shared vocabulary keeps in `cached`.
 fn usage_of(usage : Json) -> @moonmuse.Usage {
   @moonmuse.Usage::{
-    input: @moonmuse.json_int(usage, "inputTokens"),
-    output: @moonmuse.json_int(usage, "outputTokens"),
-    cached: @moonmuse.json_int(usage, "cacheReadInputTokens"),
+    input: @moonjson.get_int(usage, "inputTokens"),
+    output: @moonjson.get_int(usage, "outputTokens"),
+    cached: @moonjson.get_int(usage, "cacheReadInputTokens"),
   }
 }
 
@@ -213,4 +201,33 @@ fn of_pairs(fields : Array[(String, Json)]) -> Map[String, Json] {
     map[pair.0] = pair.1
   }
   map
+}
+
+///|
+fn merge_json(
+  base : Map[String, Json],
+  overrides : Map[String, Json],
+) -> Map[String, Json] {
+  let merged = Map([])
+  for key, value in base {
+    merged[key] = value
+  }
+  for key, value in overrides {
+    merged[key] = value
+  }
+  merged
+}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}
+
+///|
+fn strings_json(items : Array[String]) -> Json {
+  Json::array(items.map(item => Json::string(item)))
 }

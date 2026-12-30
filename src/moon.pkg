@@ -1,8 +1,5 @@
-// The shared vocabulary: messages, requests, replies, the two contracts, and the
-// server-sent-events reader every streaming client needs.
+// Pure facade package re-exporting `moonmuse/spec`.
 
 import {
-  "moonbitstack/moonjson",
-  "moonbitstack/moonjson/json",
-  "moonbitstack/moonhttp/sse",
+  "moonbitstack/moonmuse/spec",
 }

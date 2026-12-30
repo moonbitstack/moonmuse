@@ -7,5 +7,6 @@ import {
 
 import {
   "moonbitstack/moonmuse/fake",
+  "moonbitstack/moonjson",
   "moonbitlang/async",
 } for "test"

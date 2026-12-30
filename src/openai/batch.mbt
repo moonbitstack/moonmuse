@@ -39,7 +39,7 @@ pub async fn Client::files(
 ) -> Array[FileInfo] raise @moonmuse.LlmError {
   let response = self.send(@moonmuse.Call::new("GET", "/files", Json::null()))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -47,7 +47,7 @@ pub async fn Client::files(
   }
   let payload = response.json()
   let out = []
-  for item in @moonmuse.json_array(payload, "data") {
+  for item in @moonjson.get_array(payload, "data").unwrap_or([]) {
     out.push(file_of(item))
   }
   out
@@ -63,7 +63,7 @@ pub async fn Client::file(
     @moonmuse.Call::new("GET", "/files/" + id, Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -82,13 +82,13 @@ pub async fn Client::delete_file(
     @moonmuse.Call::new("DELETE", "/files/" + id, Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
     )
   }
-  @moonmuse.json_bool(response.json(), "deleted").unwrap_or(false)
+  @moonjson.get_bool(response.json(), "deleted").unwrap_or(false)
 }
 
 ///|
@@ -101,7 +101,7 @@ pub async fn Client::file_content(
     @moonmuse.Call::new("GET", "/files/" + id + "/content", Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -117,7 +117,7 @@ pub async fn Client::batches(
 ) -> Array[Batch] raise @moonmuse.LlmError {
   let response = self.send(@moonmuse.Call::new("GET", "/batches", Json::null()))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -125,7 +125,7 @@ pub async fn Client::batches(
   }
   let payload = response.json()
   let out = []
-  for item in @moonmuse.json_array(payload, "data") {
+  for item in @moonjson.get_array(payload, "data").unwrap_or([]) {
     out.push(batch_of(item))
   }
   out
@@ -141,7 +141,7 @@ pub async fn Client::batch(
     @moonmuse.Call::new("GET", "/batches/" + id, Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -158,14 +158,14 @@ pub async fn Client::start_batch(
   endpoint~ : String = "/v1/chat/completions",
   window~ : String = "24h",
 ) -> Batch raise @moonmuse.LlmError {
-  let body = @moonmuse.object_json([
+  let body = object_json([
     ("input_file_id", Json::string(input_file)),
     ("endpoint", Json::string(endpoint)),
     ("completion_window", Json::string(window)),
   ])
   let response = self.send(@moonmuse.Call::new("POST", "/batches", body))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -188,7 +188,7 @@ pub async fn Client::cancel_batch(
     ),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -206,7 +206,7 @@ pub async fn Client::fine_tunes(
     @moonmuse.Call::new("GET", "/fine_tuning/jobs", Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -214,7 +214,7 @@ pub async fn Client::fine_tunes(
   }
   let payload = response.json()
   let out = []
-  for item in @moonmuse.json_array(payload, "data") {
+  for item in @moonjson.get_array(payload, "data").unwrap_or([]) {
     out.push(fine_tune_of(item))
   }
   out
@@ -230,7 +230,7 @@ pub async fn Client::fine_tune(
     @moonmuse.Call::new("GET", "/fine_tuning/jobs/" + id, Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -243,27 +243,25 @@ pub async fn Client::fine_tune(
 /// A file body.
 fn file_of(item : Json) -> FileInfo {
   {
-    id: @moonmuse.json_string_or(item, "id", ""),
-    filename: @moonmuse.json_string_or(item, "filename", ""),
-    bytes: @moonmuse.json_int(item, "bytes").unwrap_or(0),
-    purpose: @moonmuse.json_string_or(item, "purpose", ""),
+    id: @moonjson.get_str_or(item, "id", ""),
+    filename: @moonjson.get_str_or(item, "filename", ""),
+    bytes: @moonjson.get_int(item, "bytes").unwrap_or(0),
+    purpose: @moonjson.get_str_or(item, "purpose", ""),
   }
 }
 
 ///|
 /// A batch body.
 fn batch_of(item : Json) -> Batch {
-  let counts = @moonmuse.json_field(item, "request_counts").unwrap_or(
-    Json::null(),
-  )
+  let counts = @moonjson.field(item, "request_counts").unwrap_or(Json::null())
   {
-    id: @moonmuse.json_string_or(item, "id", ""),
-    status: @moonmuse.json_string_or(item, "status", ""),
-    input_file: @moonmuse.json_string_or(item, "input_file_id", ""),
-    output_file: @moonmuse.json_string(item, "output_file_id"),
-    failed: @moonmuse.json_int(counts, "failed").unwrap_or(0),
-    completed: @moonmuse.json_int(counts, "completed").unwrap_or(0),
-    total: @moonmuse.json_int(counts, "total").unwrap_or(0),
+    id: @moonjson.get_str_or(item, "id", ""),
+    status: @moonjson.get_str_or(item, "status", ""),
+    input_file: @moonjson.get_str_or(item, "input_file_id", ""),
+    output_file: @moonjson.get_string(item, "output_file_id"),
+    failed: @moonjson.get_int(counts, "failed").unwrap_or(0),
+    completed: @moonjson.get_int(counts, "completed").unwrap_or(0),
+    total: @moonjson.get_int(counts, "total").unwrap_or(0),
   }
 }
 
@@ -271,9 +269,9 @@ fn batch_of(item : Json) -> Batch {
 /// A fine-tuning job body.
 fn fine_tune_of(item : Json) -> FineTune {
   {
-    id: @moonmuse.json_string_or(item, "id", ""),
-    status: @moonmuse.json_string_or(item, "status", ""),
-    model: @moonmuse.json_string_or(item, "model", ""),
-    trained_tokens: @moonmuse.json_int(item, "trained_tokens"),
+    id: @moonjson.get_str_or(item, "id", ""),
+    status: @moonjson.get_str_or(item, "status", ""),
+    model: @moonjson.get_str_or(item, "model", ""),
+    trained_tokens: @moonjson.get_int(item, "trained_tokens"),
   }
 }

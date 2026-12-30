@@ -16,16 +16,16 @@ pub fn stream_delta(
   let body = frame.json()
   let kind = match frame.event {
     Some(name) => name
-    None => @moonmuse.json_string_or(body, "type", "")
+    None => @moonjson.get_str_or(body, "type", "")
   }
   match kind {
     "message_start" => {
-      match @moonmuse.json_object(body, "message") {
+      match @moonjson.get_object(body, "message") {
         Some(fields) => {
           let message = Json::object(fields)
-          match @moonmuse.json_object(message, "usage") {
+          match @moonjson.get_object(message, "usage") {
             Some(usage) =>
-              match @moonmuse.json_int(Json::object(usage), "input_tokens") {
+              match @moonjson.get_int(Json::object(usage), "input_tokens") {
                 Some(value) => turn.set_num("usage:input", value)
                 None => ()
               }
@@ -37,25 +37,23 @@ pub fn stream_delta(
       []
     }
     "content_block_start" => {
-      let index = @moonmuse.json_int(body, "index").unwrap_or(0)
-      let block = @moonmuse.json_field(body, "content_block").unwrap_or(
-        Json::null(),
-      )
-      let block_type = @moonmuse.json_string_or(block, "type", "text")
+      let index = @moonjson.get_int(body, "index").unwrap_or(0)
+      let block = @moonjson.field(body, "content_block").unwrap_or(Json::null())
+      let block_type = @moonjson.get_str_or(block, "type", "text")
       turn.set_slot("block:" + index.to_string(), block_type)
       if block_type == "tool_use" {
-        let id = @moonmuse.json_string_or(block, "id", "")
+        let id = @moonjson.get_str_or(block, "id", "")
         let slot = turn.add_num("calls", 1) - 1
         turn.set_slot("call:" + slot.to_string() + ":id", id)
         turn.set_slot(
           "call:" + slot.to_string() + ":name",
-          @moonmuse.json_string_or(block, "name", ""),
+          @moonjson.get_str_or(block, "name", ""),
         )
         turn.set_slot("index:" + index.to_string(), slot.to_string())
         [
           @moonmuse.Delta::CallStart(
             id~,
-            name=@moonmuse.json_string_or(block, "name", ""),
+            name=@moonjson.get_str_or(block, "name", ""),
           ),
         ]
       } else {
@@ -63,11 +61,11 @@ pub fn stream_delta(
       }
     }
     "content_block_delta" => {
-      let index = @moonmuse.json_int(body, "index").unwrap_or(0)
-      let delta = @moonmuse.json_field(body, "delta").unwrap_or(Json::null())
-      match @moonmuse.json_string(delta, "type") {
+      let index = @moonjson.get_int(body, "index").unwrap_or(0)
+      let delta = @moonjson.field(body, "delta").unwrap_or(Json::null())
+      match @moonjson.get_string(delta, "type") {
         Some("text_delta") => {
-          let text = @moonmuse.json_string_or(delta, "text", "")
+          let text = @moonjson.get_str_or(delta, "text", "")
           if text == "" {
             []
           } else {
@@ -76,10 +74,8 @@ pub fn stream_delta(
           }
         }
         Some("input_json_delta") => {
-          let chunk = @moonmuse.json_string_or(delta, "partial_json", "")
-          let slot = @moonmuse.parse_int_lossy(
-            turn.slot("index:" + index.to_string()),
-          )
+          let chunk = @moonjson.get_str_or(delta, "partial_json", "")
+          let slot = parse_int_lossy(turn.slot("index:" + index.to_string()))
           let key = "call:" + slot.to_string()
           if chunk != "" {
             turn.add_slot(key + ":args", chunk)
@@ -95,14 +91,14 @@ pub fn stream_delta(
       }
     }
     "message_delta" => {
-      let delta = @moonmuse.json_field(body, "delta").unwrap_or(Json::null())
-      match @moonmuse.json_string(delta, "stop_reason") {
+      let delta = @moonjson.field(body, "delta").unwrap_or(Json::null())
+      match @moonjson.get_string(delta, "stop_reason") {
         Some(reason) => turn.set_slot("finish", reason)
         None => ()
       }
-      match @moonmuse.json_object(body, "usage") {
+      match @moonjson.get_object(body, "usage") {
         Some(fields) =>
-          match @moonmuse.json_int(Json::object(fields), "output_tokens") {
+          match @moonjson.get_int(Json::object(fields), "output_tokens") {
             Some(value) => turn.set_num("usage:output", value)
             None => ()
           }
@@ -113,12 +109,12 @@ pub fn stream_delta(
     "message_stop" => {
       turn.set_slot("done", "1")
       let finish = match turn.slot("finish") {
-        "" => @moonmuse.Stop
+        "" => @moonmuse.Finish::Stop
         reason => @moonmuse.Finish::of(reason)
       }
       [@moonmuse.Delta::Done(reply_of(turn, finish))]
     }
-    "error" => raise @moonmuse.Stream(@json.dumps(body))
+    "error" => raise @moonmuse.LlmError::Stream(@json.dumps(body))
     _ => []
   }
 }
@@ -140,7 +136,7 @@ pub fn reply_of(
       @moonmuse.Part::call(
         turn.slot(key + ":id"),
         turn.slot(key + ":name"),
-        @moonmuse.parse_json_lossy(turn.slot(key + ":args")),
+        parse_json_lossy(turn.slot(key + ":args")),
       ),
     )
   }
@@ -162,7 +158,7 @@ pub fn reply_of(
     },
   }
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
     usage~,
     raw=Json::null(),
@@ -183,20 +179,17 @@ pub fn stream_frame(
         frames,
         turn,
         "text",
-        @moonmuse.object_json([
-          ("type", Json::string("text")),
-          ("text", Json::string("")),
-        ]),
+        object_json([("type", Json::string("text")), ("text", Json::string(""))]),
       )
       frames.push(
         event(
           "content_block_delta",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("content_block_delta")),
             ("index", Json::number(turn.num("open:index").to_double())),
             (
               "delta",
-              @moonmuse.object_json([
+              object_json([
                 ("type", Json::string("text_delta")),
                 ("text", Json::string(text)),
               ]),
@@ -211,7 +204,7 @@ pub fn stream_frame(
         frames,
         turn,
         "tool_use",
-        @moonmuse.object_json([
+        object_json([
           ("type", Json::string("tool_use")),
           ("id", Json::string(id)),
           ("name", Json::string(name)),
@@ -221,16 +214,16 @@ pub fn stream_frame(
       turn.set_slot("id:" + id, turn.num("open:index").to_string())
     }
     @moonmuse.Delta::CallArgs(id~, chunk~) => {
-      let index = @moonmuse.parse_int_lossy(turn.slot("id:" + id))
+      let index = parse_int_lossy(turn.slot("id:" + id))
       frames.push(
         event(
           "content_block_delta",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("content_block_delta")),
             ("index", Json::number(index.to_double())),
             (
               "delta",
-              @moonmuse.object_json([
+              object_json([
                 ("type", Json::string("input_json_delta")),
                 ("partial_json", Json::string(chunk)),
               ]),
@@ -251,22 +244,22 @@ pub fn stream_frame(
       frames.push(
         event(
           "message_delta",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("message_delta")),
             (
               "delta",
-              @moonmuse.object_json([
+              object_json([
                 ("stop_reason", Json::string(stop_code(reply.finish))),
               ]),
             ),
-            ("usage", @moonmuse.object_json(usage)),
+            ("usage", object_json(usage)),
           ]),
         ),
       )
       frames.push(
         event(
           "message_stop",
-          @moonmuse.object_json([("type", Json::string("message_stop"))]),
+          object_json([("type", Json::string("message_stop"))]),
         ),
       )
     }
@@ -284,11 +277,11 @@ fn ensure_start(frames : Array[@moonmuse.Frame], turn : @moonmuse.Turn) -> Unit 
   frames.push(
     event(
       "message_start",
-      @moonmuse.object_json([
+      object_json([
         ("type", Json::string("message_start")),
         (
           "message",
-          @moonmuse.object_json([
+          object_json([
             ("id", Json::string("msg_moonmuse")),
             ("type", Json::string("message")),
             ("role", Json::string("assistant")),
@@ -297,7 +290,7 @@ fn ensure_start(frames : Array[@moonmuse.Frame], turn : @moonmuse.Turn) -> Unit 
             ("stop_reason", Json::null()),
             (
               "usage",
-              @moonmuse.object_json([
+              object_json([
                 ("input_tokens", Json::number(0.0)),
                 ("output_tokens", Json::number(0.0)),
               ]),
@@ -318,7 +311,7 @@ fn close_block(frames : Array[@moonmuse.Frame], turn : @moonmuse.Turn) -> Unit {
   frames.push(
     event(
       "content_block_stop",
-      @moonmuse.object_json([
+      object_json([
         ("type", Json::string("content_block_stop")),
         ("index", Json::number(turn.num("open:index").to_double())),
       ]),
@@ -345,7 +338,7 @@ fn open_block(
   frames.push(
     event(
       "content_block_start",
-      @moonmuse.object_json([
+      object_json([
         ("type", Json::string("content_block_start")),
         ("index", Json::number(index.to_double())),
         ("content_block", block),

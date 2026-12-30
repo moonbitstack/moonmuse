@@ -181,7 +181,7 @@ fn object_regions(text : String) -> Array[(Int32, Int32)] {
 /// of them, and may be wrapped in a code fence.
 fn calls_in(body : String) -> Array[(String, Json)] {
   let text = strip_fence(body)
-  let json = @moonmuse.parse_json_lossy(text)
+  let json = parse_json_lossy(text)
   let items = match json {
     Array(items) => items
     Object(_) => [json]
@@ -202,10 +202,10 @@ fn calls_in(body : String) -> Array[(String, Json)] {
 /// `arguments`, `args` or `parameters`, either an object or a JSON string holding one. A model
 /// that writes something else produces no call rather than a call with invented arguments.
 fn call_of(item : Json) -> (String, Json)? {
-  let name = match @moonmuse.json_string(item, "name") {
+  let name = match @moonjson.get_string(item, "name") {
     Some(name) => name
     None =>
-      match @moonmuse.json_string(item, "tool") {
+      match @moonjson.get_string(item, "tool") {
         Some(name) => name
         None => return None
       }
@@ -213,19 +213,17 @@ fn call_of(item : Json) -> (String, Json)? {
   if name == "" {
     return None
   }
-  let raw = match @moonmuse.json_field(item, "arguments") {
+  let raw = match @moonjson.field(item, "arguments") {
     Some(value) => value
     None =>
-      match @moonmuse.json_field(item, "args") {
+      match @moonjson.field(item, "args") {
         Some(value) => value
         None =>
-          @moonmuse.json_field(item, "parameters").unwrap_or(
-            Json::object(Map([])),
-          )
+          @moonjson.field(item, "parameters").unwrap_or(Json::object(Map([])))
       }
   }
   let args = match raw {
-    String(text) => @moonmuse.parse_json_lossy(text)
+    String(text) => parse_json_lossy(text)
     other => other
   }
   Some((name, args))
@@ -271,3 +269,22 @@ pub extend Calls with Eq::{not_equal, equal}
 
 ///|
 pub extend Calls with Debug::{to_repr}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}
+
+///|
+fn parse_json_lossy(text : String) -> Json {
+  if text.trim().is_empty() {
+    return Json::object(Map([]))
+  }
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::object(Map([]))
+  }
+}

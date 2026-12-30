@@ -7,13 +7,13 @@ pub fn tags_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
   let data = []
   for model in models {
     data.push(
-      @moonmuse.object_json([
+      object_json([
         ("name", Json::string(model.id)),
         ("model", Json::string(model.id)),
         ("size", Json::number(0.0)),
         (
           "details",
-          @moonmuse.object_json([
+          object_json([
             ("format", Json::string("gguf")),
             ("family", Json::string("moonmuse")),
           ]),
@@ -21,27 +21,24 @@ pub fn tags_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
       ]),
     )
   }
-  @moonmuse.object_json([("models", Json::array(data))])
+  object_json([("models", Json::array(data))])
 }
 
 ///|
 /// The embeddings body for `/api/embed`.
 pub fn embed_answer(_model : String, vectors : Array[Array[Double]]) -> Json {
-  @moonmuse.object_json([
-    (
-      "embeddings",
-      Json::array(vectors.map(vector => @moonmuse.numbers_json(vector))),
-    ),
+  object_json([
+    ("embeddings", Json::array(vectors.map(vector => numbers_json(vector)))),
   ])
 }
 
 ///|
 /// The body `/api/show` returns for a model.
 pub fn show_answer(model : @moonmuse.ModelInfo) -> Json {
-  @moonmuse.object_json([
+  object_json([
     (
       "details",
-      @moonmuse.object_json([
+      object_json([
         ("format", Json::string("gguf")),
         ("family", Json::string("moonmuse")),
         ("parameter_size", Json::string("")),
@@ -50,7 +47,7 @@ pub fn show_answer(model : @moonmuse.ModelInfo) -> Json {
     ),
     (
       "model_info",
-      @moonmuse.object_json([
+      object_json([
         (
           "general.context_length",
           match model.context {
@@ -60,7 +57,7 @@ pub fn show_answer(model : @moonmuse.ModelInfo) -> Json {
         ),
       ]),
     ),
-    ("capabilities", @moonmuse.strings_json(["completion", "tools"])),
+    ("capabilities", strings_json(["completion", "tools"])),
   ])
 }
 
@@ -87,35 +84,35 @@ pub impl @moonmuse.Dialect for Wire with fn delta(_self, frame, turn) {
 ///|
 pub impl @moonmuse.Dialect for Wire with fn routes(_self) {
   [
-    @moonmuse.Route::new(@moonmuse.Chat, "POST", "/api/chat"),
-    @moonmuse.Route::new(@moonmuse.Generate, "POST", "/api/generate"),
-    @moonmuse.Route::new(@moonmuse.Embed, "POST", "/api/embed"),
-    @moonmuse.Route::new(@moonmuse.Models, "GET", "/api/tags"),
-    @moonmuse.Route::new(@moonmuse.Show, "POST", "/api/show"),
-    @moonmuse.Route::new(@moonmuse.Version, "GET", "/api/version"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Chat, "POST", "/api/chat"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Generate, "POST", "/api/generate"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Embed, "POST", "/api/embed"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Models, "GET", "/api/tags"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Show, "POST", "/api/show"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Version, "GET", "/api/version"),
   ]
 }
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn parse(_self, route, body) {
   match route.kind {
-    @moonmuse.Chat => @moonmuse.Asked::Chat(chat_parse(body))
-    @moonmuse.Generate => @moonmuse.Asked::Chat(generate_parse(body))
-    @moonmuse.Embed => {
-      let model = @moonmuse.json_string_or(body, "model", "")
-      let inputs = match @moonmuse.json_field(body, "input") {
+    @moonmuse.RouteKind::Chat => @moonmuse.Asked::Chat(chat_parse(body))
+    @moonmuse.RouteKind::Generate => @moonmuse.Asked::Chat(generate_parse(body))
+    @moonmuse.RouteKind::Embed => {
+      let model = @moonjson.get_str_or(body, "model", "")
+      let inputs = match @moonjson.field(body, "input") {
         Some(String(text)) => [text]
         Some(Array(items)) =>
-          items.filter_map(item => @moonmuse.json_as_string(item))
+          items.filter_map(item => @moonjson.as_string(item))
         _ => []
       }
       @moonmuse.Asked::Embed(model~, inputs~)
     }
-    @moonmuse.Models => @moonmuse.Asked::Models
-    @moonmuse.Show => @moonmuse.Asked::Models
-    @moonmuse.Version => @moonmuse.Asked::Models
+    @moonmuse.RouteKind::Models => @moonmuse.Asked::Models
+    @moonmuse.RouteKind::Show => @moonmuse.Asked::Models
+    @moonmuse.RouteKind::Version => @moonmuse.Asked::Models
     _ =>
-      raise @moonmuse.Unsupported(
+      raise @moonmuse.LlmError::Unsupported(
         "the Ollama format has no " + route.path + " endpoint",
       )
   }
@@ -133,7 +130,7 @@ pub impl @moonmuse.Dialect for Wire with fn answer_embed(_self, model, vectors) 
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn answer_count(_self, count) {
-  @moonmuse.object_json([("input_tokens", Json::number(count.to_double()))])
+  object_json([("input_tokens", Json::number(count.to_double()))])
 }
 
 ///|
@@ -159,27 +156,25 @@ pub impl @moonmuse.Dialect for Wire with fn error(_self, error) {
 ///|
 /// The request a `/api/generate` body asks for: a single prompt, not a message list.
 fn generate_parse(body : Json) -> @moonmuse.Request raise @moonmuse.LlmError {
-  let model = @moonmuse.json_string_or(body, "model", "")
+  let model = @moonjson.get_str_or(body, "model", "")
   if model == "" {
-    raise @moonmuse.Decode("generate request has no model")
+    raise @moonmuse.LlmError::Decode("generate request has no model")
   }
   let messages = []
-  match @moonmuse.json_string(body, "system") {
+  match @moonjson.get_string(body, "system") {
     Some(text) => messages.push(@moonmuse.Message::system(text))
     None => ()
   }
   messages.push(
-    @moonmuse.Message::user(@moonmuse.json_string_or(body, "prompt", "")),
+    @moonmuse.Message::user(@moonjson.get_str_or(body, "prompt", "")),
   )
-  let options = @moonmuse.json_field(body, "options").unwrap_or(Json::null())
+  let options = @moonjson.field(body, "options").unwrap_or(Json::null())
   @moonmuse.Request::new(
     model,
     messages,
-    temperature?=@moonmuse.json_number(options, "temperature"),
-    max_tokens?=@moonmuse.json_int(options, "num_predict"),
-    stop=@moonmuse.json_strings(
-      @moonmuse.json_field(options, "stop").unwrap_or(Json::null()),
-    ),
+    temperature?=@moonjson.get_double(options, "temperature"),
+    max_tokens?=@moonjson.get_int(options, "num_predict"),
+    stop=json_strings(@moonjson.field(options, "stop").unwrap_or(Json::null())),
   )
 }
 

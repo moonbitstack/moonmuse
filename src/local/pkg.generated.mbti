@@ -4,14 +4,14 @@ package "moonbitstack/moonmuse/local"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
   "moonbitstack/moonmuse/prompt",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
 pub fn chatml() -> @prompt.Template
 
-pub fn context(@moonmuse.Request, add_generation_prompt? : Bool) -> Map[String, @json.Json]
+pub fn context(@spec.Request, add_generation_prompt? : Bool) -> Map[String, @json.Json]
 
 pub fn llama3() -> @prompt.Template
 
@@ -40,20 +40,20 @@ pub struct Local {
   template : @prompt.Template
   model : String
   calls : Calls
-  info : Array[@moonmuse.ModelInfo]
+  info : Array[@spec.ModelInfo]
   limit : Int32
 }
-pub async fn Local::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Local::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Local::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
-pub fn Local::new(&Engine, template? : @prompt.Template, model? : String, calls? : Calls, info? : Array[@moonmuse.ModelInfo], limit? : Int32) -> Self
-pub fn Local::prompt(Self, @moonmuse.Request) -> String raise LocalError
-pub async fn Local::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Local
+pub async fn Local::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Local::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Local::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
+pub fn Local::new(&Engine, template? : @prompt.Template, model? : String, calls? : Calls, info? : Array[@spec.ModelInfo], limit? : Int32) -> Self
+pub fn Local::prompt(Self, @spec.Request) -> String raise LocalError
+pub async fn Local::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Local
 
 pub struct Parsed {
   text : String
-  calls : Array[@moonmuse.Part]
+  calls : Array[@spec.Part]
 }
 
 // Type aliases
@@ -63,5 +63,5 @@ pub(open) trait Engine {
   async fn generate(Self, String, Int32) -> String raise LocalError
   async fn stream(Self, String, Int32, (String) -> Unit) -> String raise LocalError = _
   async fn embed(Self, String, Array[String]) -> Array[Array[Double]] raise LocalError = _
-  fn models(Self) -> Array[@moonmuse.ModelInfo] = _
+  fn models(Self) -> Array[@spec.ModelInfo] = _
 }

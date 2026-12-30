@@ -51,7 +51,7 @@ async fn Client::send(
 pub impl @moonmuse.Provider for Client with fn chat(self, request) {
   let response = self.send(generate_call(request))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -87,16 +87,13 @@ pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
   let requests = []
   for input in inputs {
     requests.push(
-      @moonmuse.object_json([
+      object_json([
         ("model", Json::string("models/" + model)),
-        (
-          "content",
-          @moonmuse.object_json([("parts", Json::array([text_part(input)]))]),
-        ),
+        ("content", object_json([("parts", Json::array([text_part(input)]))])),
       ]),
     )
   }
-  let body = @moonmuse.object_json([("requests", Json::array(requests))])
+  let body = object_json([("requests", Json::array(requests))])
   let response = self.send(
     @moonmuse.Call::new(
       "POST",
@@ -105,7 +102,7 @@ pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
     ),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -113,11 +110,12 @@ pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
   }
   let payload = response.json()
   let vectors = []
-  for item in @moonmuse.json_array(payload, "embeddings") {
+  for item in @moonjson.get_array(payload, "embeddings").unwrap_or([]) {
     vectors.push(
-      @moonmuse.json_numbers(
-        @moonmuse.json_field(item, "values").unwrap_or(Json::null()),
-      ),
+      match @moonjson.field(item, "values").unwrap_or(Json::null()) {
+        Array(items) => items.filter_map(v => @moonjson.as_double(v))
+        _ => []
+      },
     )
   }
   @moonmuse.check_vectors(inputs, vectors)
@@ -127,7 +125,7 @@ pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
 pub impl @moonmuse.Provider for Client with fn models(self) {
   let response = self.send(@moonmuse.Call::new("GET", "/models", Json::null()))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -135,8 +133,8 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
   }
   let body = response.json()
   let out = []
-  for item in @moonmuse.json_array(body, "models") {
-    let name = @moonmuse.json_string_or(item, "name", "")
+  for item in @moonjson.get_array(body, "models").unwrap_or([]) {
+    let name = @moonjson.get_str_or(item, "name", "")
     let id = if name.has_prefix("models/") {
       name.exact_view(start=7).to_owned()
     } else {
@@ -144,8 +142,8 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
     }
     out.push(
       @moonmuse.ModelInfo::new(id, capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
       ]),
     )
   }

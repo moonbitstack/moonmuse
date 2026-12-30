@@ -45,7 +45,7 @@ pub async fn open(
   }
   let query = if call.query.is_empty() { None } else { Some(call.query) }
   let client = @moonfetch.Client::new() catch {
-    error => raise @moonmuse.Stream(error.to_string())
+    error => raise @moonmuse.LlmError::Stream(error.to_string())
   }
   let stream = client.stream(
     method_of(call.verb),
@@ -57,7 +57,7 @@ pub async fn open(
   ) catch {
     error => {
       client.close()
-      raise @moonmuse.Stream(error.to_string())
+      raise @moonmuse.LlmError::Stream(error.to_string())
     }
   }
   {
@@ -94,7 +94,7 @@ pub fn Streaming::header(self : Streaming, name : String) -> String? {
 pub fn Streaming::retry_after(self : Streaming) -> Int64? {
   match self.header("retry-after") {
     Some(text) => {
-      let seconds = @moonmuse.parse_int_lossy(text)
+      let seconds = parse_int_lossy(text)
       if seconds > 0 {
         Some(seconds.to_int64())
       } else {
@@ -125,7 +125,7 @@ async fn Streaming::take(self : Streaming) -> String? raise @moonmuse.LlmError {
   let chunk = self.stream.next() catch {
     error => {
       self.over = true
-      raise @moonmuse.Stream(error.to_string())
+      raise @moonmuse.LlmError::Stream(error.to_string())
     }
   }
   match chunk {
@@ -175,7 +175,7 @@ pub async fn Streaming::next_bytes(
   let chunk = self.stream.next() catch {
     error => {
       self.over = true
-      raise @moonmuse.Stream(error.to_string())
+      raise @moonmuse.LlmError::Stream(error.to_string())
     }
   }
   match chunk {
@@ -232,12 +232,24 @@ pub async fn Streaming::ensure_success(
 ) -> Unit raise @moonmuse.LlmError {
   if self.status >= 400 {
     let body = self.text()
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=self.status,
       body~,
       retry_after=self.retry_after(),
     )
   }
+}
+
+///|
+/// Convert `@sse.Event` batches to `@moonmuse.Frame`, skipping comment-only keep-alives.
+fn sse_frames(events : Array[@sse.Event]) -> Array[@moonmuse.Frame] {
+  let out : Array[@moonmuse.Frame] = []
+  for ev in events {
+    if !(ev.kind is None && ev.data == "" && ev.comment is Some(_)) {
+      out.push({ event: ev.kind, data: ev.data, })
+    }
+  }
+  out
 }
 
 ///|
@@ -253,37 +265,36 @@ pub async fn stream_reply(
   defer answer.close()
   let turn = @moonmuse.Turn::new()
   let assembly = @moonmuse.Assembly::new()
-  let sse = @moonmuse.Sse::new()
+  let sse = @sse.Parser::new(raw=true)
+  let mut sse_idle = true
   let lines = Lines::new()
   let mut ended = false
   while !ended {
     match answer.next() {
       None => {
-        emit(
-          dialect,
-          if framing is Sse {
+        let frames = if framing is Sse {
+          let tail = if sse_idle {
             sse.finish()
           } else {
-            lines.finish()
-          },
-          turn,
-          assembly,
-          on_delta,
-        )
+            sse.push("\n\n") + sse.finish()
+          }
+          sse_idle = true
+          sse_frames(tail)
+        } else {
+          lines.finish()
+        }
+        emit(dialect, frames, turn, assembly, on_delta)
         ended = true
       }
       Some(piece) => {
-        emit(
-          dialect,
-          if framing is Sse {
-            sse.feed(piece)
-          } else {
-            lines.feed(piece)
-          },
-          turn,
-          assembly,
-          on_delta,
-        )
+        let frames = if framing is Sse {
+          let events = sse.push(piece)
+          sse_idle = events.is_empty() && sse_idle && piece.trim() == ""
+          sse_frames(events)
+        } else {
+          lines.feed(piece)
+        }
+        emit(dialect, frames, turn, assembly, on_delta)
         ended = assembly.is_done()
       }
     }
@@ -323,6 +334,6 @@ fn method_of(verb : String) -> @method.Method raise @moonmuse.LlmError {
     "DELETE" => @method.Method::Delete
     "HEAD" => @method.Method::Head
     "OPTIONS" => @method.Method::Options
-    other => raise @moonmuse.Decode("unknown HTTP verb: " + other)
+    other => raise @moonmuse.LlmError::Decode("unknown HTTP verb: " + other)
   }
 }

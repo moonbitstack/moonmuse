@@ -3,12 +3,10 @@ package "moonbitstack/moonmuse/prompt"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
-  "moonbitstack/moonpug/spec",
 }
 
 // Values
-pub fn conversation(Array[(@moonmuse.Role, Template)], Map[String, @json.Json]) -> Array[@moonmuse.Message] raise PromptError
+pub fn conversation(Array[(@moonbitstack/moonmuse/spec.Role, Template)], Map[String, @json.Json]) -> Array[@moonbitstack/moonmuse/spec.Message] raise PromptError
 
 pub fn values(Array[(String, @json.Json)]) -> Map[String, @json.Json]
 
@@ -21,10 +19,10 @@ pub(all) suberror PromptError {
 pub struct Template {
   source : String
 }
-pub fn Template::message(Self, @moonmuse.Role, Map[String, @json.Json]) -> @moonmuse.Message raise PromptError
+pub fn Template::message(Self, @moonbitstack/moonmuse/spec.Role, Map[String, @json.Json]) -> @moonbitstack/moonmuse/spec.Message raise PromptError
 pub fn Template::new(String) -> Self
 pub fn Template::render(Self, Map[String, @json.Json]) -> String raise PromptError
-pub fn Template::render_with(Self, Map[String, @json.Json], &@spec.TemplateEngine) -> String raise PromptError
+pub fn Template::render_with(Self, Map[String, @json.Json], &@moonbitstack/moonpug/spec.TemplateEngine) -> String raise PromptError
 
 // Type aliases
 

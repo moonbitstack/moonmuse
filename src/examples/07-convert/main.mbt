@@ -19,7 +19,16 @@ fn dialect_of(name : String) -> &@moonmuse.Dialect raise @moonmuse.LlmError {
   } else if name == "ollama" {
     return @ollama.dialect
   }
-  raise @moonmuse.Unsupported("no format is called " + name)
+  raise @moonmuse.LlmError::Unsupported("no format is called " + name)
+}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
 }
 
 ///|
@@ -29,7 +38,7 @@ fn headers_json(call : @moonmuse.Call) -> Json {
   for header in call.headers {
     pairs.push((header.0, Json::string(header.1)))
   }
-  @moonmuse.object_json(pairs)
+  object_json(pairs)
 }
 
 ///|
@@ -44,18 +53,21 @@ fn rewrite(
 ) -> Json raise @moonmuse.LlmError {
   let from = dialect_of(source)
   let to = dialect_of(target)
-  let route = @moonmuse.Route::new(@moonmuse.Chat, "POST", path)
+  let route = @moonmuse.Route::new(@moonmuse.RouteKind::Chat, "POST", path)
   let asked = @moonmuse.Dialect::parse(
     from,
     route,
-    @moonmuse.parse_json_lossy(body),
+    @moonjson.loads(body, flavor=@moonjson.strict) catch {
+      _ => Json::object(Map([]))
+    },
   )
   let request = match asked {
     @moonmuse.Asked::Chat(request) => request
-    _ => raise @moonmuse.Unsupported("that body is not a chat request")
+    _ =>
+      raise @moonmuse.LlmError::Unsupported("that body is not a chat request")
   }
   let call = @moonmuse.Dialect::request(to, request)
-  @moonmuse.object_json([
+  object_json([
     ("ok", Json::boolean(true)),
     ("verb", Json::string(call.verb)),
     ("path", Json::string(call.path)),
@@ -76,7 +88,7 @@ pub fn convert(
 ) -> String {
   let answer = rewrite(source, target, path, body) catch {
     error =>
-      @moonmuse.object_json([
+      object_json([
         ("ok", Json::boolean(false)),
         ("error", Json::string(error.describe())),
       ])

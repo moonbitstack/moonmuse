@@ -55,12 +55,12 @@ async test "ollama live: a declaration of tools is accepted" {
             @moonmuse.Tool::new(
               "add",
               "Add two integers",
-              schema=@moonmuse.parse_json_lossy(
+              schema=parse_json_lossy(
                 "{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"integer\"},\"b\":{\"type\":\"integer\"}},\"required\":[\"a\",\"b\"]}",
               ),
             ),
           ],
-          choice=@moonmuse.Required,
+          choice=@moonmuse.ToolChoice::Required,
           max_tokens=256,
         ),
       )

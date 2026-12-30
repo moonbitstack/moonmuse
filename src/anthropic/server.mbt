@@ -8,7 +8,7 @@ pub fn models_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
   let data = []
   for model in models {
     data.push(
-      @moonmuse.object_json([
+      object_json([
         ("id", Json::string(model.id)),
         ("type", Json::string("model")),
         ("display_name", Json::string(model.id)),
@@ -18,7 +18,7 @@ pub fn models_answer(models : Array[@moonmuse.ModelInfo]) -> Json {
   }
   let first = if models.is_empty() { "" } else { models[0].id }
   let last = if models.is_empty() { "" } else { models[models.length() - 1].id }
-  @moonmuse.object_json([
+  object_json([
     ("data", Json::array(data)),
     ("has_more", Json::boolean(false)),
     ("first_id", Json::string(first)),
@@ -49,20 +49,24 @@ pub impl @moonmuse.Dialect for Wire with fn delta(_self, frame, turn) {
 ///|
 pub impl @moonmuse.Dialect for Wire with fn routes(_self) {
   [
-    @moonmuse.Route::new(@moonmuse.Chat, "POST", "/v1/messages"),
-    @moonmuse.Route::new(@moonmuse.Count, "POST", "/v1/messages/count_tokens"),
-    @moonmuse.Route::new(@moonmuse.Models, "GET", "/v1/models"),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Chat, "POST", "/v1/messages"),
+    @moonmuse.Route::new(
+      @moonmuse.RouteKind::Count,
+      "POST",
+      "/v1/messages/count_tokens",
+    ),
+    @moonmuse.Route::new(@moonmuse.RouteKind::Models, "GET", "/v1/models"),
   ]
 }
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn parse(_self, route, body) {
   match route.kind {
-    @moonmuse.Chat => @moonmuse.Asked::Chat(message_parse(body))
-    @moonmuse.Count => @moonmuse.Asked::Count(message_parse(body))
-    @moonmuse.Models => @moonmuse.Asked::Models
+    @moonmuse.RouteKind::Chat => @moonmuse.Asked::Chat(message_parse(body))
+    @moonmuse.RouteKind::Count => @moonmuse.Asked::Count(message_parse(body))
+    @moonmuse.RouteKind::Models => @moonmuse.Asked::Models
     _ =>
-      raise @moonmuse.Unsupported(
+      raise @moonmuse.LlmError::Unsupported(
         "the Anthropic format has no " + route.path + " endpoint",
       )
   }
@@ -84,7 +88,7 @@ pub impl @moonmuse.Dialect for Wire with fn answer_embed(
 
 ///|
 pub impl @moonmuse.Dialect for Wire with fn answer_count(_self, count) {
-  @moonmuse.object_json([("input_tokens", Json::number(count.to_double()))])
+  object_json([("input_tokens", Json::number(count.to_double()))])
 }
 
 ///|

@@ -28,8 +28,8 @@ GROUPS = [
     (
         "contract",
         "The contract",
-        "The request, the reply, the two traits, and the event stream reader.",
-        ["."],
+        "The shared vocabulary in spec, re-exported from the root facade.",
+        [".", "spec"],
     ),
     (
         "formats",

@@ -10,6 +10,10 @@ import {
   "moonbitstack/moonjson/json",
 }
 
+import {
+  "moonbitstack/moonhttp/sse",
+} for "wbtest"
+
 warnings = "-29"
 
 options(

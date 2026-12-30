@@ -23,13 +23,11 @@ async test "serve: an OpenAI chat call answers in the OpenAI shape" {
   )
   assert_eq(response.status, 200)
   let body = response.json()
-  let choices = @moonmuse.json_array(body, "choices")
+  let choices = @moonjson.get_array(body, "choices").unwrap_or([])
   assert_eq(choices.length(), 1)
-  let message = @moonmuse.json_field(choices[0], "message").unwrap_or(
-    Json::null(),
-  )
-  assert_eq(@moonmuse.json_string(message, "content"), Some("hello"))
-  assert_eq(@moonmuse.json_string(choices[0], "finish_reason"), Some("stop"))
+  let message = @moonjson.field(choices[0], "message").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(message, "content"), Some("hello"))
+  assert_eq(@moonjson.get_string(choices[0], "finish_reason"), Some("stop"))
 }
 
 ///|
@@ -63,7 +61,7 @@ async test "serve: a streamed call answers with server-sent events" {
   let text = response.text()
   assert_eq(text.contains("data: "), true)
   assert_eq(text.contains("[DONE]"), true)
-  let frames = @moonmuse.parse_sse(text)
+  let frames = @sse.events(text)
   assert_eq(frames[frames.length() - 1].data, "[DONE]")
 }
 
@@ -79,10 +77,10 @@ async test "serve: an Anthropic client gets a Messages answer" {
   )
   assert_eq(response.status, 200)
   let body = response.json()
-  assert_eq(@moonmuse.json_string(body, "type"), Some("message"))
-  let blocks = @moonmuse.json_array(body, "content")
-  assert_eq(@moonmuse.json_string(blocks[0], "text"), Some("bonjour"))
-  assert_eq(@moonmuse.json_string(body, "stop_reason"), Some("end_turn"))
+  assert_eq(@moonjson.get_string(body, "type"), Some("message"))
+  let blocks = @moonjson.get_array(body, "content").unwrap_or([])
+  assert_eq(@moonjson.get_string(blocks[0], "text"), Some("bonjour"))
+  assert_eq(@moonjson.get_string(body, "stop_reason"), Some("end_turn"))
 }
 
 ///|
@@ -90,12 +88,12 @@ async test "serve: the model list follows the header" {
   let provider = @fake.Fake::text("x")
   let client = client(provider)
   let openai = client.get("/v1/models")
-  assert_eq(@moonmuse.json_string(openai.json(), "object"), Some("list"))
+  assert_eq(@moonjson.get_string(openai.json(), "object"), Some("list"))
   let anthropic = client.get("/v1/models", headers=[
     ("anthropic-version", "2023-06-01"),
   ])
   let body = anthropic.json()
-  assert_eq(@moonmuse.json_field(body, "has_more"), Some(Json::boolean(false)))
+  assert_eq(@moonjson.field(body, "has_more"), Some(Json::boolean(false)))
 }
 
 ///|
@@ -107,7 +105,10 @@ async test "serve: embeddings are answered with vectors" {
     body=@utf8.encode("{\"model\":\"e\",\"input\":[\"a\",\"b\"]}"),
   )
   assert_eq(response.status, 200)
-  assert_eq(@moonmuse.json_array(response.json(), "data").length(), 2)
+  assert_eq(
+    @moonjson.get_array(response.json(), "data").unwrap_or([]).length(),
+    2,
+  )
 }
 
 ///|

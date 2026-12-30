@@ -18,7 +18,9 @@ test "prompt: a variable is substituted" {
 test "prompt: a filter applies" {
   let template = @prompt.Template::new("{{ items | length }} items")
   let text = template.render(
-    @prompt.values([("items", @moonmuse.strings_json(["a", "b", "c"]))]),
+    @prompt.values([
+      ("items", Json::array(["a", "b", "c"].map(item => Json::string(item)))),
+    ]),
   )
   assert_eq(text, "3 items")
 }
@@ -27,10 +29,10 @@ test "prompt: a filter applies" {
 test "prompt: a template renders as a message" {
   let template = @prompt.Template::new("sum {{ a }} and {{ b }}")
   let message = template.message(
-    @moonmuse.User,
+    @moonmuse.Role::User,
     @prompt.values([("a", Json::number(1.0)), ("b", Json::number(2.0))]),
   )
-  assert_eq(message.role, @moonmuse.User)
+  assert_eq(message.role, @moonmuse.Role::User)
   assert_eq(message.text_content(), "sum 1 and 2")
 }
 

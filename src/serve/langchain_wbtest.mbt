@@ -7,6 +7,16 @@
 /// The provider is scripted, so a case fails only when the wire loses or invents something.
 
 ///|
+fn parse_json_lossy(text : String) -> Json {
+  if text.trim().is_empty() {
+    return Json::object(Map([]))
+  }
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::object(Map([]))
+  }
+}
+
+///|
 /// A client for a gateway over `provider`, in the two default formats.
 fn gateway(provider : @fake.Fake) -> @testing.Client {
   @testing.Client::new(serve(provider, dialects=default_dialects()))
@@ -32,10 +42,10 @@ async test "langchain: test_invoke" {
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}",
   )
   assert_eq(response.status, 200)
-  let choice = @moonmuse.json_array(response.json(), "choices")[0]
-  let message = @moonmuse.json_field(choice, "message").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(message, "role"), Some("assistant"))
-  assert_eq(@moonmuse.json_string(message, "content"), Some("Hello there"))
+  let choice = @moonjson.get_array(response.json(), "choices").unwrap_or([])[0]
+  let message = @moonjson.field(choice, "message").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(message, "role"), Some("assistant"))
+  assert_eq(@moonjson.get_string(message, "content"), Some("Hello there"))
 }
 
 ///|
@@ -48,8 +58,8 @@ async test "langchain: test_conversation" {
   )
   let seen = provider.seen()[0]
   assert_eq(seen.messages.length(), 3)
-  assert_eq(seen.messages[0].role, @moonmuse.User)
-  assert_eq(seen.messages[1].role, @moonmuse.Assistant)
+  assert_eq(seen.messages[0].role, @moonmuse.Role::User)
+  assert_eq(seen.messages[1].role, @moonmuse.Role::Assistant)
   assert_eq(seen.messages[2].text_content(), "how are you")
 }
 
@@ -64,7 +74,7 @@ async test "langchain: test_double_messages_conversation" {
   )
   let seen = provider.seen()[0]
   assert_eq(seen.messages.length(), 7)
-  assert_eq(seen.messages[0].role, @moonmuse.System)
+  assert_eq(seen.messages[0].role, @moonmuse.Role::System)
   assert_eq(seen.messages[6].text_content(), "g")
 }
 
@@ -81,12 +91,10 @@ async test "langchain: test_usage_metadata" {
   let response = post(
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}",
   )
-  let usage = @moonmuse.json_field(response.json(), "usage").unwrap_or(
-    Json::null(),
-  )
-  assert_eq(@moonmuse.json_int(usage, "prompt_tokens"), Some(12))
-  assert_eq(@moonmuse.json_int(usage, "completion_tokens"), Some(5))
-  assert_eq(@moonmuse.json_int(usage, "total_tokens"), Some(17))
+  let usage = @moonjson.field(response.json(), "usage").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_int(usage, "prompt_tokens"), Some(12))
+  assert_eq(@moonjson.get_int(usage, "completion_tokens"), Some(5))
+  assert_eq(@moonjson.get_int(usage, "total_tokens"), Some(17))
 }
 
 ///|
@@ -103,20 +111,20 @@ async test "langchain: test_usage_metadata_streaming" {
   let response = post(
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}],\"stream\":true}",
   )
-  let frames = @moonmuse.parse_sse(response.text())
+  let frames = @sse.events(response.text())
   let mut usage = Json::null()
   for frame in frames {
     if frame.data.trim() == "[DONE]" {
       continue
     }
-    let body = @moonmuse.parse_json_lossy(frame.data)
-    match @moonmuse.json_field(body, "usage") {
+    let body = parse_json_lossy(frame.data)
+    match @moonjson.field(body, "usage") {
       Some(value) => usage = value
       None => ()
     }
   }
-  assert_eq(@moonmuse.json_int(usage, "prompt_tokens"), Some(7))
-  assert_eq(@moonmuse.json_int(usage, "completion_tokens"), Some(3))
+  assert_eq(@moonjson.get_int(usage, "prompt_tokens"), Some(7))
+  assert_eq(@moonjson.get_int(usage, "completion_tokens"), Some(3))
 }
 
 ///|
@@ -150,14 +158,14 @@ async test "langchain: test_tool_calling" {
   let response = post(
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"use the tool\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"magic_function\",\"description\":\"magic\",\"parameters\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"integer\"}}}}}],\"tool_choice\":\"required\"}",
   )
-  assert_eq(provider.seen()[0].choice, @moonmuse.Required)
-  let choice = @moonmuse.json_array(response.json(), "choices")[0]
-  assert_eq(@moonmuse.json_string(choice, "finish_reason"), Some("tool_calls"))
-  let message = @moonmuse.json_field(choice, "message").unwrap_or(Json::null())
-  let call = @moonmuse.json_array(message, "tool_calls")[0]
-  assert_eq(@moonmuse.json_string(call, "id"), Some("call_1"))
-  let function = @moonmuse.json_field(call, "function").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(function, "name"), Some("magic_function"))
+  assert_eq(provider.seen()[0].choice, @moonmuse.ToolChoice::Required)
+  let choice = @moonjson.get_array(response.json(), "choices").unwrap_or([])[0]
+  assert_eq(@moonjson.get_string(choice, "finish_reason"), Some("tool_calls"))
+  let message = @moonjson.field(choice, "message").unwrap_or(Json::null())
+  let call = @moonjson.get_array(message, "tool_calls").unwrap_or([])[0]
+  assert_eq(@moonjson.get_string(call, "id"), Some("call_1"))
+  let function = @moonjson.field(call, "function").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(function, "name"), Some("magic_function"))
 }
 
 ///|
@@ -169,11 +177,11 @@ async test "langchain: test_tool_calling_with_no_arguments" {
   let response = post(
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"ping\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}}]}",
   )
-  let choice = @moonmuse.json_array(response.json(), "choices")[0]
-  let message = @moonmuse.json_field(choice, "message").unwrap_or(Json::null())
-  let call = @moonmuse.json_array(message, "tool_calls")[0]
-  let function = @moonmuse.json_field(call, "function").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(function, "arguments"), Some("{}"))
+  let choice = @moonjson.get_array(response.json(), "choices").unwrap_or([])[0]
+  let message = @moonjson.field(choice, "message").unwrap_or(Json::null())
+  let call = @moonjson.get_array(message, "tool_calls").unwrap_or([])[0]
+  let function = @moonjson.field(call, "function").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(function, "arguments"), Some("{}"))
 }
 
 ///|
@@ -184,7 +192,10 @@ async test "langchain: test_tool_choice" {
   let _ = post(
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"magic_function\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}}],\"tool_choice\":{\"type\":\"function\",\"function\":{\"name\":\"magic_function\"}}}",
   )
-  assert_eq(provider.seen()[0].choice, @moonmuse.Named("magic_function"))
+  assert_eq(
+    provider.seen()[0].choice,
+    @moonmuse.ToolChoice::Named("magic_function"),
+  )
 }
 
 ///|
@@ -197,7 +208,7 @@ async test "langchain: test_tool_message_histories_string_content" {
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_9\",\"type\":\"function\",\"function\":{\"name\":\"magic_function\",\"arguments\":\"{\\\"value\\\":3}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_9\",\"content\":\"42\"}]}",
   )
   let seen = provider.seen()[0]
-  assert_eq(seen.messages[1].role, @moonmuse.Tool)
+  assert_eq(seen.messages[1].role, @moonmuse.Role::Tool)
   assert_eq(
     seen.messages[1].results()[0],
     @moonmuse.Part::result("call_9", "42"),
@@ -217,7 +228,7 @@ async test "langchain: test_tool_message_error_status" {
     headers=[("anthropic-version", "2023-06-01")],
   )
   let seen = provider.seen()[0]
-  assert_eq(seen.messages[0].role, @moonmuse.Tool)
+  assert_eq(seen.messages[0].role, @moonmuse.Role::Tool)
   assert_eq(
     seen.messages[0].results()[0],
     @moonmuse.Part::result("toolu_1", "boom", error=true),
@@ -236,7 +247,7 @@ async test "langchain: test_image_inputs" {
   let parts = provider.seen()[0].messages[0].parts
   let mut images = 0
   for part in parts {
-    if part is @moonmuse.Image(..) {
+    if part is @moonmuse.Part::Image(..) {
       images = images + 1
     }
   }
@@ -251,7 +262,7 @@ async test "langchain: test_image_inputs" {
   let mut seen_image = false
   for part in second {
     match part {
-      @moonmuse.Image(url~, media~) =>
+      @moonmuse.Part::Image(url~, media~) =>
         seen_image = url == "AAAA" && media == Some("image/png")
       _ => ()
     }
@@ -271,15 +282,13 @@ async test "langchain: test_unicode_tool_call_integration" {
     provider.seen()[0].messages[0].text_content(),
     "東京の天気は？",
   )
-  let choice = @moonmuse.json_array(response.json(), "choices")[0]
-  let message = @moonmuse.json_field(choice, "message").unwrap_or(Json::null())
-  let call = @moonmuse.json_array(message, "tool_calls")[0]
-  let function = @moonmuse.json_field(call, "function").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(function, "name"), Some("查找"))
-  let args = @moonmuse.parse_json_lossy(
-    @moonmuse.json_string_or(function, "arguments", ""),
-  )
-  assert_eq(@moonmuse.json_string(args, "城市"), Some("東京"))
+  let choice = @moonjson.get_array(response.json(), "choices").unwrap_or([])[0]
+  let message = @moonjson.field(choice, "message").unwrap_or(Json::null())
+  let call = @moonjson.get_array(message, "tool_calls").unwrap_or([])[0]
+  let function = @moonjson.field(call, "function").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(function, "name"), Some("查找"))
+  let args = parse_json_lossy(@moonjson.get_str_or(function, "arguments", ""))
+  assert_eq(@moonjson.get_string(args, "城市"), Some("東京"))
 }
 
 ///|
@@ -312,7 +321,7 @@ async test "langchain: test_structured_output" {
     client, "/v1/chat/completions", "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"answer\"}],\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"answer\",\"schema\":{\"type\":\"object\"}}}}",
   )
   let format = provider.seen()[0].extra["response_format"]
-  assert_eq(@moonmuse.json_string(format, "type"), Some("json_schema"))
+  assert_eq(@moonjson.get_string(format, "type"), Some("json_schema"))
 }
 
 ///|

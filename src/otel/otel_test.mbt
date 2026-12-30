@@ -126,7 +126,7 @@ async test "otel: a failed call ends its span with the error and still raises" {
   let outcome = Ok(provider.chat(request())) catch { error => Err(error) }
   match outcome {
     Ok(_) => abort("a failing provider must raise")
-    Err(@moonmuse.Status(code~, ..)) => assert_eq(code, 429)
+    Err(@moonmuse.LlmError::Status(code~, ..)) => assert_eq(code, 429)
     Err(_) => abort("expected a status")
   }
   let spans = recorder.spans()

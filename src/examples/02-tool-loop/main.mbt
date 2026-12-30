@@ -4,21 +4,17 @@
 async fn main {
   let provider = @fake.Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
-        @moonmuse.Part::call(
-          "c1",
-          "add",
-          @moonmuse.parse_json_lossy("{\"a\":2,\"b\":40}"),
-        ),
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
+        @moonmuse.Part::call("c1", "add", { "a": 2, "b": 40 }),
       ]),
-      finish=@moonmuse.Calls,
+      finish=@moonmuse.Finish::Calls,
     ),
     @moonmuse.Reply::new(@moonmuse.Message::assistant("The sum is 42.")),
   ])
   let tools = @toolbox.Toolbox::new()
   tools.add(@moonmuse.Tool::new("add", "Add two integers"), args => {
-    let a = @moonmuse.json_int(args, "a").unwrap_or(0)
-    let b = @moonmuse.json_int(args, "b").unwrap_or(0)
+    let a = @moonjson.get_int(args, "a").unwrap_or(0)
+    let b = @moonjson.get_int(args, "b").unwrap_or(0)
     (a + b).to_string()
   })
   let reply = @toolbox.run(

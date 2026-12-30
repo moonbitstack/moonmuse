@@ -5,7 +5,7 @@
 
 ///|
 test "gemini: a generateContent body survives a read and a write" {
-  let body = @moonmuse.parse_json_lossy(
+  let body = parse_json_lossy(
     "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]}],\"systemInstruction\":{\"parts\":[{\"text\":\"be brief\"}]},\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":64,\"stopSequences\":[\"END\"]}}",
   )
   let request = generate_parse(body, "gemini-2.5-flash")
@@ -33,35 +33,35 @@ test "gemini: the assistant role is called model" {
       @moonmuse.Message::user("hi"),
     ]),
   )
-  let contents = @moonmuse.json_array(call.body, "contents")
-  assert_eq(@moonmuse.json_string(contents[0], "role"), Some("model"))
+  let contents = @moonjson.get_array(call.body, "contents").unwrap_or([])
+  assert_eq(@moonjson.get_string(contents[0], "role"), Some("model"))
 }
 
 ///|
 test "gemini: a tool result names the tool it answers" {
   let request = @moonmuse.Request::new("m", [
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::call("call_0", "add", { "a": 1 }),
     ]),
     @moonmuse.Message::tool("2", id="call_0"),
   ])
   let call = generate_call(request)
-  let contents = @moonmuse.json_array(call.body, "contents")
-  let parts = @moonmuse.json_array(contents[1], "parts")
-  let response = @moonmuse.json_field(parts[0], "functionResponse").unwrap_or(
+  let contents = @moonjson.get_array(call.body, "contents").unwrap_or([])
+  let parts = @moonjson.get_array(contents[1], "parts").unwrap_or([])
+  let response = @moonjson.field(parts[0], "functionResponse").unwrap_or(
     Json::null(),
   )
-  assert_eq(@moonmuse.json_string(response, "name"), Some("add"))
+  assert_eq(@moonjson.get_string(response, "name"), Some("add"))
 }
 
 ///|
 test "gemini: a reply becomes a body and reads back the same" {
   let reply = @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
       @moonmuse.Part::text("four"),
       @moonmuse.Part::call("call_0", "add", { "a": 2 }),
     ]),
-    finish=@moonmuse.Stop,
+    finish=@moonmuse.Finish::Stop,
     usage=@moonmuse.Usage::new(7, 3, cached=1),
   )
   let back = generate_reply(200, generate_answer(reply))
@@ -83,14 +83,15 @@ let recorded : String = [
 test "gemini: a recorded stream folds into one reply" {
   let turn = @moonmuse.Turn::new()
   let assembly = @moonmuse.Assembly::new()
-  for frame in @moonmuse.parse_sse(recorded) {
+  for ev in @sse.events(recorded) {
+    let frame : @moonmuse.Frame = { event: ev.kind, data: ev.data, }
     for delta in stream_delta(frame, turn) {
       assembly.push(delta)
     }
   }
   let reply = assembly.reply()
   assert_eq(reply.message.text_content(separator=""), "Hello")
-  assert_eq(reply.finish, @moonmuse.Stop)
+  assert_eq(reply.finish, @moonmuse.Finish::Stop)
   assert_eq(reply.usage.input, Some(5))
   assert_eq(reply.usage.output, Some(2))
 }
@@ -98,8 +99,10 @@ test "gemini: a recorded stream folds into one reply" {
 ///|
 test "gemini: the server writes chunks the client reads back" {
   let reply = @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [@moonmuse.Part::text("hi")]),
-    finish=@moonmuse.Stop,
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
+      @moonmuse.Part::text("hi"),
+    ]),
+    finish=@moonmuse.Finish::Stop,
     usage=@moonmuse.Usage::new(1, 1),
   )
   let write_turn = @moonmuse.Turn::new()
@@ -122,16 +125,14 @@ test "gemini: the server writes chunks the client reads back" {
 ///|
 test "gemini: embedding requests read their input" {
   let route = @moonmuse.Route::new(
-    @moonmuse.Embed,
+    @moonmuse.RouteKind::Embed,
     "POST",
     "/v1beta/models/text-embedding-004:embedContent",
   )
   let asked = @moonmuse.Dialect::parse(
     dialect,
     route,
-    @moonmuse.parse_json_lossy(
-      "{\"content\":{\"parts\":[{\"text\":\"hello\"}]}}",
-    ),
+    parse_json_lossy("{\"content\":{\"parts\":[{\"text\":\"hello\"}]}}"),
   )
   assert_eq(
     asked,

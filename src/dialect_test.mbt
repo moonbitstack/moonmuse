@@ -23,7 +23,7 @@ test "turn: scratch values are per key and default to empty" {
 ///|
 test "route: a wildcard matches one run of characters" {
   let route = @moonmuse.Route::new(
-    @moonmuse.Embed,
+    @moonmuse.RouteKind::Embed,
     "POST",
     "/v1beta/models/*:embedContent",
   )

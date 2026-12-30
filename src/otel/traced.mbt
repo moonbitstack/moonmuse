@@ -94,7 +94,7 @@ fn report_reply(
   reply : @moonmuse.Reply,
   content : Bool,
 ) -> Unit {
-  let model = @moonmuse.json_string_or(reply.raw, "model", "")
+  let model = @moonjson.get_str_or(reply.raw, "model", "")
   if model != "" {
     span.set_attribute(@semconv.gen_ai_response_model, @trace.Str(model))
   }
@@ -138,11 +138,11 @@ fn report_reply(
 /// The finish reason as the convention spells it.
 fn finish_code(finish : @moonmuse.Finish) -> String {
   match finish {
-    @moonmuse.Stop => "stop"
-    @moonmuse.Length => "length"
-    @moonmuse.Calls => "tool_calls"
-    @moonmuse.Filtered => "content_filter"
-    @moonmuse.Other(text) => text
+    @moonmuse.Finish::Stop => "stop"
+    @moonmuse.Finish::Length => "length"
+    @moonmuse.Finish::Calls => "tool_calls"
+    @moonmuse.Finish::Filtered => "content_filter"
+    @moonmuse.Finish::Other(text) => text
   }
 }
 
@@ -203,10 +203,10 @@ fn messages_text(messages : Array[@moonmuse.Message]) -> String {
 /// A role as the convention spells it.
 fn role_code(role : @moonmuse.Role) -> String {
   match role {
-    @moonmuse.System => "system"
-    @moonmuse.User => "user"
-    @moonmuse.Assistant => "assistant"
-    @moonmuse.Tool => "tool"
+    @moonmuse.Role::System => "system"
+    @moonmuse.Role::User => "user"
+    @moonmuse.Role::Assistant => "assistant"
+    @moonmuse.Role::Tool => "tool"
   }
 }
 

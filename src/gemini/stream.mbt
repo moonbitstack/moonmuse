@@ -14,37 +14,38 @@ pub fn stream_delta(
   }
   if frame.data.trim() == "[DONE]" {
     turn.set_slot("done", "1")
-    return [@moonmuse.Delta::Done(reply_of(turn, @moonmuse.Stop))]
+    return [@moonmuse.Delta::Done(reply_of(turn, @moonmuse.Finish::Stop))]
   }
   let body = frame.json()
-  match @moonmuse.json_object(body, "usageMetadata") {
+  match @moonjson.get_object(body, "usageMetadata") {
     Some(fields) => {
       let usage = Json::object(fields)
-      match @moonmuse.json_int(usage, "promptTokenCount") {
+      match @moonjson.get_int(usage, "promptTokenCount") {
         Some(value) => turn.set_num("usage:input", value)
         None => ()
       }
-      match @moonmuse.json_int(usage, "candidatesTokenCount") {
+      match @moonjson.get_int(usage, "candidatesTokenCount") {
         Some(value) => turn.set_num("usage:output", value)
         None => ()
       }
-      match @moonmuse.json_int(usage, "cachedContentTokenCount") {
+      match @moonjson.get_int(usage, "cachedContentTokenCount") {
         Some(value) => turn.set_num("usage:cached", value)
         None => ()
       }
     }
     None => ()
   }
-  let candidates = @moonmuse.json_array(body, "candidates")
+  let candidates = @moonjson.get_array(body, "candidates").unwrap_or([])
   if candidates.is_empty() {
     return []
   }
   let candidate = candidates[0]
   let deltas = []
-  match @moonmuse.json_object(candidate, "content") {
+  match @moonjson.get_object(candidate, "content") {
     Some(fields) =>
-      for part in @moonmuse.json_array(Json::object(fields), "parts") {
-        match @moonmuse.json_string(part, "text") {
+      for
+        part in @moonjson.get_array(Json::object(fields), "parts").unwrap_or([]) {
+        match @moonjson.get_string(part, "text") {
           Some(text) =>
             if text != "" {
               turn.add_slot("text", text)
@@ -52,24 +53,21 @@ pub fn stream_delta(
             }
           None => ()
         }
-        match @moonmuse.json_field(part, "functionCall") {
+        match @moonjson.field(part, "functionCall") {
           Some(call) => {
             let index = turn.add_num("calls", 1) - 1
             let id = "call_" + index.to_string()
-            let args = @moonmuse.json_field(call, "args").unwrap_or(
+            let args = @moonjson.field(call, "args").unwrap_or(
               Json::object(Map([])),
             )
             let key = "call:" + index.to_string()
             turn.set_slot(key + ":id", id)
-            turn.set_slot(
-              key + ":name",
-              @moonmuse.json_string_or(call, "name", ""),
-            )
+            turn.set_slot(key + ":name", @moonjson.get_str_or(call, "name", ""))
             turn.set_slot(key + ":args", @json.dumps(args))
             deltas.push(
               @moonmuse.Delta::CallStart(
                 id~,
-                name=@moonmuse.json_string_or(call, "name", ""),
+                name=@moonjson.get_str_or(call, "name", ""),
               ),
             )
             deltas.push(@moonmuse.Delta::CallArgs(id~, chunk=@json.dumps(args)))
@@ -79,7 +77,7 @@ pub fn stream_delta(
       }
     None => ()
   }
-  match @moonmuse.json_string(candidate, "finishReason") {
+  match @moonjson.get_string(candidate, "finishReason") {
     Some(reason) if reason != "" => {
       turn.set_slot("done", "1")
       deltas.push(
@@ -108,7 +106,7 @@ pub fn reply_of(
       @moonmuse.Part::call(
         turn.slot(key + ":id"),
         turn.slot(key + ":name"),
-        @moonmuse.parse_json_lossy(turn.slot(key + ":args")),
+        parse_json_lossy(turn.slot(key + ":args")),
       ),
     )
   }
@@ -130,7 +128,7 @@ pub fn reply_of(
     },
   }
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
     usage~,
     raw=Json::null(),
@@ -155,10 +153,10 @@ pub fn stream_frame(
       [
         chunk_frame(
           [
-            @moonmuse.object_json([
+            object_json([
               (
                 "functionCall",
-                @moonmuse.object_json([
+                object_json([
                   (
                     "name",
                     Json::string(
@@ -167,7 +165,7 @@ pub fn stream_frame(
                       ),
                     ),
                   ),
-                  ("args", @moonmuse.parse_json_lossy(chunk)),
+                  ("args", parse_json_lossy(chunk)),
                 ]),
               ),
             ]),
@@ -185,14 +183,14 @@ pub fn stream_frame(
 fn chunk_frame(parts : Array[Json], finish : Json) -> @moonmuse.Frame {
   @moonmuse.Frame::new(
     @json.dumps(
-      @moonmuse.object_json([
+      object_json([
         (
           "candidates",
           Json::array([
-            @moonmuse.object_json([
+            object_json([
               (
                 "content",
-                @moonmuse.object_json([
+                object_json([
                   ("role", Json::string("model")),
                   ("parts", Json::array(parts)),
                 ]),

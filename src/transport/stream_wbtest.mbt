@@ -166,7 +166,7 @@ async test "stream: a failed call raises its status with the body" {
     let outcome = Ok(answer.ensure_success()) catch { error => Err(error) }
     answer.close()
     match outcome {
-      Err(@moonmuse.Status(code~, body~, ..)) => {
+      Err(@moonmuse.LlmError::Status(code~, body~, ..)) => {
         assert_eq(code, 401)
         assert_eq(body, payload)
       }

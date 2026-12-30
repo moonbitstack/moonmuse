@@ -15,9 +15,18 @@ fn main raise {
   println(call.verb + " " + call.path)
   println(call.body.stringify(indent=2))
 
-  let recorded = @moonmuse.parse_json_lossy(
-    "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"Sunlight scatters off air molecules, and blue scatters most.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":18,\"completion_tokens\":14}}",
-  )
+  let recorded : Json = {
+    "choices": [
+      {
+        "message": {
+          "role": "assistant",
+          "content": "Sunlight scatters off air molecules, and blue scatters most.",
+        },
+        "finish_reason": "stop",
+      },
+    ],
+    "usage": { "prompt_tokens": 18, "completion_tokens": 14 },
+  }
   let reply = @openai.chat_reply(200, recorded)
   println("reply: " + reply.text())
   println("tokens: " + reply.usage.total().unwrap_or(0).to_string())

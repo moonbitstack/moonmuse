@@ -16,6 +16,6 @@ test "SemanticCache and CostLedger enforce threshold and budget cap" {
   let over : Result[Unit, @moonmuse.LlmError] = Ok(ledger.charge(5.0)) catch {
     e => Err(e)
   }
-  assert_true(over is Err(@moonmuse.Status(code=429, ..)))
+  assert_true(over is Err(@moonmuse.LlmError::Status(code=429, ..)))
   assert_true((ledger.spent() - 6.0).abs() < 1.0e-9)
 }

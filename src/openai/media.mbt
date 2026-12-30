@@ -27,13 +27,13 @@ pub async fn Client::moderate(
   model : String,
   inputs : Array[String],
 ) -> Moderation raise @moonmuse.LlmError {
-  let body = @moonmuse.object_json([
+  let body = object_json([
     ("model", Json::string(model)),
-    ("input", @moonmuse.strings_json(inputs)),
+    ("input", strings_json(inputs)),
   ])
   let response = self.send(@moonmuse.Call::new("POST", "/moderations", body))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -42,14 +42,14 @@ pub async fn Client::moderate(
   let payload = response.json()
   let flagged = Map([])
   let mut any = false
-  for result in @moonmuse.json_array(payload, "results") {
-    if @moonmuse.json_bool(result, "flagged").unwrap_or(false) {
+  for result in @moonjson.get_array(payload, "results").unwrap_or([]) {
+    if @moonjson.get_bool(result, "flagged").unwrap_or(false) {
       any = true
     }
-    match @moonmuse.json_object(result, "category_scores") {
+    match @moonjson.get_object(result, "category_scores") {
       Some(scores) =>
         for name, value in scores {
-          match @moonmuse.json_as_number(value) {
+          match @moonjson.as_double(value) {
             Some(score) => flagged[name] = score
             None => ()
           }
@@ -69,7 +69,7 @@ pub async fn Client::images(
   size~ : String = "1024x1024",
   count~ : Int32 = 1,
 ) -> Array[Image] raise @moonmuse.LlmError {
-  let body = @moonmuse.object_json([
+  let body = object_json([
     ("model", Json::string(model)),
     ("prompt", Json::string(prompt)),
     ("size", Json::string(size)),
@@ -79,7 +79,7 @@ pub async fn Client::images(
     @moonmuse.Call::new("POST", "/images/generations", body),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -87,11 +87,11 @@ pub async fn Client::images(
   }
   let payload = response.json()
   let out = []
-  for item in @moonmuse.json_array(payload, "data") {
+  for item in @moonjson.get_array(payload, "data").unwrap_or([]) {
     out.push(Image::{
-      url: @moonmuse.json_string(item, "url"),
-      base64: @moonmuse.json_string(item, "b64_json"),
-      revised_prompt: @moonmuse.json_string(item, "revised_prompt"),
+      url: @moonjson.get_string(item, "url"),
+      base64: @moonjson.get_string(item, "b64_json"),
+      revised_prompt: @moonjson.get_string(item, "revised_prompt"),
     })
   }
   out
@@ -106,7 +106,7 @@ pub async fn Client::speech(
   voice~ : String = "alloy",
   format~ : String = "mp3",
 ) -> Bytes raise @moonmuse.LlmError {
-  let body = @moonmuse.object_json([
+  let body = object_json([
     ("model", Json::string(model)),
     ("input", Json::string(text)),
     ("voice", Json::string(voice)),
@@ -114,7 +114,7 @@ pub async fn Client::speech(
   ])
   let response = self.send(@moonmuse.Call::new("POST", "/audio/speech", body))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -150,13 +150,13 @@ pub async fn Client::transcribe(
     timeout=self.timeout,
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
     )
   }
-  @moonmuse.json_string_or(response.json(), "text", "")
+  @moonjson.get_str_or(response.json(), "text", "")
 }
 
 ///|
@@ -179,7 +179,7 @@ pub async fn Client::upload_file(
     timeout=self.timeout,
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),

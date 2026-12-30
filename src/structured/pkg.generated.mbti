@@ -3,11 +3,11 @@ package "moonbitstack/moonmuse/structured"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
-pub async fn[T] ask(&@moonmuse.Provider, @moonmuse.Request, name~ : String, schema~ : @json.Json, decode~ : (@json.Json) -> T?, fixes? : Int32) -> T raise @moonmuse.LlmError
+pub async fn[T] ask(&@spec.Provider, @spec.Request, name~ : String, schema~ : @json.Json, decode~ : (@json.Json) -> T?, fixes? : Int32) -> T raise @spec.LlmError
 
 pub fn extract_object(String) -> String?
 

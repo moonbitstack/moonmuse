@@ -180,7 +180,7 @@ pub fn Assembly::reply(self : Assembly) -> Reply {
 /// A JSON document from a string, or the empty object when the string is not JSON.
 /// A streamed tool call whose arguments never complete is left as `{}` so the loop
 /// can report the tool's own error instead of failing the whole turn.
-pub fn parse_json_lossy(text : String) -> Json {
+fn parse_json_lossy(text : String) -> Json {
   if text.trim().is_empty() {
     return Json::object(Map([]))
   }

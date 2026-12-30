@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonmuse",
   "moonbitstack/moonschema",
   "moonbitstack/moonjson/json",
+  "moonbitstack/moonjson",
 }
 
 import {

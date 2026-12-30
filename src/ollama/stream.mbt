@@ -14,34 +14,29 @@ pub fn stream_delta(
   }
   let body = frame.json()
   let deltas = []
-  match @moonmuse.json_object(body, "message") {
+  match @moonjson.get_object(body, "message") {
     Some(fields) => {
       let message = Json::object(fields)
-      let text = @moonmuse.json_string_or(message, "content", "")
+      let text = @moonjson.get_str_or(message, "content", "")
       if text != "" {
         turn.add_slot("text", text)
         deltas.push(@moonmuse.Delta::Text(text))
       }
-      for call in @moonmuse.json_array(message, "tool_calls") {
-        let function = @moonmuse.json_field(call, "function").unwrap_or(
-          Json::null(),
-        )
+      for call in @moonjson.get_array(message, "tool_calls").unwrap_or([]) {
+        let function = @moonjson.field(call, "function").unwrap_or(Json::null())
         let index = turn.add_num("calls", 1) - 1
         let id = "call_" + index.to_string()
         let key = "call:" + index.to_string()
-        let args = @moonmuse.json_field(function, "arguments").unwrap_or(
+        let args = @moonjson.field(function, "arguments").unwrap_or(
           Json::object(Map([])),
         )
         turn.set_slot(key + ":id", id)
-        turn.set_slot(
-          key + ":name",
-          @moonmuse.json_string_or(function, "name", ""),
-        )
+        turn.set_slot(key + ":name", @moonjson.get_str_or(function, "name", ""))
         turn.set_slot(key + ":args", @json.dumps(args))
         deltas.push(
           @moonmuse.Delta::CallStart(
             id~,
-            name=@moonmuse.json_string_or(function, "name", ""),
+            name=@moonjson.get_str_or(function, "name", ""),
           ),
         )
         deltas.push(@moonmuse.Delta::CallArgs(id~, chunk=@json.dumps(args)))
@@ -49,13 +44,13 @@ pub fn stream_delta(
     }
     None => ()
   }
-  if @moonmuse.json_bool(body, "done").unwrap_or(false) {
+  if @moonjson.get_bool(body, "done").unwrap_or(false) {
     turn.set_slot("done", "1")
-    match @moonmuse.json_int(body, "prompt_eval_count") {
+    match @moonjson.get_int(body, "prompt_eval_count") {
       Some(value) => turn.set_num("usage:input", value)
       None => ()
     }
-    match @moonmuse.json_int(body, "eval_count") {
+    match @moonjson.get_int(body, "eval_count") {
       Some(value) => turn.set_num("usage:output", value)
       None => ()
     }
@@ -64,7 +59,7 @@ pub fn stream_delta(
         reply_of(
           turn,
           @moonmuse.Finish::of(
-            @moonmuse.json_string_or(body, "done_reason", "stop"),
+            @moonjson.get_str_or(body, "done_reason", "stop"),
           ),
         ),
       ),
@@ -90,7 +85,7 @@ pub fn reply_of(
       @moonmuse.Part::call(
         turn.slot(key + ":id"),
         turn.slot(key + ":name"),
-        @moonmuse.parse_json_lossy(turn.slot(key + ":args")),
+        parse_json_lossy(turn.slot(key + ":args")),
       ),
     )
   }
@@ -108,7 +103,7 @@ pub fn reply_of(
     cached: None,
   }
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish~,
     usage~,
     raw=Json::null(),
@@ -123,7 +118,7 @@ pub fn stream_frame(
 ) -> Array[@moonmuse.Frame] {
   match delta {
     @moonmuse.Delta::Text(text) =>
-      [line(@moonmuse.object_json([("content", Json::string(text))]), false)]
+      [line(object_json([("content", Json::string(text))]), false)]
     @moonmuse.Delta::CallStart(id~, name~) => {
       let index = turn.add_num("calls", 1) - 1
       turn.set_slot("id:" + id, index.to_string())
@@ -133,20 +128,20 @@ pub fn stream_frame(
       []
     }
     @moonmuse.Delta::CallArgs(id~, chunk~) => {
-      let index = @moonmuse.parse_int_lossy(turn.slot("id:" + id))
+      let index = parse_int_lossy(turn.slot("id:" + id))
       let name = turn.slot("call:" + index.to_string() + ":name")
       [
         line(
-          @moonmuse.object_json([
+          object_json([
             (
               "tool_calls",
               Json::array([
-                @moonmuse.object_json([
+                object_json([
                   (
                     "function",
-                    @moonmuse.object_json([
+                    object_json([
                       ("name", Json::string(name)),
-                      ("arguments", @moonmuse.parse_json_lossy(chunk)),
+                      ("arguments", parse_json_lossy(chunk)),
                     ]),
                   ),
                 ]),
@@ -160,7 +155,7 @@ pub fn stream_frame(
     @moonmuse.Delta::Done(reply) =>
       [
         line(
-          @moonmuse.object_json([("content", Json::string(""))]),
+          object_json([("content", Json::string(""))]),
           true,
           reason=finish_code(reply.finish),
           input?=reply.usage.input,
@@ -183,16 +178,13 @@ fn line(
   let fields = [
     (
       "message",
-      @moonmuse.object_json([
+      object_json([
         ("role", Json::string("assistant")),
         (
           "tool_calls",
-          @moonmuse.json_field(message, "tool_calls").unwrap_or(Json::null()),
+          @moonjson.field(message, "tool_calls").unwrap_or(Json::null()),
         ),
-        (
-          "content",
-          Json::string(@moonmuse.json_string_or(message, "content", "")),
-        ),
+        ("content", Json::string(@moonjson.get_str_or(message, "content", ""))),
       ]),
     ),
     ("done", Json::boolean(done)),
@@ -210,5 +202,5 @@ fn line(
       None => ()
     }
   }
-  @moonmuse.Frame::new(@json.dumps(@moonmuse.object_json(fields)))
+  @moonmuse.Frame::new(@json.dumps(object_json(fields)))
 }

@@ -40,18 +40,19 @@ pub fn Tokens::text(
 ) -> Int32 raise @moonmuse.LlmError {
   self.tokenizer.count(text) catch {
     @refused.Malformed(what, at) =>
-      raise @moonmuse.Decode(
+      raise @moonmuse.LlmError::Decode(
         "cannot tokenize at " + at.to_string() + ": " + what,
       )
-    @refused.Absent(what) => raise @moonmuse.Decode("no token for: " + what)
+    @refused.Absent(what) =>
+      raise @moonmuse.LlmError::Decode("no token for: " + what)
     @refused.Unsupported(what) =>
-      raise @moonmuse.Unsupported("this vocabulary: " + what)
+      raise @moonmuse.LlmError::Unsupported("this vocabulary: " + what)
     @refused.Missing(byte) =>
-      raise @moonmuse.Decode(
+      raise @moonmuse.LlmError::Decode(
         "the vocabulary has no token for byte " + byte.to_string(),
       )
     @refused.Disallowed(what, at) =>
-      raise @moonmuse.Decode(
+      raise @moonmuse.LlmError::Decode(
         "a special token is disallowed at " + at.to_string() + ": " + what,
       )
   }

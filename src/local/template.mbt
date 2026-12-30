@@ -17,7 +17,7 @@ pub fn context(
   let tools = []
   for tool in request.tools {
     tools.push(
-      @moonmuse.object_json([
+      object_json([
         ("name", Json::string(tool.name)),
         ("description", Json::string(tool.description)),
         ("parameters", tool.schema),
@@ -45,7 +45,7 @@ fn message_json(message : @moonmuse.Message) -> Json {
     match part {
       @moonmuse.Part::Call(id~, name~, args~) =>
         tool_calls.push(
-          @moonmuse.object_json([
+          object_json([
             ("id", Json::string(id)),
             ("name", Json::string(name)),
             ("arguments", args),
@@ -57,7 +57,7 @@ fn message_json(message : @moonmuse.Message) -> Json {
   // Always present, even when empty: a template that asks for it is asking whether this
   // message made a call, and an undefined name is an error in the template engine.
   fields.push(("tool_calls", Json::array(tool_calls)))
-  @moonmuse.object_json(fields)
+  object_json(fields)
 }
 
 ///|

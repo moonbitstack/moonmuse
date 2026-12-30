@@ -28,7 +28,7 @@ pub fn message_call(request : @moonmuse.Request) -> @moonmuse.Call {
   let mut system = ""
   for message in request.messages {
     match message.role {
-      @moonmuse.System => {
+      @moonmuse.Role::System => {
         let text = message.text_content(separator="\n")
         if text != "" {
           if system != "" {
@@ -53,23 +53,22 @@ pub fn message_call(request : @moonmuse.Request) -> @moonmuse.Call {
     None => ()
   }
   if !request.stop.is_empty() {
-    fields.push(("stop_sequences", @moonmuse.strings_json(request.stop)))
+    fields.push(("stop_sequences", strings_json(request.stop)))
   }
-  if !request.tools.is_empty() && request.choice != @moonmuse.NoTools {
+  if !request.tools.is_empty() &&
+    request.choice != @moonmuse.ToolChoice::NoTools {
     fields.push(("tools", Json::array(request.tools.map(tool_json))))
   }
   match request.choice {
-    @moonmuse.Auto => ()
-    @moonmuse.NoTools => ()
-    @moonmuse.Required =>
-      fields.push(
-        ("tool_choice", @moonmuse.object_json([("type", Json::string("any"))])),
-      )
-    @moonmuse.Named(name) =>
+    @moonmuse.ToolChoice::Auto => ()
+    @moonmuse.ToolChoice::NoTools => ()
+    @moonmuse.ToolChoice::Required =>
+      fields.push(("tool_choice", object_json([("type", Json::string("any"))])))
+    @moonmuse.ToolChoice::Named(name) =>
       fields.push(
         (
           "tool_choice",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("tool")),
             ("name", Json::string(name)),
           ]),
@@ -79,7 +78,7 @@ pub fn message_call(request : @moonmuse.Request) -> @moonmuse.Call {
   @moonmuse.Call::new(
     "POST",
     "/messages",
-    Json::object(@moonmuse.merge_json(of_pairs(fields), request.extra)),
+    Json::object(merge_json(of_pairs(fields), request.extra)),
   )
 }
 
@@ -90,36 +89,34 @@ pub fn message_reply(
   body : Json,
 ) -> @moonmuse.Reply raise @moonmuse.LlmError {
   if status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=status,
       body=@json.dumps(body),
       retry_after=None,
     )
   }
   let parts = []
-  for block in @moonmuse.json_array(body, "content") {
-    match @moonmuse.json_string(block, "type") {
+  for block in @moonjson.get_array(body, "content").unwrap_or([]) {
+    match @moonjson.get_string(block, "type") {
       Some("text") =>
         parts.push(
-          @moonmuse.Part::text(@moonmuse.json_string_or(block, "text", "")),
+          @moonmuse.Part::text(@moonjson.get_str_or(block, "text", "")),
         )
       Some("tool_use") =>
         parts.push(
           @moonmuse.Part::call(
-            @moonmuse.json_string_or(block, "id", ""),
-            @moonmuse.json_string_or(block, "name", ""),
-            @moonmuse.json_field(block, "input").unwrap_or(
-              Json::object(Map([])),
-            ),
+            @moonjson.get_str_or(block, "id", ""),
+            @moonjson.get_str_or(block, "name", ""),
+            @moonjson.field(block, "input").unwrap_or(Json::object(Map([]))),
           ),
         )
       _ => ()
     }
   }
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, parts),
     finish=@moonmuse.Finish::of(
-      @moonmuse.json_string_or(body, "stop_reason", "end_turn"),
+      @moonjson.get_str_or(body, "stop_reason", "end_turn"),
     ),
     usage=usage_of(body),
     raw=body,
@@ -134,14 +131,14 @@ pub fn message_answer(reply : @moonmuse.Reply) -> Json {
     match part {
       @moonmuse.Part::Text(text) =>
         blocks.push(
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("text")),
             ("text", Json::string(text)),
           ]),
         )
       @moonmuse.Part::Call(id~, name~, args~) =>
         blocks.push(
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("tool_use")),
             ("id", Json::string(id)),
             ("name", Json::string(name)),
@@ -166,62 +163,62 @@ pub fn message_answer(reply : @moonmuse.Reply) -> Json {
       usage.push(("cache_read_input_tokens", Json::number(value.to_double())))
     None => ()
   }
-  @moonmuse.object_json([
+  object_json([
     ("id", Json::string("msg_moonmuse")),
     ("type", Json::string("message")),
     ("role", Json::string("assistant")),
-    ("model", Json::string(@moonmuse.json_string_or(reply.raw, "model", ""))),
+    ("model", Json::string(@moonjson.get_str_or(reply.raw, "model", ""))),
     ("content", Json::array(blocks)),
     ("stop_reason", Json::string(stop_code(reply.finish))),
     (
       "stop_sequence",
       match reply.finish {
-        @moonmuse.Other(reason) => Json::string(reason)
+        @moonmuse.Finish::Other(reason) => Json::string(reason)
         _ => Json::null()
       },
     ),
-    ("usage", @moonmuse.object_json(usage)),
+    ("usage", object_json(usage)),
   ])
 }
 
 ///|
 /// The request a Messages body asks for.
 pub fn message_parse(body : Json) -> @moonmuse.Request raise @moonmuse.LlmError {
-  let model = @moonmuse.json_string_or(body, "model", "")
+  let model = @moonjson.get_str_or(body, "model", "")
   if model == "" {
-    raise @moonmuse.Decode("messages request has no model")
+    raise @moonmuse.LlmError::Decode("messages request has no model")
   }
   let messages = []
-  match @moonmuse.json_string(body, "system") {
+  match @moonjson.get_string(body, "system") {
     Some(text) => messages.push(@moonmuse.Message::system(text))
     None => ()
   }
-  for item in @moonmuse.json_array(body, "messages") {
+  for item in @moonjson.get_array(body, "messages").unwrap_or([]) {
     for message in messages_of(item) {
       messages.push(message)
     }
   }
   let tools = []
-  for item in @moonmuse.json_array(body, "tools") {
+  for item in @moonjson.get_array(body, "tools").unwrap_or([]) {
     tools.push(
       @moonmuse.Tool::new(
-        @moonmuse.json_string_or(item, "name", ""),
-        @moonmuse.json_string_or(item, "description", ""),
-        schema=@moonmuse.json_field(item, "input_schema").unwrap_or(
+        @moonjson.get_str_or(item, "name", ""),
+        @moonjson.get_str_or(item, "description", ""),
+        schema=@moonjson.field(item, "input_schema").unwrap_or(
           Json::object(Map([])),
         ),
       ),
     )
   }
-  let choice = match @moonmuse.json_field(body, "tool_choice") {
-    Some(String("any")) => @moonmuse.Required
-    Some(String("none")) => @moonmuse.NoTools
+  let choice = match @moonjson.field(body, "tool_choice") {
+    Some(String("any")) => @moonmuse.ToolChoice::Required
+    Some(String("none")) => @moonmuse.ToolChoice::NoTools
     Some(Object(fields)) =>
       match fields.get("name") {
-        Some(String(name)) => @moonmuse.Named(name)
-        _ => @moonmuse.Auto
+        Some(String(name)) => @moonmuse.ToolChoice::Named(name)
+        _ => @moonmuse.ToolChoice::Auto
       }
-    _ => @moonmuse.Auto
+    _ => @moonmuse.ToolChoice::Auto
   }
   let extra = Map([])
   match body {
@@ -244,10 +241,10 @@ pub fn message_parse(body : Json) -> @moonmuse.Request raise @moonmuse.LlmError 
     messages,
     tools~,
     choice~,
-    temperature?=@moonmuse.json_number(body, "temperature"),
-    max_tokens?=@moonmuse.json_int(body, "max_tokens"),
-    stop=@moonmuse.json_strings(
-      @moonmuse.json_field(body, "stop_sequences").unwrap_or(Json::null()),
+    temperature?=@moonjson.get_double(body, "temperature"),
+    max_tokens?=@moonjson.get_int(body, "max_tokens"),
+    stop=json_strings(
+      @moonjson.field(body, "stop_sequences").unwrap_or(Json::null()),
     ),
     extra~,
   )

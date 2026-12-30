@@ -42,7 +42,11 @@ pub fn CostLedger::charge(
     return
   }
   if self.spent + cost > self.limit {
-    raise @moonmuse.Status(code=429, body="budget exceeded", retry_after=None)
+    raise @moonmuse.LlmError::Status(
+      code=429,
+      body="budget exceeded",
+      retry_after=None,
+    )
   }
   self.spent = self.spent + cost
 }

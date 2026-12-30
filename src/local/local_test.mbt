@@ -152,7 +152,7 @@ async test "local: an answer with a call becomes a reply with a call" {
   let reply = provider.chat(
     @moonmuse.Request::new("m", [@moonmuse.Message::user("2+?")]),
   )
-  assert_eq(reply.finish, @moonmuse.Calls)
+  assert_eq(reply.finish, @moonmuse.Finish::Calls)
   assert_eq(reply.calls()[0], @moonmuse.Part::call("call_0", "add", { "a": 2 }))
 }
 
@@ -164,7 +164,7 @@ async test "local: plain text is a text reply" {
     @moonmuse.Request::new("m", [@moonmuse.Message::user("hi")]),
   )
   assert_eq(reply.text(), "hello")
-  assert_eq(reply.finish, @moonmuse.Stop)
+  assert_eq(reply.finish, @moonmuse.Finish::Stop)
 }
 
 ///|
@@ -193,7 +193,7 @@ async test "local: embeddings are refused when the engine has none" {
     let _ = provider.embed("e", ["a"])
     false
   } catch {
-    @moonmuse.Unsupported(_) => true
+    @moonmuse.LlmError::Unsupported(_) => true
     _ => false
   }
   assert_eq(refused, true)

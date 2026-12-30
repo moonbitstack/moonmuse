@@ -3,7 +3,7 @@ package "moonbitstack/moonmuse/bedrock"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
@@ -11,9 +11,9 @@ pub fn amz_dates(Int64) -> (String, String)
 
 pub fn canonical_request(String, String, String, Array[(String, String)], Array[String], String) -> String
 
-pub fn converse_body(@moonmuse.Request) -> @json.Json
+pub fn converse_body(@spec.Request) -> @json.Json
 
-pub fn converse_reply(@json.Json) -> @moonmuse.Reply raise @moonmuse.LlmError
+pub fn converse_reply(@json.Json) -> @spec.Reply raise @spec.LlmError
 
 pub fn empty_hash() -> String
 
@@ -48,7 +48,7 @@ pub(all) struct Frame {
   kind : String
   payload : Bytes
 }
-pub fn Frame::event(Self) -> Event raise @moonmuse.LlmError
+pub fn Frame::event(Self) -> Event raise @spec.LlmError
 
 pub struct Reader {
   mut buf : Bytes

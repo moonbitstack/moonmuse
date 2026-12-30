@@ -57,7 +57,7 @@ async fn Client::send(
 pub impl @moonmuse.Provider for Client with fn chat(self, request) {
   let response = self.send(message_call(request))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -84,14 +84,14 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
 /// The Messages API has no embeddings endpoint.
 pub impl @moonmuse.Provider for Client with fn embed(self, _model, _inputs) {
   let _ = self
-  raise @moonmuse.Unsupported("Anthropic serves no embeddings")
+  raise @moonmuse.LlmError::Unsupported("Anthropic serves no embeddings")
 }
 
 ///|
 pub impl @moonmuse.Provider for Client with fn models(self) {
   let response = self.send(@moonmuse.Call::new("GET", "/models", Json::null()))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -99,11 +99,11 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
   }
   let body = response.json()
   let out = []
-  for item in @moonmuse.json_array(body, "data") {
+  for item in @moonjson.get_array(body, "data").unwrap_or([]) {
     out.push(
-      @moonmuse.ModelInfo::new(@moonmuse.json_string_or(item, "id", ""), capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
+      @moonmuse.ModelInfo::new(@moonjson.get_str_or(item, "id", ""), capabilities=[
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
       ]),
     )
   }
@@ -120,14 +120,14 @@ pub async fn Client::count_tokens(
   let count = { ..call, path: "/messages/count_tokens", }
   let response = self.send(count)
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
     )
   }
   let body = response.json()
-  @moonmuse.json_int(body, "input_tokens").unwrap_or(0)
+  @moonjson.get_int(body, "input_tokens").unwrap_or(0)
 }
 
 ///|

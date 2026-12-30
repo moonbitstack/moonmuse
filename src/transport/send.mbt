@@ -30,8 +30,24 @@ pub fn Response::header(self : Response, name : String) -> String? {
 /// The body as JSON, or `Decode` when it is not.
 pub fn Response::json(self : Response) -> Json raise @moonmuse.LlmError {
   @json.loads(self.body, flavor=@moonjson.strict) catch {
-    _ => raise @moonmuse.Decode("response is not JSON: " + self.body)
+    _ => raise @moonmuse.LlmError::Decode("response is not JSON: " + self.body)
   }
+}
+
+///|
+fn parse_int_lossy(text : String) -> Int32 {
+  let mut sign = 1
+  let mut value = 0
+  let mut seen = false
+  for char in text {
+    if char == '-' && !seen {
+      sign = -1
+    } else if char >= '0' && char <= '9' {
+      value = value * 10 + (char.to_int() - '0'.to_int())
+      seen = true
+    }
+  }
+  value * sign
 }
 
 ///|
@@ -39,7 +55,7 @@ pub fn Response::json(self : Response) -> Json raise @moonmuse.LlmError {
 pub fn Response::retry_after(self : Response) -> Int64? {
   match self.header("retry-after") {
     Some(text) => {
-      let seconds = @moonmuse.parse_int_lossy(text)
+      let seconds = parse_int_lossy(text)
       if seconds > 0 {
         Some(seconds.to_int64())
       } else {
@@ -69,29 +85,29 @@ pub async fn send(
   let response = match call.verb {
     "GET" =>
       @moonfetch.get(url, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
     "DELETE" =>
       @moonfetch.delete(url, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
     "HEAD" =>
       @moonfetch.head(url, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
     "PUT" =>
       @moonfetch.put(url, body~, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
     "PATCH" =>
       @moonfetch.patch(url, body~, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
     "POST" =>
       @moonfetch.post(url, body~, query?, headers=all_headers, timeout?) catch {
-        error => raise @moonmuse.Stream(error.to_string())
+        error => raise @moonmuse.LlmError::Stream(error.to_string())
       }
-    other => raise @moonmuse.Decode("unknown HTTP verb: " + other)
+    other => raise @moonmuse.LlmError::Decode("unknown HTTP verb: " + other)
   }
   {
     status: response.status,
@@ -117,7 +133,7 @@ fn join(base : String, path : String) -> String {
 /// The status of a response that failed, as an error. A success status passes through.
 pub fn ensure_success(response : Response) -> Response raise @moonmuse.LlmError {
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),

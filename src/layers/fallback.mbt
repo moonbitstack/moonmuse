@@ -20,11 +20,11 @@ pub fn fallback(providers : Array[&@moonmuse.Provider]) -> &@moonmuse.Provider {
 /// Whether the next provider is worth trying after `error`.
 pub fn should_switch(error : @moonmuse.LlmError) -> Bool {
   match error {
-    @moonmuse.Status(code~, ..) =>
+    @moonmuse.LlmError::Status(code~, ..) =>
       code == 408 || code == 409 || code == 429 || code >= 500
-    @moonmuse.Stream(_) => true
-    @moonmuse.Unsupported(_) => true
-    @moonmuse.Decode(_) => false
+    @moonmuse.LlmError::Stream(_) => true
+    @moonmuse.LlmError::Unsupported(_) => true
+    @moonmuse.LlmError::Decode(_) => false
   }
 }
 
@@ -45,7 +45,8 @@ pub impl @moonmuse.Provider for Fallback with fn chat(self, request) {
   }
   match last {
     Some(error) => raise error
-    None => raise @moonmuse.Unsupported("no provider in the fallback chain")
+    None =>
+      raise @moonmuse.LlmError::Unsupported("no provider in the fallback chain")
   }
 }
 
@@ -68,7 +69,8 @@ pub impl @moonmuse.Provider for Fallback with fn stream(self, request, on_delta)
   }
   match last {
     Some(error) => raise error
-    None => raise @moonmuse.Unsupported("no provider in the fallback chain")
+    None =>
+      raise @moonmuse.LlmError::Unsupported("no provider in the fallback chain")
   }
 }
 
@@ -89,7 +91,8 @@ pub impl @moonmuse.Provider for Fallback with fn embed(self, model, inputs) {
   }
   match last {
     Some(error) => raise error
-    None => raise @moonmuse.Unsupported("no provider in the fallback chain")
+    None =>
+      raise @moonmuse.LlmError::Unsupported("no provider in the fallback chain")
   }
 }
 
@@ -110,7 +113,8 @@ pub impl @moonmuse.Provider for Fallback with fn models(self) {
   }
   match last {
     Some(error) => raise error
-    None => raise @moonmuse.Unsupported("no provider in the fallback chain")
+    None =>
+      raise @moonmuse.LlmError::Unsupported("no provider in the fallback chain")
   }
 }
 

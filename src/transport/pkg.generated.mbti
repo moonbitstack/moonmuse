@@ -4,23 +4,23 @@ package "moonbitstack/moonmuse/transport"
 import {
   "moonbitlang/core/json",
   "moonbitstack/moonfetch",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
 }
 
 // Values
-pub fn ensure_success(Response) -> Response raise @moonmuse.LlmError
+pub fn ensure_success(Response) -> Response raise @spec.LlmError
 
 pub fn form(Array[(String, String)], file? : (String, String, Bytes)) -> Form
 
-pub async fn open(@moonmuse.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Streaming raise @moonmuse.LlmError
+pub async fn open(@spec.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Streaming raise @spec.LlmError
 
-pub async fn send(@moonmuse.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @moonmuse.LlmError
+pub async fn send(@spec.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @spec.LlmError
 
-pub async fn send_binary(String, base~ : String, path~ : String, content_type~ : String, data~ : Bytes, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @moonmuse.LlmError
+pub async fn send_binary(String, base~ : String, path~ : String, content_type~ : String, data~ : Bytes, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @spec.LlmError
 
-pub async fn send_form(Form, base~ : String, path~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @moonmuse.LlmError
+pub async fn send_form(Form, base~ : String, path~ : String, headers? : Array[(String, String)], timeout? : Int32) -> Response raise @spec.LlmError
 
-pub async fn stream_reply(&@moonmuse.Dialect, Streaming, framing? : Framing, on_delta~ : (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
+pub async fn stream_reply(&@spec.Dialect, Streaming, framing? : Framing, on_delta~ : (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
 
 // Errors
 
@@ -44,7 +44,7 @@ pub struct Response {
   raw : Bytes
 }
 pub fn Response::header(Self, String) -> String?
-pub fn Response::json(Self) -> @json.Json raise @moonmuse.LlmError
+pub fn Response::json(Self) -> @json.Json raise @spec.LlmError
 pub fn Response::retry_after(Self) -> Int64?
 
 pub struct Streaming {
@@ -56,14 +56,14 @@ pub struct Streaming {
   mut over : Bool
 }
 pub fn Streaming::close(Self) -> Unit
-pub async fn Streaming::ensure_success(Self) -> Unit raise @moonmuse.LlmError
+pub async fn Streaming::ensure_success(Self) -> Unit raise @spec.LlmError
 pub fn Streaming::header(Self, String) -> String?
 pub fn Streaming::is_over(Self) -> Bool
-pub async fn Streaming::next(Self) -> String? raise @moonmuse.LlmError
-pub async fn Streaming::next_bytes(Self) -> Bytes? raise @moonmuse.LlmError
+pub async fn Streaming::next(Self) -> String? raise @spec.LlmError
+pub async fn Streaming::next_bytes(Self) -> Bytes? raise @spec.LlmError
 pub fn Streaming::retry_after(Self) -> Int64?
 pub fn Streaming::status(Self) -> Int32
-pub async fn Streaming::text(Self, limit? : Int32) -> String raise @moonmuse.LlmError
+pub async fn Streaming::text(Self, limit? : Int32) -> String raise @spec.LlmError
 
 // Type aliases
 

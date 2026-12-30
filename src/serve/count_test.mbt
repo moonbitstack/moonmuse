@@ -35,7 +35,7 @@ async test "serve: count_tokens answers with the counter's number" {
   )
   assert_eq(response.status, 200)
   // Five characters and one message's worth of framing.
-  assert_eq(@moonmuse.json_int(response.json(), "input_tokens"), Some(9))
+  assert_eq(@moonjson.get_int(response.json(), "input_tokens"), Some(9))
 }
 
 ///|
@@ -52,5 +52,5 @@ async test "serve: without a counter the endpoint says what it lacks" {
   )
   // The format's own shape for a capability the gateway does not have.
   assert_eq(response.status, 404)
-  assert_eq(@moonmuse.json_string(response.json(), "type"), Some("error"))
+  assert_eq(@moonjson.get_string(response.json(), "type"), Some("error"))
 }

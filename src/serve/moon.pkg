@@ -17,6 +17,7 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonjson",
   "moonbitstack/moonjson/json",
+  "moonbitstack/moonhttp/sse",
 }
 
 import {

@@ -46,21 +46,21 @@ test "realtime: encode session update and audio events" {
   let json = @json.loads(frame, flavor=@moonjson.strict) catch {
     _ => abort("invalid JSON")
   }
-  assert_eq(@moonmuse.json_string(json, "type"), Some("session.update"))
-  assert_eq(@moonmuse.json_string(json, "event_id"), Some("evt_1"))
-  let session = @moonmuse.json_field(json, "session").unwrap_or(Json::null())
-  assert_eq(@moonmuse.json_string(session, "voice"), Some("verse"))
-  assert_eq(@moonmuse.json_string(session, "input_audio_format"), Some("pcm16"))
+  assert_eq(@moonjson.get_string(json, "type"), Some("session.update"))
+  assert_eq(@moonjson.get_string(json, "event_id"), Some("evt_1"))
+  let session = @moonjson.field(json, "session").unwrap_or(Json::null())
+  assert_eq(@moonjson.get_string(session, "voice"), Some("verse"))
+  assert_eq(@moonjson.get_string(session, "input_audio_format"), Some("pcm16"))
 
   let append = @realtime.encode_client(@realtime.AudioAppend(audio="AQID"))
   let append_json = @json.loads(append, flavor=@moonjson.strict) catch {
     _ => abort("invalid JSON")
   }
   assert_eq(
-    @moonmuse.json_string(append_json, "type"),
+    @moonjson.get_string(append_json, "type"),
     Some("input_audio_buffer.append"),
   )
-  assert_eq(@moonmuse.json_string(append_json, "audio"), Some("AQID"))
+  assert_eq(@moonjson.get_string(append_json, "audio"), Some("AQID"))
 }
 
 ///|

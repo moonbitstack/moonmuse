@@ -79,7 +79,7 @@ pub fn Frame::event(self : Frame) -> Event raise @moonmuse.LlmError {
     flavor=@moonjson.strict,
   ) catch {
     _ =>
-      raise @moonmuse.Decode(
+      raise @moonmuse.LlmError::Decode(
         "an event payload is not JSON: " + @utf8.decode_lossy(self.payload[:]),
       )
   }

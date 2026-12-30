@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 563 public declarations across 19 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 538 public declarations across 20 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -65,6 +65,7 @@
         <ol>
           <li><a href="#group-contract"><span class="n">›</span>The contract</a></li>
           <li><a href="#pkg-root" style="padding-left:22px">moonmuse</a></li>
+          <li><a href="#pkg-spec" style="padding-left:22px">spec</a></li>
           <li><a href="#group-formats"><span class="n">›</span>Wire formats</a></li>
           <li><a href="#pkg-openai" style="padding-left:22px">openai</a></li>
           <li><a href="#pkg-anthropic" style="padding-left:22px">anthropic</a></li>
@@ -93,29 +94,40 @@
       </aside>
 
       <div class="prose">
-<div class="group" id="group-contract"><div class="group-head"><h2>The contract</h2></div><p class="pkg-note">The request, the reply, the two traits, and the event stream reader.</p>
+<div class="group" id="group-contract"><div class="group-head"><h2>The contract</h2></div><p class="pkg-note">The shared vocabulary in spec, re-exported from the root facade.</p>
 <section class="pkg" id="pkg-root">
-<div class="pkg-head"><h3>moonmuse</h3><span class="path">moonbitstack/moonmuse</span></div><p class="pkg-ref">The shared vocabulary: messages, requests, replies, the two contracts, and the server-sent-events reader every streaming client needs.</p>
-<div class="item" id="AudioModel">
+<div class="pkg-head"><h3>moonmuse</h3><span class="path">moonbitstack/moonmuse</span></div><p class="pkg-ref">Pure facade package re-exporting <code>moonmuse/spec</code>.</p>
+<div class="item" id="AnyProvider">
+<div class="name"><span class="kind">type</span>AnyProvider</div>
+<div class="body"><div class="sig">pub type AnyProvider = &amp;@spec.Provider</div></div>
+</div>
+<div class="item" id="check-vectors">
+<div class="name"><span class="kind">fn</span>check_vectors</div>
+<div class="body"><div class="sig">pub fn check_vectors(Array[String], Array[Array[Double]]) -&gt; Array[Array[Double]] raise @spec.LlmError</div></div>
+</div>
+</section>
+<section class="pkg" id="pkg-spec">
+<div class="pkg-head"><h3>spec</h3><span class="path">moonbitstack/moonmuse/spec</span></div><p class="pkg-ref">The shared vocabulary: messages, requests, replies, capability traits, and the bidirectional dialect contract.</p>
+<div class="item" id="spec-AudioModel">
 <div class="name"><span class="kind">trait</span>AudioModel</div>
 <div class="body"><div class="sig">pub(open) trait AudioModel {
   async fn transcribe(Self, String, Bytes, mime~ : String) -&gt; String raise LlmError
   async fn speech(Self, String, String, voice~ : String) -&gt; Bytes raise LlmError
 }</div><p>Standalone speech synthesis and transcription contract.</p></div>
 </div>
-<div class="item" id="BatchClient">
+<div class="item" id="spec-BatchClient">
 <div class="name"><span class="kind">trait</span>BatchClient</div>
 <div class="body"><div class="sig">pub(open) trait BatchClient {
   async fn submit_batch(Self, Array[String]) -&gt; String raise LlmError
 }</div><p>Standalone asynchronous batch job client contract.</p></div>
 </div>
-<div class="item" id="Counter">
+<div class="item" id="spec-Counter">
 <div class="name"><span class="kind">trait</span>Counter</div>
 <div class="body"><div class="sig">pub(open) trait Counter {
   fn count(Self, Request) -&gt; Int32 raise LlmError
 }</div><p>How many tokens a request costs, before anyone answers it. A tokenizer is a large table that most callers do not need, so the contract lives here and the implementation that loads a vocabulary lives in <code>moonmuse/count</code>: a gateway is handed a counter, and a deployment that has no vocabulary says so instead of inventing a number.</p></div>
 </div>
-<div class="item" id="Dialect">
+<div class="item" id="spec-Dialect">
 <div class="name"><span class="kind">trait</span>Dialect</div>
 <div class="body"><div class="sig">pub(open) trait Dialect {
   fn name(Self) -&gt; String
@@ -133,25 +145,25 @@
   fn error(Self, LlmError) -&gt; (Int32, @json.Json)
 }</div><p>One vendor's wire format, read and written in the same place. The client half turns a <code>Request</code> into a <code>Call</code> and a body into a <code>Reply</code>; the server half turns a body into a <code>Request</code> and a <code>Reply</code> into a body. Because both halves live here, a gateway that speaks a format out cannot drift from the client that speaks it in.</p></div>
 </div>
-<div class="item" id="EmbedModel">
+<div class="item" id="spec-EmbedModel">
 <div class="name"><span class="kind">trait</span>EmbedModel</div>
 <div class="body"><div class="sig">pub(open) trait EmbedModel {
   async fn embed_batch(Self, String, Array[String]) -&gt; Array[Array[Double]] raise LlmError
 }</div><p>Standalone vector embedding model contract (aligns with <code>moonrag.Embedder</code>).</p></div>
 </div>
-<div class="item" id="ImageModel">
+<div class="item" id="spec-ImageModel">
 <div class="name"><span class="kind">trait</span>ImageModel</div>
 <div class="body"><div class="sig">pub(open) trait ImageModel {
   async fn generate_image(Self, String, String, count~ : Int32) -&gt; Array[String] raise LlmError
 }</div><p>Standalone image generation contract.</p></div>
 </div>
-<div class="item" id="Moderator">
+<div class="item" id="spec-Moderator">
 <div class="name"><span class="kind">trait</span>Moderator</div>
 <div class="body"><div class="sig">pub(open) trait Moderator {
   async fn flagged(Self, String, String) -&gt; Bool raise LlmError
 }</div><p>Standalone content moderation contract.</p></div>
 </div>
-<div class="item" id="Provider">
+<div class="item" id="spec-Provider">
 <div class="name"><span class="kind">trait</span>Provider</div>
 <div class="body"><div class="sig">pub(open) trait Provider {
   async fn chat(Self, Request) -&gt; Reply raise LlmError
@@ -160,13 +172,13 @@
   async fn models(Self) -&gt; Array[ModelInfo] raise LlmError
 }</div><p>The one contract every model endpoint implements: a remote API, a local server, a scripted fake, or a layer wrapped around another provider. Swapping providers is a change to the constructor line, not to the calling code.</p></div>
 </div>
-<div class="item" id="RerankModel">
+<div class="item" id="spec-RerankModel">
 <div class="name"><span class="kind">trait</span>RerankModel</div>
 <div class="body"><div class="sig">pub(open) trait RerankModel {
   async fn rerank(Self, String, String, Array[String]) -&gt; Array[(Int32, Double)] raise LlmError
 }</div><p>Standalone cross-encoder document reranking contract.</p></div>
 </div>
-<div class="item" id="Assembly">
+<div class="item" id="spec-Assembly">
 <div class="name"><span class="kind">type</span>Assembly</div>
 <div class="body"><div class="sig">pub struct Assembly {
   mut text : String
@@ -176,7 +188,7 @@
   mut done : Reply?
 }</div><p>Assembles deltas into the reply they describe. Text accumulates in arrival order, argument fragments accumulate per call, and the <code>Done</code> reply wins when present.</p><div class="methods"><div class="sig">pub fn Assembly::is_done(Self) -&gt; Bool</div><p>Whether the stream already closed itself with a <code>Done</code> reply.</p><div class="sig">pub fn Assembly::new() -&gt; Self</div><p>An empty assembly.</p><div class="sig">pub fn Assembly::push(Self, Delta) -&gt; Unit</div><p>Feed one delta in.</p><div class="sig">pub fn Assembly::reply(Self) -&gt; Reply</div><p>The assembled reply: the <code>Done</code> one when the stream sent it, otherwise one built from what accumulated.</p></div></div>
 </div>
-<div class="item" id="Call">
+<div class="item" id="spec-Call">
 <div class="name"><span class="kind">type</span>Call</div>
 <div class="body"><div class="sig">pub(all) struct Call {
   verb : String
@@ -187,7 +199,7 @@
   payload : Bytes?
 }</div><p>One HTTP request a dialect produced from a <code>Request</code> — verb, path, headers, body. A client only has to send it; nothing in it is provider-specific beyond what the dialect already decided.</p><div class="methods"><div class="sig">pub fn Call::bytes(String, String, String, Bytes) -&gt; Self</div><p>A call whose body is bytes rather than JSON: speech, a file, a form.</p><div class="sig">pub fn Call::field(Self, String, @json.Json) -&gt; Self</div><p>A copy of the body with one field added or replaced.</p><div class="sig">pub fn Call::header(Self, String, String) -&gt; Self</div><p>A copy with a header set, replacing any previous value of the same name.</p><div class="sig">pub fn Call::new(String, String, @json.Json) -&gt; Self</div><p>A call with the provider's JSON content type and no extra header.</p><div class="sig">pub fn Call::query(Self, String, String) -&gt; Self</div><p>A copy with a query parameter appended.</p><div class="sig">pub fn Call::streaming(Self) -&gt; Self</div><p>A copy that asks the endpoint to stream: the same body with <code>stream</code> set true. Every format this library speaks spells that field the same way, and a streamed request is otherwise the request it would have been.</p></div></div>
 </div>
-<div class="item" id="Capabilities">
+<div class="item" id="spec-Capabilities">
 <div class="name"><span class="kind">type</span>Capabilities</div>
 <div class="body"><div class="sig">pub(all) struct Capabilities {
   chat : Bool
@@ -201,21 +213,21 @@
   responses : Bool
 }</div><p>Static capability descriptor advertising which optional role traits a backend implements.</p><div class="methods"><div class="sig">pub fn Capabilities::chat_only() -&gt; Self</div><p>Default chat+stream-only capability descriptor.</p></div></div>
 </div>
-<div class="item" id="Frame">
+<div class="item" id="spec-Frame">
 <div class="name"><span class="kind">type</span>Frame</div>
 <div class="body"><div class="sig">pub(all) struct Frame {
   event : String?
   data : String
 }</div><p>One frame of a streamed response: the server-sent-events <code>event</code> name when the endpoint uses named events, and the payload. JSON endpoints that stream newline delimited objects leave <code>event</code> empty.</p><div class="methods"><div class="sig">pub fn Frame::json(Self) -&gt; @json.Json raise LlmError</div><p>The frame's payload as JSON, or <code>Decode</code> when it is not JSON.</p><div class="sig">pub fn Frame::named(String, String) -&gt; Self</div><p>A named frame.</p><div class="sig">pub fn Frame::new(String) -&gt; Self</div><p>A frame with no event name.</p></div></div>
 </div>
-<div class="item" id="Message">
+<div class="item" id="spec-Message">
 <div class="name"><span class="kind">type</span>Message</div>
 <div class="body"><div class="sig">pub(all) struct Message {
   role : Role
   parts : Array[Part]
 }</div><p>A message: a role and its ordered parts.</p><div class="methods"><div class="sig">pub fn Message::assistant(String) -&gt; Self</div><p>An assistant message carrying one text part.</p><div class="sig">pub fn Message::calls(Self) -&gt; Array[Part]</div><p>The tool calls this message requests, in order. Empty on a plain text reply.</p><div class="sig">pub fn Message::is_call(Self) -&gt; Bool</div><p>Whether this message asks for a tool.</p><div class="sig">pub fn Message::new(Role, Array[Part]) -&gt; Self</div><p>A message built from a role and its parts.</p><div class="sig">pub fn Message::push(Self, Part) -&gt; Self</div><p>A copy with <code>part</code> appended. The tool loop grows the conversation this way.</p><div class="sig">pub fn Message::results(Self) -&gt; Array[Part]</div><p>The tool results this message carries, in order.</p><div class="sig">pub fn Message::system(String) -&gt; Self</div><p>A system message carrying one text part.</p><div class="sig">pub fn Message::text_content(Self, separator? : String) -&gt; String</div><p>The text parts joined by <code>separator</code>. What a caller shows a human, and what a provider without structured content receives.</p><div class="sig">pub fn Message::tool(String, id~ : String, error? : Bool) -&gt; Self</div><p>A tool message carrying one result, addressed to the call <code>id</code>.</p><div class="sig">pub fn Message::user(String) -&gt; Self</div><p>A user message carrying one text part.</p></div></div>
 </div>
-<div class="item" id="ModelInfo">
+<div class="item" id="spec-ModelInfo">
 <div class="name"><span class="kind">type</span>ModelInfo</div>
 <div class="body"><div class="sig">pub(all) struct ModelInfo {
   id : String
@@ -226,7 +238,7 @@
   capabilities : Array[Capability]
 }</div><p>What a provider says about one model. Prices are US dollars per million tokens, because that is the unit every vendor publishes and the one a cost estimate wants.</p><div class="methods"><div class="sig">pub fn ModelInfo::new(String, context? : Int32, output? : Int32, input_price? : Double, output_price? : Double, capabilities? : Array[Capability]) -&gt; Self</div><p>A model with everything unknown except its id.</p><div class="sig">pub fn ModelInfo::supports(Self, Capability) -&gt; Bool</div><p>Whether the model declares <code>capability</code>.</p></div></div>
 </div>
-<div class="item" id="Reply">
+<div class="item" id="spec-Reply">
 <div class="name"><span class="kind">type</span>Reply</div>
 <div class="body"><div class="sig">pub(all) struct Reply {
   message : Message
@@ -235,7 +247,7 @@
   raw : @json.Json
 }</div><p>A model's answer: the assistant message, why it stopped, what it cost, and the response body as it arrived, for fields the shared vocabulary does not model.</p><div class="methods"><div class="sig">pub fn Reply::calls(Self) -&gt; Array[Part]</div><p>The reply's tool calls.</p><div class="sig">pub fn Reply::new(Message, finish? : Finish, usage? : Usage, raw? : @json.Json) -&gt; Self</div><p>A reply from an assistant message.</p><div class="sig">pub fn Reply::text(Self) -&gt; String</div><p>The reply's text.</p></div></div>
 </div>
-<div class="item" id="Request">
+<div class="item" id="spec-Request">
 <div class="name"><span class="kind">type</span>Request</div>
 <div class="body"><div class="sig">pub(all) struct Request {
   model : String
@@ -248,7 +260,7 @@
   extra : Map[String, @json.Json]
 }</div><p>One request, in the vocabulary every provider shares. <code>extra</code> is merged into the request body last of all, so a field this library does not model — a vendor's beta switch, a reasoning budget — still reaches the wire.</p><div class="methods"><div class="sig">pub fn Request::new(String, Array[Message], tools? : Array[Tool], choice? : ToolChoice, temperature? : Double, max_tokens? : Int32, stop? : Array[String], extra? : Map[String, @json.Json]) -&gt; Self</div><p>A request with the provider's defaults.</p><div class="sig">pub fn Request::push(Self, Message) -&gt; Self</div><p>A copy with one more message — the tool loop appends the assistant's call and the tool's result this way.</p><div class="sig">pub fn Request::with_messages(Self, Array[Message]) -&gt; Self</div><p>A copy with the messages replaced.</p></div></div>
 </div>
-<div class="item" id="Route">
+<div class="item" id="spec-Route">
 <div class="name"><span class="kind">type</span>Route</div>
 <div class="body"><div class="sig">pub(all) struct Route {
   kind : RouteKind
@@ -256,14 +268,7 @@
   path : String
 }</div><p>One endpoint a dialect serves. <code>path</code> may contain a single <code>*</code>, which matches any run of characters — Gemini puts the model inside the path.</p><div class="methods"><div class="sig">pub fn Route::matches(Self, String, String) -&gt; Bool</div><p>Whether this route answers <code>verb</code> at <code>path</code>.</p><div class="sig">pub fn Route::new(RouteKind, String, String) -&gt; Self</div><p>A route for a verb and a path pattern.</p></div></div>
 </div>
-<div class="item" id="Sse">
-<div class="name"><span class="kind">type</span>Sse</div>
-<div class="body"><div class="sig">pub struct Sse {
-  parser : @sse.Parser
-  mut idle : Bool
-}</div><p>A server-sent-events reader that takes the stream in whatever pieces the network delivers. A frame's fields may be split across two reads, and one read may carry several frames; the reader only dispatches at the blank line that ends a frame, so the boundaries of the transport never leak into the dialect.</p><div class="methods"><div class="sig">pub fn Sse::feed(Self, StringView) -&gt; Array[Frame]</div><p>Take one piece of the stream and return the frames it completed.</p><div class="sig">pub fn Sse::finish(Self) -&gt; Array[Frame]</div><p>Dispatch whatever a truncated stream left behind. A server that closes without the final blank line has still sent a complete frame.</p><div class="sig">pub fn Sse::is_idle(Self) -&gt; Bool</div><p>Whether a frame is in progress.</p><div class="sig">pub fn Sse::new() -&gt; Self</div><p>A reader with nothing buffered.</p></div></div>
-</div>
-<div class="item" id="Tool">
+<div class="item" id="spec-Tool">
 <div class="name"><span class="kind">type</span>Tool</div>
 <div class="body"><div class="sig">pub(all) struct Tool {
   name : String
@@ -271,7 +276,7 @@
   schema : @json.Json
 }</div><p>A tool the model may call: a name, a description, and a JSON Schema object for the arguments.</p><div class="methods"><div class="sig">pub fn Tool::new(String, String, schema? : @json.Json) -&gt; Self</div><p>A tool with an empty object schema, for a tool that takes no arguments.</p></div></div>
 </div>
-<div class="item" id="Turn">
+<div class="item" id="spec-Turn">
 <div class="name"><span class="kind">type</span>Turn</div>
 <div class="body"><div class="sig">pub struct Turn {
   mut seq : Int32
@@ -280,7 +285,7 @@
   nums : Map[String, Int32]
 }</div><p>State carried across the frames of one streamed answer. Vendors number content blocks differently — OpenAI by tool-call index, Anthropic by block ordinal, Gemini by part ordinal — so the dialect keeps the counters here instead of in the client, and the same <code>Turn</code> serves the client reading a stream and the server writing one.</p><div class="methods"><div class="sig">pub fn Turn::add_num(Self, String, Int32) -&gt; Int32</div><p>Add to a numeric scratch value and return the new total.</p><div class="sig">pub fn Turn::add_slot(Self, String, String) -&gt; Unit</div><p>Append to a scratch value.</p><div class="sig">pub fn Turn::has_slot(Self, String) -&gt; Bool</div><p>Whether a scratch value was recorded.</p><div class="sig">pub fn Turn::new() -&gt; Self</div><p>A fresh stream state.</p><div class="sig">pub fn Turn::next_block(Self) -&gt; Int32</div><p>Take the next content-block ordinal.</p><div class="sig">pub fn Turn::num(Self, String) -&gt; Int32</div><p>A numeric scratch value, or zero.</p><div class="sig">pub fn Turn::set_num(Self, String, Int32) -&gt; Unit</div><p>Set a numeric scratch value.</p><div class="sig">pub fn Turn::set_slot(Self, String, String) -&gt; Unit</div><p>Record a scratch value.</p><div class="sig">pub fn Turn::slot(Self, String) -&gt; String</div><p>A scratch value, or the empty string.</p><div class="sig">pub fn Turn::tick(Self) -&gt; Int32</div><p>Count one frame and return its ordinal.</p></div></div>
 </div>
-<div class="item" id="Usage">
+<div class="item" id="spec-Usage">
 <div class="name"><span class="kind">type</span>Usage</div>
 <div class="body"><div class="sig">pub(all) struct Usage {
   input : Int32?
@@ -288,7 +293,7 @@
   cached : Int32?
 }</div><p>What a call cost. <code>None</code> means the provider reported nothing; a zero would claim the call was free.</p><div class="methods"><div class="sig">pub fn Usage::new(Int32, Int32, cached? : Int32) -&gt; Self</div><p>Usage with both counts known and no cache report.</p><div class="sig">pub fn Usage::total(Self) -&gt; Int32?</div><p>Input plus output, when both were reported.</p><div class="sig">pub fn Usage::zero() -&gt; Self</div><p>Usage with nothing reported.</p></div></div>
 </div>
-<div class="item" id="Asked">
+<div class="item" id="spec-Asked">
 <div class="name"><span class="kind">type</span>Asked</div>
 <div class="body"><div class="sig">pub(all) enum Asked {
   Chat(Request)
@@ -297,7 +302,7 @@
   Count(Request)
 }</div><p>What a server-side request asked for, decoded into the shared vocabulary.</p></div>
 </div>
-<div class="item" id="Capability">
+<div class="item" id="spec-Capability">
 <div class="name"><span class="kind">type</span>Capability</div>
 <div class="body"><div class="sig">pub(all) enum Capability {
   Chat
@@ -309,7 +314,7 @@
   Json
 }</div><p>A capability a model may declare. The catalogue in <code>moonmuse/models</code> uses these to describe what an endpoint can actually do, so a caller can pick a model for a job instead of guessing from its name.</p></div>
 </div>
-<div class="item" id="Delta">
+<div class="item" id="spec-Delta">
 <div class="name"><span class="kind">type</span>Delta</div>
 <div class="body"><div class="sig">pub(all) enum Delta {
   Text(String)
@@ -318,7 +323,7 @@
   Done(Reply)
 }</div><p>One event of a streamed answer. <code>Done</code> closes it with the assembled reply, so a caller that ignores the deltas still gets the same value as a non-streamed call.</p></div>
 </div>
-<div class="item" id="Finish">
+<div class="item" id="spec-Finish">
 <div class="name"><span class="kind">type</span>Finish</div>
 <div class="body"><div class="sig">pub(all) enum Finish {
   Stop
@@ -328,7 +333,7 @@
   Other(String)
 }</div><p>Why generation stopped, in the four cases worth branching on plus a catch-all for a vendor's own reason string.</p><div class="methods"><div class="sig">pub fn Finish::of(String) -&gt; Self</div><p>The <code>Finish</code> a vendor's reason string names. Shared by the four dialects, which differ in spelling but not in meaning.</p></div></div>
 </div>
-<div class="item" id="Part">
+<div class="item" id="spec-Part">
 <div class="name"><span class="kind">type</span>Part</div>
 <div class="body"><div class="sig">pub(all) enum Part {
   Text(String)
@@ -337,7 +342,7 @@
   Result(id~ : String, content~ : String, error~ : Bool)
 }</div><p>One typed piece of a message. A message is an ordered list of these, so text and a tool call can share one assistant turn — which is what every provider returns when a model calls a tool and explains itself in the same breath.</p><div class="methods"><div class="sig">pub fn Part::call(String, String, @json.Json) -&gt; Self</div><p>A tool call part.</p><div class="sig">pub fn Part::result(String, String, error? : Bool) -&gt; Self</div><p>A tool result part.</p><div class="sig">pub fn Part::text(String) -&gt; Self</div><p>A text part.</p><div class="sig">pub fn Part::text_of(Self) -&gt; String</div><p>The text this part carries: a text part's own text, a result's content, and nothing for a call or an image.</p></div></div>
 </div>
-<div class="item" id="Role">
+<div class="item" id="spec-Role">
 <div class="name"><span class="kind">type</span>Role</div>
 <div class="body"><div class="sig">pub(all) enum Role {
   System
@@ -346,7 +351,7 @@
   Tool
 }</div><p>Who authored a message. A tool exchange is a role of its own here rather than a part of a user message, because OpenAI, Anthropic, Gemini and Ollama all put it in a distinct place on the wire.</p><div class="methods"><div class="sig">pub fn Role::code(Self) -&gt; String</div><p>The lowercase name a role goes by on the wire, using the OpenAI spelling.</p></div></div>
 </div>
-<div class="item" id="RouteKind">
+<div class="item" id="spec-RouteKind">
 <div class="name"><span class="kind">type</span>RouteKind</div>
 <div class="body"><div class="sig">pub(all) enum RouteKind {
   Chat
@@ -360,7 +365,7 @@
   Generate
 }</div><p>The kinds of endpoint a dialect can both call and serve.</p></div>
 </div>
-<div class="item" id="ToolChoice">
+<div class="item" id="spec-ToolChoice">
 <div class="name"><span class="kind">type</span>ToolChoice</div>
 <div class="body"><div class="sig">pub(all) enum ToolChoice {
   Auto
@@ -369,7 +374,7 @@
   Named(String)
 }</div><p>How a request should use tools.</p></div>
 </div>
-<div class="item" id="LlmError">
+<div class="item" id="spec-LlmError">
 <div class="name"><span class="kind">error</span>LlmError</div>
 <div class="body"><div class="sig">pub(all) suberror LlmError {
   Status(code~ : Int32, body~ : String, retry_after~ : Int64?)
@@ -378,101 +383,13 @@
   Unsupported(String)
 }</div><p>Everything a provider call can fail with. The four cases are the only distinctions a caller can act on: retry, parse differently, or stop asking.</p><div class="methods"><div class="sig">pub fn LlmError::describe(Self) -&gt; String</div><p>A one-line description, for logs and for retry classification.</p><div class="sig">pub fn LlmError::is_retryable(Self) -&gt; Bool</div><p>Whether asking again could plausibly succeed. A rate limit, a server fault and a dropped stream qualify; a malformed body or a missing capability does not.</p><div class="sig">pub fn LlmError::retry_after(Self) -&gt; Int64?</div><p>The wait the endpoint asked for, when it named one.</p></div></div>
 </div>
-<div class="item" id="AnyProvider">
+<div class="item" id="spec-AnyProvider">
 <div class="name"><span class="kind">type</span>AnyProvider</div>
 <div class="body"><div class="sig">pub type AnyProvider = &amp;Provider</div></div>
 </div>
-<div class="item" id="check-vectors">
+<div class="item" id="spec-check-vectors">
 <div class="name"><span class="kind">fn</span>check_vectors</div>
 <div class="body"><div class="sig">pub fn check_vectors(Array[String], Array[Array[Double]]) -&gt; Array[Array[Double]] raise LlmError</div><p>The embeddings of a batch, checked against the batch length. A short answer is a broken endpoint, not a partial success, because the caller indexes vectors by input position.</p></div>
-</div>
-<div class="item" id="encode-sse">
-<div class="name"><span class="kind">fn</span>encode_sse</div>
-<div class="body"><div class="sig">pub fn encode_sse(Array[Frame]) -&gt; String</div><p>Encode frames as a server-sent-events body, with the event name when there is one.</p></div>
-</div>
-<div class="item" id="json-array">
-<div class="name"><span class="kind">fn</span>json_array</div>
-<div class="body"><div class="sig">pub fn json_array(@json.Json, String) -&gt; Array[@json.Json]</div><p>The array at <code>key</code>, or an empty one.</p></div>
-</div>
-<div class="item" id="json-as-bool">
-<div class="name"><span class="kind">fn</span>json_as_bool</div>
-<div class="body"><div class="sig">pub fn json_as_bool(@json.Json) -&gt; Bool?</div><p>The value of a JSON boolean.</p></div>
-</div>
-<div class="item" id="json-as-number">
-<div class="name"><span class="kind">fn</span>json_as_number</div>
-<div class="body"><div class="sig">pub fn json_as_number(@json.Json) -&gt; Double?</div><p>The value of a JSON number.</p></div>
-</div>
-<div class="item" id="json-as-string">
-<div class="name"><span class="kind">fn</span>json_as_string</div>
-<div class="body"><div class="sig">pub fn json_as_string(@json.Json) -&gt; String?</div><p>The text of a JSON string.</p></div>
-</div>
-<div class="item" id="json-bool">
-<div class="name"><span class="kind">fn</span>json_bool</div>
-<div class="body"><div class="sig">pub fn json_bool(@json.Json, String) -&gt; Bool?</div><p>The boolean at <code>key</code>, when it is a boolean.</p></div>
-</div>
-<div class="item" id="json-field">
-<div class="name"><span class="kind">fn</span>json_field</div>
-<div class="body"><div class="sig">pub fn json_field(@json.Json, String) -&gt; @json.Json?</div><p>The member at <code>key</code>, when this is an object that has it.</p></div>
-</div>
-<div class="item" id="json-int">
-<div class="name"><span class="kind">fn</span>json_int</div>
-<div class="body"><div class="sig">pub fn json_int(@json.Json, String) -&gt; Int32?</div><p>The integer at <code>key</code>, when it is a number.</p></div>
-</div>
-<div class="item" id="json-number">
-<div class="name"><span class="kind">fn</span>json_number</div>
-<div class="body"><div class="sig">pub fn json_number(@json.Json, String) -&gt; Double?</div><p>The number at <code>key</code>, when it is a number.</p></div>
-</div>
-<div class="item" id="json-numbers">
-<div class="name"><span class="kind">fn</span>json_numbers</div>
-<div class="body"><div class="sig">pub fn json_numbers(@json.Json) -&gt; Array[Double]</div><p>The numbers in an array value.</p></div>
-</div>
-<div class="item" id="json-object">
-<div class="name"><span class="kind">fn</span>json_object</div>
-<div class="body"><div class="sig">pub fn json_object(@json.Json, String) -&gt; Map[String, @json.Json]?</div><p>The object at <code>key</code>, or <code>None</code>.</p></div>
-</div>
-<div class="item" id="json-string">
-<div class="name"><span class="kind">fn</span>json_string</div>
-<div class="body"><div class="sig">pub fn json_string(@json.Json, String) -&gt; String?</div><p>The string at <code>key</code>, when it is a string.</p></div>
-</div>
-<div class="item" id="json-string-or">
-<div class="name"><span class="kind">fn</span>json_string_or</div>
-<div class="body"><div class="sig">pub fn json_string_or(@json.Json, String, String) -&gt; String</div><p>The string at <code>key</code>, or <code>fallback</code>.</p></div>
-</div>
-<div class="item" id="json-strings">
-<div class="name"><span class="kind">fn</span>json_strings</div>
-<div class="body"><div class="sig">pub fn json_strings(@json.Json) -&gt; Array[String]</div><p>The strings in an array value, skipping anything that is not a string.</p></div>
-</div>
-<div class="item" id="merge-json">
-<div class="name"><span class="kind">fn</span>merge_json</div>
-<div class="body"><div class="sig">pub fn merge_json(Map[String, @json.Json], Map[String, @json.Json]) -&gt; Map[String, @json.Json]</div><p><code>base</code> with <code>overrides</code> merged over it, key by key. <code>extra</code> reaches the wire this way: a caller's field wins over the one this library wrote.</p></div>
-</div>
-<div class="item" id="numbers-json">
-<div class="name"><span class="kind">fn</span>numbers_json</div>
-<div class="body"><div class="sig">pub fn numbers_json(Array[Double]) -&gt; @json.Json</div><p>A JSON array of the numbers in <code>values</code>.</p></div>
-</div>
-<div class="item" id="object-json">
-<div class="name"><span class="kind">fn</span>object_json</div>
-<div class="body"><div class="sig">pub fn object_json(Array[(String, @json.Json)]) -&gt; @json.Json</div><p>A JSON object from key/value pairs, in order.</p></div>
-</div>
-<div class="item" id="parse-int-lossy">
-<div class="name"><span class="kind">fn</span>parse_int_lossy</div>
-<div class="body"><div class="sig">pub fn parse_int_lossy(String) -&gt; Int32</div><p>An integer from a decimal string, or zero. Used where a stream carries an index in a text field; a vendor that sends something else should not crash the reader.</p></div>
-</div>
-<div class="item" id="parse-json-lossy">
-<div class="name"><span class="kind">fn</span>parse_json_lossy</div>
-<div class="body"><div class="sig">pub fn parse_json_lossy(String) -&gt; @json.Json</div><p>A JSON document from a string, or the empty object when the string is not JSON. A streamed tool call whose arguments never complete is left as <code>{}</code> so the loop can report the tool's own error instead of failing the whole turn.</p></div>
-</div>
-<div class="item" id="parse-ndjson">
-<div class="name"><span class="kind">fn</span>parse_ndjson</div>
-<div class="body"><div class="sig">pub fn parse_ndjson(StringView) -&gt; Array[Frame]</div><p>Read a whole newline-delimited JSON body — Ollama's streaming shape and the fallback for endpoints that stream bare objects.</p></div>
-</div>
-<div class="item" id="parse-sse">
-<div class="name"><span class="kind">fn</span>parse_sse</div>
-<div class="body"><div class="sig">pub fn parse_sse(StringView) -&gt; Array[Frame]</div><p>Read a whole server-sent-events body at once.</p></div>
-</div>
-<div class="item" id="strings-json">
-<div class="name"><span class="kind">fn</span>strings_json</div>
-<div class="body"><div class="sig">pub fn strings_json(Array[String]) -&gt; @json.Json</div><p>A JSON array of the strings in <code>items</code>.</p></div>
 </div>
 </section>
 </div>
@@ -498,7 +415,7 @@
   key : String?
   headers : Array[(String, String)]
   timeout : Int32
-}</div><p>A connection to an OpenAI-compatible endpoint.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub fn Client::at(Self, String) -&gt; Self</div><p>A copy pointed at another endpoint, keeping the credentials — how a caller reaches a second deployment of the same service.</p><div class="sig">pub async fn Client::batch(Self, String) -&gt; Batch raise @moonmuse.LlmError</div><p>One batch job, by id.</p><div class="sig">pub async fn Client::batches(Self) -&gt; Array[Batch] raise @moonmuse.LlmError</div><p>The batch jobs this account has run.</p><div class="sig">pub async fn Client::cancel_batch(Self, String) -&gt; Batch raise @moonmuse.LlmError</div><p>Cancel an in-flight batch job.</p><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::delete_file(Self, String) -&gt; Bool raise @moonmuse.LlmError</div><p>Delete a file.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::file(Self, String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>One file, by id.</p><div class="sig">pub async fn Client::file_content(Self, String) -&gt; String raise @moonmuse.LlmError</div><p>Download the raw content of an uploaded or batch output file.</p><div class="sig">pub async fn Client::files(Self) -&gt; Array[FileInfo] raise @moonmuse.LlmError</div><p>The files this account has uploaded.</p><div class="sig">pub async fn Client::fine_tune(Self, String) -&gt; FineTune raise @moonmuse.LlmError</div><p>One fine-tuning job, by id.</p><div class="sig">pub async fn Client::fine_tunes(Self) -&gt; Array[FineTune] raise @moonmuse.LlmError</div><p>The fine-tuning jobs this account has run.</p><div class="sig">pub async fn Client::images(Self, String, model? : String, size? : String, count? : Int32) -&gt; Array[Image] raise @moonmuse.LlmError</div><p>Generate images from a prompt.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::moderate(Self, String, Array[String]) -&gt; Moderation raise @moonmuse.LlmError</div><p>Check text against the moderation model. A result with nothing flagged still carries the scores of the categories that were checked.</p><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>. <code>api_key</code> is left out for a local server that wants none; <code>headers</code> adds what a gateway needs, from an organisation id to a beta switch.</p><div class="sig">pub async fn Client::responses(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Answer through the Responses API. Its request shape differs from chat — <code>input</code> instead of <code>messages</code>, <code>instructions</code> for the system prompt — so the body is built here and the reply is read from <code>output</code>.</p><div class="sig">pub async fn Client::speech(Self, String, model? : String, voice? : String, format? : String) -&gt; Bytes raise @moonmuse.LlmError</div><p>Synthesise speech. The answer is audio bytes, not JSON, so it comes back as bytes.</p><div class="sig">pub async fn Client::start_batch(Self, String, endpoint? : String, window? : String) -&gt; Batch raise @moonmuse.LlmError</div><p>Start a batch job over an uploaded file.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. The same <code>Turn</code> the gateway writes with reads the stream here, so the deltas a client sees are the ones the frames carried, not a replay of the finished answer.</p><div class="sig">pub async fn Client::transcribe(Self, Bytes, filename? : String, model? : String, language? : String) -&gt; String raise @moonmuse.LlmError</div><p>Transcribe an audio file. The file travels as a form, which is the only shape this endpoint accepts; <code>language</code> narrows the decoder when the audio is known.</p><div class="sig">pub async fn Client::upload_file(Self, Bytes, filename~ : String, purpose? : String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>Upload a file for a batch or a fine-tuning job.</p></div></div>
+}</div><p>A connection to an OpenAI-compatible endpoint.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub fn Client::at(Self, String) -&gt; Self</div><p>A copy pointed at another endpoint, keeping the credentials — how a caller reaches a second deployment of the same service.</p><div class="sig">pub async fn Client::batch(Self, String) -&gt; Batch raise @spec.LlmError</div><p>One batch job, by id.</p><div class="sig">pub async fn Client::batches(Self) -&gt; Array[Batch] raise @spec.LlmError</div><p>The batch jobs this account has run.</p><div class="sig">pub async fn Client::cancel_batch(Self, String) -&gt; Batch raise @spec.LlmError</div><p>Cancel an in-flight batch job.</p><div class="sig">pub async fn Client::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Client::delete_file(Self, String) -&gt; Bool raise @spec.LlmError</div><p>Delete a file.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Client::file(Self, String) -&gt; FileInfo raise @spec.LlmError</div><p>One file, by id.</p><div class="sig">pub async fn Client::file_content(Self, String) -&gt; String raise @spec.LlmError</div><p>Download the raw content of an uploaded or batch output file.</p><div class="sig">pub async fn Client::files(Self) -&gt; Array[FileInfo] raise @spec.LlmError</div><p>The files this account has uploaded.</p><div class="sig">pub async fn Client::fine_tune(Self, String) -&gt; FineTune raise @spec.LlmError</div><p>One fine-tuning job, by id.</p><div class="sig">pub async fn Client::fine_tunes(Self) -&gt; Array[FineTune] raise @spec.LlmError</div><p>The fine-tuning jobs this account has run.</p><div class="sig">pub async fn Client::images(Self, String, model? : String, size? : String, count? : Int32) -&gt; Array[Image] raise @spec.LlmError</div><p>Generate images from a prompt.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Client::moderate(Self, String, Array[String]) -&gt; Moderation raise @spec.LlmError</div><p>Check text against the moderation model. A result with nothing flagged still carries the scores of the categories that were checked.</p><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>. <code>api_key</code> is left out for a local server that wants none; <code>headers</code> adds what a gateway needs, from an organisation id to a beta switch.</p><div class="sig">pub async fn Client::responses(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><p>Answer through the Responses API. Its request shape differs from chat — <code>input</code> instead of <code>messages</code>, <code>instructions</code> for the system prompt — so the body is built here and the reply is read from <code>output</code>.</p><div class="sig">pub async fn Client::speech(Self, String, model? : String, voice? : String, format? : String) -&gt; Bytes raise @spec.LlmError</div><p>Synthesise speech. The answer is audio bytes, not JSON, so it comes back as bytes.</p><div class="sig">pub async fn Client::start_batch(Self, String, endpoint? : String, window? : String) -&gt; Batch raise @spec.LlmError</div><p>Start a batch job over an uploaded file.</p><div class="sig">pub async fn Client::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. The same <code>Turn</code> the gateway writes with reads the stream here, so the deltas a client sees are the ones the frames carried, not a replay of the finished answer.</p><div class="sig">pub async fn Client::transcribe(Self, Bytes, filename? : String, model? : String, language? : String) -&gt; String raise @spec.LlmError</div><p>Transcribe an audio file. The file travels as a form, which is the only shape this endpoint accepts; <code>language</code> narrows the decoder when the audio is known.</p><div class="sig">pub async fn Client::upload_file(Self, Bytes, filename~ : String, purpose? : String) -&gt; FileInfo raise @spec.LlmError</div><p>Upload a file for a batch or a fine-tuning job.</p></div></div>
 </div>
 <div class="item" id="openai-FileInfo">
 <div class="name"><span class="kind">type</span>FileInfo</div>
@@ -555,7 +472,7 @@
 <div class="item" id="openai-Wire">
 <div class="name"><span class="kind">type</span>Wire</div>
 <div class="body"><div class="sig">pub struct Wire {
-}</div><p>The OpenAI wire format.</p><p class="impls">Implements <code>@moonmuse.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @moonmuse.RouteKind, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::error(Self, @moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @moonmuse.Route, @json.Json) -&gt; @moonmuse.Asked raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::request(Self, @moonmuse.Request) -&gt; @moonmuse.Call raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@moonmuse.Route]</div></div></div>
+}</div><p>The OpenAI wire format.</p><p class="impls">Implements <code>@spec.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @spec.RouteKind, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@spec.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><div class="sig">pub fn Wire::error(Self, @spec.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @spec.Route, @json.Json) -&gt; @spec.Asked raise @spec.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub fn Wire::request(Self, @spec.Request) -&gt; @spec.Call raise @spec.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@spec.Route]</div></div></div>
 </div>
 <div class="item" id="openai-chat-completion-choice-fields">
 <div class="name"><span class="kind">let</span>chat_completion_choice_fields</div>
@@ -651,31 +568,31 @@
 </div>
 <div class="item" id="openai-call-part">
 <div class="name"><span class="kind">fn</span>call_part</div>
-<div class="body"><div class="sig">pub fn call_part(@json.Json) -&gt; @moonmuse.Part</div><p>One <code>tool_calls</code> entry as a call part.</p></div>
+<div class="body"><div class="sig">pub fn call_part(@json.Json) -&gt; @spec.Part</div><p>One <code>tool_calls</code> entry as a call part.</p></div>
 </div>
 <div class="item" id="openai-chat-answer">
 <div class="name"><span class="kind">fn</span>chat_answer</div>
-<div class="body"><div class="sig">pub fn chat_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The chat-completions body that answers <code>reply</code>.</p></div>
+<div class="body"><div class="sig">pub fn chat_answer(@spec.Reply) -&gt; @json.Json</div><p>The chat-completions body that answers <code>reply</code>.</p></div>
 </div>
 <div class="item" id="openai-chat-call">
 <div class="name"><span class="kind">fn</span>chat_call</div>
-<div class="body"><div class="sig">pub fn chat_call(@moonmuse.Request) -&gt; @moonmuse.Call</div><p>The chat-completions call for <code>request</code>, with <code>extra</code> merged in last.</p></div>
+<div class="body"><div class="sig">pub fn chat_call(@spec.Request) -&gt; @spec.Call</div><p>The chat-completions call for <code>request</code>, with <code>extra</code> merged in last.</p></div>
 </div>
 <div class="item" id="openai-chat-parse">
 <div class="name"><span class="kind">fn</span>chat_parse</div>
-<div class="body"><div class="sig">pub fn chat_parse(@json.Json) -&gt; @moonmuse.Request raise @moonmuse.LlmError</div><p>The request a chat-completions body asks for, with the fields this library does not model kept in <code>extra</code>.</p></div>
+<div class="body"><div class="sig">pub fn chat_parse(@json.Json) -&gt; @spec.Request raise @spec.LlmError</div><p>The request a chat-completions body asks for, with the fields this library does not model kept in <code>extra</code>.</p></div>
 </div>
 <div class="item" id="openai-chat-reply">
 <div class="name"><span class="kind">fn</span>chat_reply</div>
-<div class="body"><div class="sig">pub fn chat_reply(Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a chat-completions body describes. A non-success status becomes an <code>LlmError</code> rather than a reply with an empty message.</p></div>
+<div class="body"><div class="sig">pub fn chat_reply(Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><p>The reply a chat-completions body describes. A non-success status becomes an <code>LlmError</code> rather than a reply with an empty message.</p></div>
 </div>
 <div class="item" id="openai-complete-answer">
 <div class="name"><span class="kind">fn</span>complete_answer</div>
-<div class="body"><div class="sig">pub fn complete_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The body of <code>/v1/completions</code>.</p></div>
+<div class="body"><div class="sig">pub fn complete_answer(@spec.Reply) -&gt; @json.Json</div><p>The body of <code>/v1/completions</code>.</p></div>
 </div>
 <div class="item" id="openai-content-json">
 <div class="name"><span class="kind">fn</span>content_json</div>
-<div class="body"><div class="sig">pub fn content_json(@moonmuse.Message) -&gt; @json.Json</div><p>The content of a message as OpenAI writes it: a plain string when it is all text, an array of typed parts when it carries images.</p></div>
+<div class="body"><div class="sig">pub fn content_json(@spec.Message) -&gt; @json.Json</div><p>The content of a message as OpenAI writes it: a plain string when it is all text, an array of typed parts when it carries images.</p></div>
 </div>
 <div class="item" id="openai-decode-responses-reply">
 <div class="name"><span class="kind">fn</span>decode_responses_reply</div>
@@ -687,11 +604,11 @@
 </div>
 <div class="item" id="openai-error-json">
 <div class="name"><span class="kind">fn</span>error_json</div>
-<div class="body"><div class="sig">pub fn error_json(@moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body OpenAI sends, for a status the client turned into an <code>LlmError</code>.</p></div>
+<div class="body"><div class="sig">pub fn error_json(@spec.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body OpenAI sends, for a status the client turned into an <code>LlmError</code>.</p></div>
 </div>
 <div class="item" id="openai-finish-code">
 <div class="name"><span class="kind">fn</span>finish_code</div>
-<div class="body"><div class="sig">pub fn finish_code(@moonmuse.Finish) -&gt; String</div><p>The finish reason as the wire spells it.</p></div>
+<div class="body"><div class="sig">pub fn finish_code(@spec.Finish) -&gt; String</div><p>The finish reason as the wire spells it.</p></div>
 </div>
 <div class="item" id="openai-is-stream">
 <div class="name"><span class="kind">fn</span>is_stream</div>
@@ -699,15 +616,15 @@
 </div>
 <div class="item" id="openai-messages-json">
 <div class="name"><span class="kind">fn</span>messages_json</div>
-<div class="body"><div class="sig">pub fn messages_json(@moonmuse.Message) -&gt; Array[@json.Json]</div><p>One message's wire form. A tool message expands to one message per result, because OpenAI pairs each result with exactly one call.</p></div>
+<div class="body"><div class="sig">pub fn messages_json(@spec.Message) -&gt; Array[@json.Json]</div><p>One message's wire form. A tool message expands to one message per result, because OpenAI pairs each result with exactly one call.</p></div>
 </div>
 <div class="item" id="openai-messages-of">
 <div class="name"><span class="kind">fn</span>messages_of</div>
-<div class="body"><div class="sig">pub fn messages_of(@json.Json) -&gt; Array[@moonmuse.Message]</div><p>The messages a wire message describes. An assistant message that called tools and a tool message that answers them both map back to one shared message.</p></div>
+<div class="body"><div class="sig">pub fn messages_of(@json.Json) -&gt; Array[@spec.Message]</div><p>The messages a wire message describes. An assistant message that called tools and a tool message that answers them both map back to one shared message.</p></div>
 </div>
 <div class="item" id="openai-models-answer">
 <div class="name"><span class="kind">fn</span>models_answer</div>
-<div class="body"><div class="sig">pub fn models_answer(Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><p>The model list body, listing what <code>models</code> reported.</p></div>
+<div class="body"><div class="sig">pub fn models_answer(Array[@spec.ModelInfo]) -&gt; @json.Json</div><p>The model list body, listing what <code>models</code> reported.</p></div>
 </div>
 <div class="item" id="openai-parse-arguments">
 <div class="name"><span class="kind">fn</span>parse_arguments</div>
@@ -715,35 +632,35 @@
 </div>
 <div class="item" id="openai-reply-of">
 <div class="name"><span class="kind">fn</span>reply_of</div>
-<div class="body"><div class="sig">pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -&gt; @moonmuse.Reply</div><p>The reply the accumulated chunks describe.</p></div>
+<div class="body"><div class="sig">pub fn reply_of(@spec.Turn, @spec.Finish) -&gt; @spec.Reply</div><p>The reply the accumulated chunks describe.</p></div>
 </div>
 <div class="item" id="openai-responses-answer">
 <div class="name"><span class="kind">fn</span>responses_answer</div>
-<div class="body"><div class="sig">pub fn responses_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The body of <code>/v1/responses</code>.</p></div>
+<div class="body"><div class="sig">pub fn responses_answer(@spec.Reply) -&gt; @json.Json</div><p>The body of <code>/v1/responses</code>.</p></div>
 </div>
 <div class="item" id="openai-stream-delta">
 <div class="name"><span class="kind">fn</span>stream_delta</div>
-<div class="body"><div class="sig">pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><p>The deltas one chunk carries. The last chunk closes the stream with <code>Done</code>, so a caller that only reads deltas still gets the final reply.</p></div>
+<div class="body"><div class="sig">pub fn stream_delta(@spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><p>The deltas one chunk carries. The last chunk closes the stream with <code>Done</code>, so a caller that only reads deltas still gets the final reply.</p></div>
 </div>
 <div class="item" id="openai-stream-frame">
 <div class="name"><span class="kind">fn</span>stream_frame</div>
-<div class="body"><div class="sig">pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><p>The frames that carry one delta out, in the shape a chat-completions stream uses.</p></div>
+<div class="body"><div class="sig">pub fn stream_frame(@spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><p>The frames that carry one delta out, in the shape a chat-completions stream uses.</p></div>
 </div>
 <div class="item" id="openai-tool-choice-json">
 <div class="name"><span class="kind">fn</span>tool_choice_json</div>
-<div class="body"><div class="sig">pub fn tool_choice_json(@moonmuse.ToolChoice) -&gt; @json.Json</div><p>How the request allows tools.</p></div>
+<div class="body"><div class="sig">pub fn tool_choice_json(@spec.ToolChoice) -&gt; @json.Json</div><p>How the request allows tools.</p></div>
 </div>
 <div class="item" id="openai-tool-json">
 <div class="name"><span class="kind">fn</span>tool_json</div>
-<div class="body"><div class="sig">pub fn tool_json(@moonmuse.Tool) -&gt; @json.Json</div><p>A tool as OpenAI writes it.</p></div>
+<div class="body"><div class="sig">pub fn tool_json(@spec.Tool) -&gt; @json.Json</div><p>A tool as OpenAI writes it.</p></div>
 </div>
 <div class="item" id="openai-usage-json">
 <div class="name"><span class="kind">fn</span>usage_json</div>
-<div class="body"><div class="sig">pub fn usage_json(@moonmuse.Usage) -&gt; @json.Json</div><p>The usage object, from what the endpoint reported. A field it did not report stays absent rather than becoming a zero.</p></div>
+<div class="body"><div class="sig">pub fn usage_json(@spec.Usage) -&gt; @json.Json</div><p>The usage object, from what the endpoint reported. A field it did not report stays absent rather than becoming a zero.</p></div>
 </div>
 <div class="item" id="openai-usage-of">
 <div class="name"><span class="kind">fn</span>usage_of</div>
-<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @moonmuse.Usage</div><p>The usage an OpenAI body reports.</p></div>
+<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @spec.Usage</div><p>The usage an OpenAI body reports.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-anthropic">
@@ -756,12 +673,12 @@
   version : String
   headers : Array[(String, String)]
   timeout : Int32
-}</div><p>A connection to the Messages API.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::count_tokens(Self, @moonmuse.Request) -&gt; Int32 raise @moonmuse.LlmError</div><p>Count the tokens a request would cost, without asking the model to answer it.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><p>The Messages API has no embeddings endpoint.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Client::new(api_key? : String, base? : String, version? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, authenticating with <code>api_key</code>. <code>version</code> is the API version the endpoint expects; the default is the one this dialect implements.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it.</p></div></div>
+}</div><p>A connection to the Messages API.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Client::count_tokens(Self, @spec.Request) -&gt; Int32 raise @spec.LlmError</div><p>Count the tokens a request would cost, without asking the model to answer it.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><p>The Messages API has no embeddings endpoint.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Client::new(api_key? : String, base? : String, version? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, authenticating with <code>api_key</code>. <code>version</code> is the API version the endpoint expects; the default is the one this dialect implements.</p><div class="sig">pub async fn Client::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it.</p></div></div>
 </div>
 <div class="item" id="anthropic-Wire">
 <div class="name"><span class="kind">type</span>Wire</div>
 <div class="body"><div class="sig">pub struct Wire {
-}</div><p>The Anthropic wire format.</p><p class="impls">Implements <code>@moonmuse.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @moonmuse.RouteKind, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::error(Self, @moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @moonmuse.Route, @json.Json) -&gt; @moonmuse.Asked raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::request(Self, @moonmuse.Request) -&gt; @moonmuse.Call raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@moonmuse.Route]</div></div></div>
+}</div><p>The Anthropic wire format.</p><p class="impls">Implements <code>@spec.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @spec.RouteKind, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@spec.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><div class="sig">pub fn Wire::error(Self, @spec.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @spec.Route, @json.Json) -&gt; @spec.Asked raise @spec.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub fn Wire::request(Self, @spec.Request) -&gt; @spec.Call raise @spec.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@spec.Route]</div></div></div>
 </div>
 <div class="item" id="anthropic-dialect">
 <div class="name"><span class="kind">let</span>dialect</div>
@@ -777,55 +694,55 @@
 </div>
 <div class="item" id="anthropic-error-json">
 <div class="name"><span class="kind">fn</span>error_json</div>
-<div class="body"><div class="sig">pub fn error_json(@moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Anthropic sends.</p></div>
+<div class="body"><div class="sig">pub fn error_json(@spec.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Anthropic sends.</p></div>
 </div>
 <div class="item" id="anthropic-message-answer">
 <div class="name"><span class="kind">fn</span>message_answer</div>
-<div class="body"><div class="sig">pub fn message_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The Messages body that answers <code>reply</code>.</p></div>
+<div class="body"><div class="sig">pub fn message_answer(@spec.Reply) -&gt; @json.Json</div><p>The Messages body that answers <code>reply</code>.</p></div>
 </div>
 <div class="item" id="anthropic-message-call">
 <div class="name"><span class="kind">fn</span>message_call</div>
-<div class="body"><div class="sig">pub fn message_call(@moonmuse.Request) -&gt; @moonmuse.Call</div><p>The Messages API call for <code>request</code>.</p></div>
+<div class="body"><div class="sig">pub fn message_call(@spec.Request) -&gt; @spec.Call</div><p>The Messages API call for <code>request</code>.</p></div>
 </div>
 <div class="item" id="anthropic-message-parse">
 <div class="name"><span class="kind">fn</span>message_parse</div>
-<div class="body"><div class="sig">pub fn message_parse(@json.Json) -&gt; @moonmuse.Request raise @moonmuse.LlmError</div><p>The request a Messages body asks for.</p></div>
+<div class="body"><div class="sig">pub fn message_parse(@json.Json) -&gt; @spec.Request raise @spec.LlmError</div><p>The request a Messages body asks for.</p></div>
 </div>
 <div class="item" id="anthropic-message-reply">
 <div class="name"><span class="kind">fn</span>message_reply</div>
-<div class="body"><div class="sig">pub fn message_reply(Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a Messages body describes.</p></div>
+<div class="body"><div class="sig">pub fn message_reply(Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><p>The reply a Messages body describes.</p></div>
 </div>
 <div class="item" id="anthropic-messages-of">
 <div class="name"><span class="kind">fn</span>messages_of</div>
-<div class="body"><div class="sig">pub fn messages_of(@json.Json) -&gt; Array[@moonmuse.Message]</div><p>The messages a body message describes. A user message of <code>tool_result</code> blocks becomes tool messages; anything else keeps its role and blocks.</p></div>
+<div class="body"><div class="sig">pub fn messages_of(@json.Json) -&gt; Array[@spec.Message]</div><p>The messages a body message describes. A user message of <code>tool_result</code> blocks becomes tool messages; anything else keeps its role and blocks.</p></div>
 </div>
 <div class="item" id="anthropic-models-answer">
 <div class="name"><span class="kind">fn</span>models_answer</div>
-<div class="body"><div class="sig">pub fn models_answer(Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><p>The model list in the shape Anthropic's console returns.</p></div>
+<div class="body"><div class="sig">pub fn models_answer(Array[@spec.ModelInfo]) -&gt; @json.Json</div><p>The model list in the shape Anthropic's console returns.</p></div>
 </div>
 <div class="item" id="anthropic-reply-of">
 <div class="name"><span class="kind">fn</span>reply_of</div>
-<div class="body"><div class="sig">pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -&gt; @moonmuse.Reply</div><p>The reply the folded events describe.</p></div>
+<div class="body"><div class="sig">pub fn reply_of(@spec.Turn, @spec.Finish) -&gt; @spec.Reply</div><p>The reply the folded events describe.</p></div>
 </div>
 <div class="item" id="anthropic-stop-code">
 <div class="name"><span class="kind">fn</span>stop_code</div>
-<div class="body"><div class="sig">pub fn stop_code(@moonmuse.Finish) -&gt; String</div><p>The stop reason as Anthropic spells it.</p></div>
+<div class="body"><div class="sig">pub fn stop_code(@spec.Finish) -&gt; String</div><p>The stop reason as Anthropic spells it.</p></div>
 </div>
 <div class="item" id="anthropic-stream-delta">
 <div class="name"><span class="kind">fn</span>stream_delta</div>
-<div class="body"><div class="sig">pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><p>The deltas one event carries.</p></div>
+<div class="body"><div class="sig">pub fn stream_delta(@spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><p>The deltas one event carries.</p></div>
 </div>
 <div class="item" id="anthropic-stream-frame">
 <div class="name"><span class="kind">fn</span>stream_frame</div>
-<div class="body"><div class="sig">pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><p>The events that carry one delta out.</p></div>
+<div class="body"><div class="sig">pub fn stream_frame(@spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><p>The events that carry one delta out.</p></div>
 </div>
 <div class="item" id="anthropic-tool-json">
 <div class="name"><span class="kind">fn</span>tool_json</div>
-<div class="body"><div class="sig">pub fn tool_json(@moonmuse.Tool) -&gt; @json.Json</div><p>A tool as Anthropic writes it.</p></div>
+<div class="body"><div class="sig">pub fn tool_json(@spec.Tool) -&gt; @json.Json</div><p>A tool as Anthropic writes it.</p></div>
 </div>
 <div class="item" id="anthropic-usage-of">
 <div class="name"><span class="kind">fn</span>usage_of</div>
-<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @moonmuse.Usage</div><p>The usage an Anthropic body reports. Its two counts are named, and a cached read is reported apart from the input count.</p></div>
+<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @spec.Usage</div><p>The usage an Anthropic body reports. Its two counts are named, and a cached read is reported apart from the input count.</p></div>
 </div>
 <div class="item" id="anthropic-with-cache-control">
 <div class="name"><span class="kind">fn</span>with_cache_control</div>
@@ -841,12 +758,12 @@
   key : String?
   headers : Array[(String, String)]
   timeout : Int32
-}</div><p>A connection to the Gemini API.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><p>Vectors for a batch, through <code>batchEmbedContents</code>. One call carries every input, which is what Gemini's batch endpoint is for.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, authenticating with <code>api_key</code>.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. Gemini streams from its own path and asks for events with <code>alt=sse</code>, so the call differs by more than a flag.</p></div></div>
+}</div><p>A connection to the Gemini API.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><p>Vectors for a batch, through <code>batchEmbedContents</code>. One call carries every input, which is what Gemini's batch endpoint is for.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, authenticating with <code>api_key</code>.</p><div class="sig">pub async fn Client::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. Gemini streams from its own path and asks for events with <code>alt=sse</code>, so the call differs by more than a flag.</p></div></div>
 </div>
 <div class="item" id="gemini-Wire">
 <div class="name"><span class="kind">type</span>Wire</div>
 <div class="body"><div class="sig">pub struct Wire {
-}</div><p>The Gemini wire format.</p><p class="impls">Implements <code>@moonmuse.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @moonmuse.RouteKind, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::error(Self, @moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @moonmuse.Route, @json.Json) -&gt; @moonmuse.Asked raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::request(Self, @moonmuse.Request) -&gt; @moonmuse.Call raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@moonmuse.Route]</div></div></div>
+}</div><p>The Gemini wire format.</p><p class="impls">Implements <code>@spec.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @spec.RouteKind, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@spec.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><div class="sig">pub fn Wire::error(Self, @spec.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @spec.Route, @json.Json) -&gt; @spec.Asked raise @spec.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub fn Wire::request(Self, @spec.Request) -&gt; @spec.Call raise @spec.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@spec.Route]</div></div></div>
 </div>
 <div class="item" id="gemini-dialect">
 <div class="name"><span class="kind">let</span>dialect</div>
@@ -858,27 +775,27 @@
 </div>
 <div class="item" id="gemini-error-json">
 <div class="name"><span class="kind">fn</span>error_json</div>
-<div class="body"><div class="sig">pub fn error_json(@moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Gemini sends.</p></div>
+<div class="body"><div class="sig">pub fn error_json(@spec.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Gemini sends.</p></div>
 </div>
 <div class="item" id="gemini-finish-code">
 <div class="name"><span class="kind">fn</span>finish_code</div>
-<div class="body"><div class="sig">pub fn finish_code(@moonmuse.Finish) -&gt; String</div><p>The finish reason as Gemini spells it.</p></div>
+<div class="body"><div class="sig">pub fn finish_code(@spec.Finish) -&gt; String</div><p>The finish reason as Gemini spells it.</p></div>
 </div>
 <div class="item" id="gemini-generate-answer">
 <div class="name"><span class="kind">fn</span>generate_answer</div>
-<div class="body"><div class="sig">pub fn generate_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The body that answers <code>reply</code>. The candidate count and model version are the fields Gemini always writes, so they are written here too.</p></div>
+<div class="body"><div class="sig">pub fn generate_answer(@spec.Reply) -&gt; @json.Json</div><p>The body that answers <code>reply</code>. The candidate count and model version are the fields Gemini always writes, so they are written here too.</p></div>
 </div>
 <div class="item" id="gemini-generate-call">
 <div class="name"><span class="kind">fn</span>generate_call</div>
-<div class="body"><div class="sig">pub fn generate_call(@moonmuse.Request) -&gt; @moonmuse.Call</div><p>The generateContent call for <code>request</code>.</p></div>
+<div class="body"><div class="sig">pub fn generate_call(@spec.Request) -&gt; @spec.Call</div><p>The generateContent call for <code>request</code>.</p></div>
 </div>
 <div class="item" id="gemini-generate-parse">
 <div class="name"><span class="kind">fn</span>generate_parse</div>
-<div class="body"><div class="sig">pub fn generate_parse(@json.Json, String) -&gt; @moonmuse.Request raise @moonmuse.LlmError</div><p>The request a generateContent body asks for.</p></div>
+<div class="body"><div class="sig">pub fn generate_parse(@json.Json, String) -&gt; @spec.Request raise @spec.LlmError</div><p>The request a generateContent body asks for.</p></div>
 </div>
 <div class="item" id="gemini-generate-reply">
 <div class="name"><span class="kind">fn</span>generate_reply</div>
-<div class="body"><div class="sig">pub fn generate_reply(Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a generateContent body describes.</p></div>
+<div class="body"><div class="sig">pub fn generate_reply(Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><p>The reply a generateContent body describes.</p></div>
 </div>
 <div class="item" id="gemini-model-of">
 <div class="name"><span class="kind">fn</span>model_of</div>
@@ -886,11 +803,11 @@
 </div>
 <div class="item" id="gemini-models-answer">
 <div class="name"><span class="kind">fn</span>models_answer</div>
-<div class="body"><div class="sig">pub fn models_answer(Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><p>The model list as Gemini's API returns it.</p></div>
+<div class="body"><div class="sig">pub fn models_answer(Array[@spec.ModelInfo]) -&gt; @json.Json</div><p>The model list as Gemini's API returns it.</p></div>
 </div>
 <div class="item" id="gemini-reply-of">
 <div class="name"><span class="kind">fn</span>reply_of</div>
-<div class="body"><div class="sig">pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -&gt; @moonmuse.Reply</div><p>The reply the accumulated chunks describe.</p></div>
+<div class="body"><div class="sig">pub fn reply_of(@spec.Turn, @spec.Finish) -&gt; @spec.Reply</div><p>The reply the accumulated chunks describe.</p></div>
 </div>
 <div class="item" id="gemini-sanitize-schema">
 <div class="name"><span class="kind">fn</span>sanitize_schema</div>
@@ -898,15 +815,15 @@
 </div>
 <div class="item" id="gemini-stream-delta">
 <div class="name"><span class="kind">fn</span>stream_delta</div>
-<div class="body"><div class="sig">pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><p>The deltas one chunk carries.</p></div>
+<div class="body"><div class="sig">pub fn stream_delta(@spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><p>The deltas one chunk carries.</p></div>
 </div>
 <div class="item" id="gemini-stream-frame">
 <div class="name"><span class="kind">fn</span>stream_frame</div>
-<div class="body"><div class="sig">pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><p>The frames that carry one delta out, one chunk per event.</p></div>
+<div class="body"><div class="sig">pub fn stream_frame(@spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><p>The frames that carry one delta out, one chunk per event.</p></div>
 </div>
 <div class="item" id="gemini-usage-of">
 <div class="name"><span class="kind">fn</span>usage_of</div>
-<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @moonmuse.Usage</div><p>The usage a Gemini body reports.</p></div>
+<div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @spec.Usage</div><p>The usage a Gemini body reports.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-ollama">
@@ -917,12 +834,12 @@
   base : String
   headers : Array[(String, String)]
   timeout : Int32
-}</div><p>A connection to an Ollama server.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Client::new(base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, which defaults to the port Ollama listens on.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. Ollama delimits its stream with newlines rather than server-sent events, which is the only difference here.</p><div class="sig">pub async fn Client::version(Self) -&gt; String raise @moonmuse.LlmError</div><p>The version a server reports.</p></div></div>
+}</div><p>A connection to an Ollama server.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Client::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Client::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Client::new(base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>, which defaults to the port Ollama listens on.</p><div class="sig">pub async fn Client::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. Ollama delimits its stream with newlines rather than server-sent events, which is the only difference here.</p><div class="sig">pub async fn Client::version(Self) -&gt; String raise @spec.LlmError</div><p>The version a server reports.</p></div></div>
 </div>
 <div class="item" id="ollama-Wire">
 <div class="name"><span class="kind">type</span>Wire</div>
 <div class="body"><div class="sig">pub struct Wire {
-}</div><p>The Ollama wire format.</p><p class="impls">Implements <code>@moonmuse.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @moonmuse.RouteKind, @moonmuse.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::error(Self, @moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @moonmuse.Route, @json.Json) -&gt; @moonmuse.Asked raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::request(Self, @moonmuse.Request) -&gt; @moonmuse.Call raise @moonmuse.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@moonmuse.Route]</div></div></div>
+}</div><p>The Ollama wire format.</p><p class="impls">Implements <code>@spec.Dialect</code></p><div class="methods"><div class="sig">pub fn Wire::answer(Self, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_at(Self, @spec.RouteKind, @spec.Reply) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_count(Self, Int32) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_embed(Self, String, Array[Array[Double]]) -&gt; @json.Json</div><div class="sig">pub fn Wire::answer_models(Self, Array[@spec.ModelInfo]) -&gt; @json.Json</div><div class="sig">pub fn Wire::delta(Self, @spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><div class="sig">pub fn Wire::error(Self, @spec.LlmError) -&gt; (Int32, @json.Json)</div><div class="sig">pub fn Wire::frame(Self, @spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><div class="sig">pub fn Wire::name(Self) -&gt; String</div><div class="sig">pub fn Wire::parse(Self, @spec.Route, @json.Json) -&gt; @spec.Asked raise @spec.LlmError</div><div class="sig">pub fn Wire::reply(Self, Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub fn Wire::request(Self, @spec.Request) -&gt; @spec.Call raise @spec.LlmError</div><div class="sig">pub fn Wire::routes(Self) -&gt; Array[@spec.Route]</div></div></div>
 </div>
 <div class="item" id="ollama-dialect">
 <div class="name"><span class="kind">let</span>dialect</div>
@@ -930,19 +847,19 @@
 </div>
 <div class="item" id="ollama-chat-answer">
 <div class="name"><span class="kind">fn</span>chat_answer</div>
-<div class="body"><div class="sig">pub fn chat_answer(@moonmuse.Reply) -&gt; @json.Json</div><p>The body that answers <code>reply</code>.</p></div>
+<div class="body"><div class="sig">pub fn chat_answer(@spec.Reply) -&gt; @json.Json</div><p>The body that answers <code>reply</code>.</p></div>
 </div>
 <div class="item" id="ollama-chat-call">
 <div class="name"><span class="kind">fn</span>chat_call</div>
-<div class="body"><div class="sig">pub fn chat_call(@moonmuse.Request) -&gt; @moonmuse.Call</div><p>The chat call for <code>request</code>.</p></div>
+<div class="body"><div class="sig">pub fn chat_call(@spec.Request) -&gt; @spec.Call</div><p>The chat call for <code>request</code>.</p></div>
 </div>
 <div class="item" id="ollama-chat-parse">
 <div class="name"><span class="kind">fn</span>chat_parse</div>
-<div class="body"><div class="sig">pub fn chat_parse(@json.Json) -&gt; @moonmuse.Request raise @moonmuse.LlmError</div><p>The request a chat body asks for.</p></div>
+<div class="body"><div class="sig">pub fn chat_parse(@json.Json) -&gt; @spec.Request raise @spec.LlmError</div><p>The request a chat body asks for.</p></div>
 </div>
 <div class="item" id="ollama-chat-reply">
 <div class="name"><span class="kind">fn</span>chat_reply</div>
-<div class="body"><div class="sig">pub fn chat_reply(Int32, @json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a chat body describes.</p></div>
+<div class="body"><div class="sig">pub fn chat_reply(Int32, @json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><p>The reply a chat body describes.</p></div>
 </div>
 <div class="item" id="ollama-embed-answer">
 <div class="name"><span class="kind">fn</span>embed_answer</div>
@@ -950,35 +867,35 @@
 </div>
 <div class="item" id="ollama-error-json">
 <div class="name"><span class="kind">fn</span>error_json</div>
-<div class="body"><div class="sig">pub fn error_json(@moonmuse.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Ollama sends.</p></div>
+<div class="body"><div class="sig">pub fn error_json(@spec.LlmError) -&gt; (Int32, @json.Json)</div><p>The error body Ollama sends.</p></div>
 </div>
 <div class="item" id="ollama-finish-code">
 <div class="name"><span class="kind">fn</span>finish_code</div>
-<div class="body"><div class="sig">pub fn finish_code(@moonmuse.Finish) -&gt; String</div><p>The finish reason as Ollama spells it.</p></div>
+<div class="body"><div class="sig">pub fn finish_code(@spec.Finish) -&gt; String</div><p>The finish reason as Ollama spells it.</p></div>
 </div>
 <div class="item" id="ollama-reply-of">
 <div class="name"><span class="kind">fn</span>reply_of</div>
-<div class="body"><div class="sig">pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -&gt; @moonmuse.Reply</div><p>The reply the accumulated lines describe.</p></div>
+<div class="body"><div class="sig">pub fn reply_of(@spec.Turn, @spec.Finish) -&gt; @spec.Reply</div><p>The reply the accumulated lines describe.</p></div>
 </div>
 <div class="item" id="ollama-show-answer">
 <div class="name"><span class="kind">fn</span>show_answer</div>
-<div class="body"><div class="sig">pub fn show_answer(@moonmuse.ModelInfo) -&gt; @json.Json</div><p>The body <code>/api/show</code> returns for a model.</p></div>
+<div class="body"><div class="sig">pub fn show_answer(@spec.ModelInfo) -&gt; @json.Json</div><p>The body <code>/api/show</code> returns for a model.</p></div>
 </div>
 <div class="item" id="ollama-stream-delta">
 <div class="name"><span class="kind">fn</span>stream_delta</div>
-<div class="body"><div class="sig">pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -&gt; Array[@moonmuse.Delta] raise @moonmuse.LlmError</div><p>The deltas one line carries.</p></div>
+<div class="body"><div class="sig">pub fn stream_delta(@spec.Frame, @spec.Turn) -&gt; Array[@spec.Delta] raise @spec.LlmError</div><p>The deltas one line carries.</p></div>
 </div>
 <div class="item" id="ollama-stream-frame">
 <div class="name"><span class="kind">fn</span>stream_frame</div>
-<div class="body"><div class="sig">pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -&gt; Array[@moonmuse.Frame]</div><p>The lines that carry one delta out.</p></div>
+<div class="body"><div class="sig">pub fn stream_frame(@spec.Delta, @spec.Turn) -&gt; Array[@spec.Frame]</div><p>The lines that carry one delta out.</p></div>
 </div>
 <div class="item" id="ollama-tags-answer">
 <div class="name"><span class="kind">fn</span>tags_answer</div>
-<div class="body"><div class="sig">pub fn tags_answer(Array[@moonmuse.ModelInfo]) -&gt; @json.Json</div><p>The model list as <code>/api/tags</code> returns it.</p></div>
+<div class="body"><div class="sig">pub fn tags_answer(Array[@spec.ModelInfo]) -&gt; @json.Json</div><p>The model list as <code>/api/tags</code> returns it.</p></div>
 </div>
 <div class="item" id="ollama-tool-json">
 <div class="name"><span class="kind">fn</span>tool_json</div>
-<div class="body"><div class="sig">pub fn tool_json(@moonmuse.Tool) -&gt; @json.Json</div><p>A tool as Ollama writes it — the same function shape OpenAI uses.</p></div>
+<div class="body"><div class="sig">pub fn tool_json(@spec.Tool) -&gt; @json.Json</div><p>A tool as Ollama writes it — the same function shape OpenAI uses.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-bedrock">
@@ -1003,7 +920,7 @@
 <div class="body"><div class="sig">pub(all) struct Frame {
   kind : String
   payload : Bytes
-}</div><p>A frame as it arrives, split into the pieces the consumer sees.</p><div class="methods"><div class="sig">pub fn Frame::event(Self) -&gt; Event raise @moonmuse.LlmError</div><p>A frame's payload as the event it names.</p></div></div>
+}</div><p>A frame as it arrives, split into the pieces the consumer sees.</p><div class="methods"><div class="sig">pub fn Frame::event(Self) -&gt; Event raise @spec.LlmError</div><p>A frame's payload as the event it names.</p></div></div>
 </div>
 <div class="item" id="bedrock-Reader">
 <div class="name"><span class="kind">type</span>Reader</div>
@@ -1030,11 +947,11 @@
 </div>
 <div class="item" id="bedrock-converse-body">
 <div class="name"><span class="kind">fn</span>converse_body</div>
-<div class="body"><div class="sig">pub fn converse_body(@moonmuse.Request) -&gt; @json.Json</div><p>The body that asks for an answer.</p></div>
+<div class="body"><div class="sig">pub fn converse_body(@spec.Request) -&gt; @json.Json</div><p>The body that asks for an answer.</p></div>
 </div>
 <div class="item" id="bedrock-converse-reply">
 <div class="name"><span class="kind">fn</span>converse_reply</div>
-<div class="body"><div class="sig">pub fn converse_reply(@json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a Converse body describes.</p></div>
+<div class="body"><div class="sig">pub fn converse_reply(@json.Json) -&gt; @spec.Reply raise @spec.LlmError</div><p>The reply a Converse body describes.</p></div>
 </div>
 <div class="item" id="bedrock-empty-hash">
 <div class="name"><span class="kind">fn</span>empty_hash</div>
@@ -1070,8 +987,8 @@
 <div class="item" id="realtime-Transport">
 <div class="name"><span class="kind">trait</span>Transport</div>
 <div class="body"><div class="sig">pub(open) trait Transport {
-  async fn send(Self, String) -&gt; Unit raise @moonmuse.LlmError
-  async fn recv(Self) -&gt; String? raise @moonmuse.LlmError
+  async fn send(Self, String) -&gt; Unit raise @spec.LlmError
+  async fn recv(Self) -&gt; String? raise @spec.LlmError
   async fn close(Self) -&gt; Unit
 }</div><p>Full-duplex text-frame transport backing a <code>Client</code>.</p></div>
 </div>
@@ -1081,7 +998,7 @@
   transport : &amp;Transport
   session : Session
   mut seq : Int32
-}</div><p>Stateful client combining a <code>Transport</code> with the pure <code>Session</code> state machine.</p><div class="methods"><div class="sig">pub async fn Client::append_audio(Self, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Stream a base64-encoded audio chunk to the input buffer.</p><div class="sig">pub async fn Client::cancel(Self) -&gt; String? raise @moonmuse.LlmError</div><p>Interrupt the active response immediately, flushing local buffers and emitting <code>response.cancel</code> over the wire so the server stops sending stale audio.</p><div class="sig">pub async fn Client::clear_audio(Self) -&gt; Unit raise @moonmuse.LlmError</div><p>Clear the input audio buffer on the server.</p><div class="sig">pub async fn Client::close(Self) -&gt; Unit</div><p>Close the underlying transport.</p><div class="sig">pub async fn Client::commit_audio(Self) -&gt; Unit raise @moonmuse.LlmError</div><p>Commit the buffered input audio to end the user turn.</p><div class="sig">pub async fn Client::create_response(Self, instructions? : String) -&gt; Unit raise @moonmuse.LlmError</div><p>Ask the server to start generating a new response.</p><div class="sig">pub fn Client::new(&amp;Transport) -&gt; Self</div><p>Wrap an already-connected duplex transport into a <code>Client</code>.</p><div class="sig">pub async fn Client::next_event(Self) -&gt; ServerEvent? raise @moonmuse.LlmError</div><p>Receive the next accepted server event, automatically skipping stale frames belonging to cancelled responses. Returns <code>None</code> when the transport closes.</p><div class="sig">pub async fn Client::send_event(Self, ClientEvent) -&gt; Unit raise @moonmuse.LlmError</div><p>Encode and transmit a single client event.</p><div class="sig">pub async fn Client::send_text(Self, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Send a user text message item.</p><div class="sig">pub async fn Client::send_tool_result(Self, String, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Send the output of a completed tool call.</p><div class="sig">pub fn Client::session(Self) -&gt; Session</div><p>Access the underlying session state machine.</p><div class="sig">pub async fn Client::update_session(Self, SessionConfig) -&gt; Unit raise @moonmuse.LlmError</div><p>Update session parameters.</p></div></div>
+}</div><p>Stateful client combining a <code>Transport</code> with the pure <code>Session</code> state machine.</p><div class="methods"><div class="sig">pub async fn Client::append_audio(Self, String) -&gt; Unit raise @spec.LlmError</div><p>Stream a base64-encoded audio chunk to the input buffer.</p><div class="sig">pub async fn Client::cancel(Self) -&gt; String? raise @spec.LlmError</div><p>Interrupt the active response immediately, flushing local buffers and emitting <code>response.cancel</code> over the wire so the server stops sending stale audio.</p><div class="sig">pub async fn Client::clear_audio(Self) -&gt; Unit raise @spec.LlmError</div><p>Clear the input audio buffer on the server.</p><div class="sig">pub async fn Client::close(Self) -&gt; Unit</div><p>Close the underlying transport.</p><div class="sig">pub async fn Client::commit_audio(Self) -&gt; Unit raise @spec.LlmError</div><p>Commit the buffered input audio to end the user turn.</p><div class="sig">pub async fn Client::create_response(Self, instructions? : String) -&gt; Unit raise @spec.LlmError</div><p>Ask the server to start generating a new response.</p><div class="sig">pub fn Client::new(&amp;Transport) -&gt; Self</div><p>Wrap an already-connected duplex transport into a <code>Client</code>.</p><div class="sig">pub async fn Client::next_event(Self) -&gt; ServerEvent? raise @spec.LlmError</div><p>Receive the next accepted server event, automatically skipping stale frames belonging to cancelled responses. Returns <code>None</code> when the transport closes.</p><div class="sig">pub async fn Client::send_event(Self, ClientEvent) -&gt; Unit raise @spec.LlmError</div><p>Encode and transmit a single client event.</p><div class="sig">pub async fn Client::send_text(Self, String) -&gt; Unit raise @spec.LlmError</div><p>Send a user text message item.</p><div class="sig">pub async fn Client::send_tool_result(Self, String, String) -&gt; Unit raise @spec.LlmError</div><p>Send the output of a completed tool call.</p><div class="sig">pub fn Client::session(Self) -&gt; Session</div><p>Access the underlying session state machine.</p><div class="sig">pub async fn Client::update_session(Self, SessionConfig) -&gt; Unit raise @spec.LlmError</div><p>Update session parameters.</p></div></div>
 </div>
 <div class="item" id="realtime-Session">
 <div class="name"><span class="kind">type</span>Session</div>
@@ -1108,9 +1025,9 @@
   input_format : AudioFormat
   output_format : AudioFormat
   turn_detection : TurnDetection
-  tools : Array[@moonmuse.Tool]
+  tools : Array[@spec.Tool]
   temperature : Double?
-}</div><p>Session parameters sent via <code>session.update</code>.</p><div class="methods"><div class="sig">pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@moonmuse.Tool], temperature? : Double) -&gt; Self</div><p>Default voice session configuration.</p></div></div>
+}</div><p>Session parameters sent via <code>session.update</code>.</p><div class="methods"><div class="sig">pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@spec.Tool], temperature? : Double) -&gt; Self</div><p>Default voice session configuration.</p></div></div>
 </div>
 <div class="item" id="realtime-AudioFormat">
 <div class="name"><span class="kind">type</span>AudioFormat</div>
@@ -1154,7 +1071,7 @@
   ResponseDone(response_id~ : String, status~ : String)
   ErrorEvent(code~ : String, message~ : String)
   Unknown(kind~ : String, raw~ : @json.Json)
-}</div><p>Incoming server event decoded from a WebSocket text frame.</p><div class="methods"><div class="sig">pub fn ServerEvent::to_delta(Self) -&gt; @moonmuse.Delta?</div><p>Project a text-bearing or tool-call server event into the shared <code>Delta</code> stream shape.</p></div></div>
+}</div><p>Incoming server event decoded from a WebSocket text frame.</p><div class="methods"><div class="sig">pub fn ServerEvent::to_delta(Self) -&gt; @spec.Delta?</div><p>Project a text-bearing or tool-call server event into the shared <code>Delta</code> stream shape.</p></div></div>
 </div>
 <div class="item" id="realtime-TurnDetection">
 <div class="name"><span class="kind">type</span>TurnDetection</div>
@@ -1165,7 +1082,7 @@
 </div>
 <div class="item" id="realtime-decode-server">
 <div class="name"><span class="kind">fn</span>decode_server</div>
-<div class="body"><div class="sig">pub fn decode_server(StringView) -&gt; ServerEvent raise @moonmuse.LlmError</div><p>Decode a server Realtime WebSocket JSON text frame into a <code>ServerEvent</code>.</p></div>
+<div class="body"><div class="sig">pub fn decode_server(StringView) -&gt; ServerEvent raise @spec.LlmError</div><p>Decode a server Realtime WebSocket JSON text frame into a <code>ServerEvent</code>.</p></div>
 </div>
 <div class="item" id="realtime-encode-client">
 <div class="name"><span class="kind">fn</span>encode_client</div>
@@ -1179,7 +1096,7 @@
 <div class="item" id="toolbox-Entry">
 <div class="name"><span class="kind">type</span>Entry</div>
 <div class="body"><div class="sig">pub struct Entry {
-  tool : @moonmuse.Tool
+  tool : @spec.Tool
   run : async (@json.Json) -&gt; String
 }</div><p>One callable tool.</p></div>
 </div>
@@ -1187,11 +1104,11 @@
 <div class="name"><span class="kind">type</span>Toolbox</div>
 <div class="body"><div class="sig">pub struct Toolbox {
   mut entries : Array[Entry]
-}</div><p>A set of tools addressable by name.</p><div class="methods"><div class="sig">pub fn Toolbox::add(Self, @moonmuse.Tool, async (@json.Json) -&gt; String) -&gt; Unit</div><p>Add a tool. A later tool with the same name replaces the earlier one, so a caller can override a default without rebuilding the set.</p><div class="sig">pub async fn Toolbox::call(Self, @moonmuse.Part) -&gt; @moonmuse.Part</div><p>Run one call and return its result. A tool that raises, or that is not registered, still produces a result: the model is supposed to see the failure and decide what to do, and a loop that raised instead would lose the conversation.</p><div class="sig">pub fn Toolbox::has(Self, String) -&gt; Bool</div><p>Whether a tool of this name is registered.</p><div class="sig">pub fn Toolbox::new() -&gt; Self</div><p>An empty set.</p><div class="sig">pub fn Toolbox::tools(Self) -&gt; Array[@moonmuse.Tool]</div><p>The tools as the model sees them, in the order they were added.</p></div></div>
+}</div><p>A set of tools addressable by name.</p><div class="methods"><div class="sig">pub fn Toolbox::add(Self, @spec.Tool, async (@json.Json) -&gt; String) -&gt; Unit</div><p>Add a tool. A later tool with the same name replaces the earlier one, so a caller can override a default without rebuilding the set.</p><div class="sig">pub async fn Toolbox::call(Self, @spec.Part) -&gt; @spec.Part</div><p>Run one call and return its result. A tool that raises, or that is not registered, still produces a result: the model is supposed to see the failure and decide what to do, and a loop that raised instead would lose the conversation.</p><div class="sig">pub fn Toolbox::has(Self, String) -&gt; Bool</div><p>Whether a tool of this name is registered.</p><div class="sig">pub fn Toolbox::new() -&gt; Self</div><p>An empty set.</p><div class="sig">pub fn Toolbox::tools(Self) -&gt; Array[@spec.Tool]</div><p>The tools as the model sees them, in the order they were added.</p></div></div>
 </div>
 <div class="item" id="toolbox-run">
 <div class="name"><span class="kind">fn</span>run</div>
-<div class="body"><div class="sig">pub async fn run(&amp;@moonmuse.Provider, @moonmuse.Request, Toolbox, limit? : Int32) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Ask, run whatever tools the model asks for, and ask again — at most <code>limit</code> rounds of tool calls. The reply that comes back is the last one the model produced, whether it was a final answer or a call the budget ran out on; the caller can tell by <code>Reply::calls</code>.</p></div>
+<div class="body"><div class="sig">pub async fn run(&amp;@spec.Provider, @spec.Request, Toolbox, limit? : Int32) -&gt; @spec.Reply raise @spec.LlmError</div><p>Ask, run whatever tools the model asks for, and ask again — at most <code>limit</code> rounds of tool calls. The reply that comes back is the last one the model produced, whether it was a final answer or a call the budget ran out on; the caller can tell by <code>Reply::calls</code>.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-structured">
@@ -1219,7 +1136,7 @@
 <div class="name"><span class="kind">type</span>Template</div>
 <div class="body"><div class="sig">pub struct Template {
   source : String
-}</div><p>A prompt template.</p><div class="methods"><div class="sig">pub fn Template::message(Self, @moonmuse.Role, Map[String, @json.Json]) -&gt; @moonmuse.Message raise PromptError</div><p>Render and wrap in a message of <code>role</code>.</p><div class="sig">pub fn Template::new(String) -&gt; Self</div><p>A template from its source text.</p><div class="sig">pub fn Template::render(Self, Map[String, @json.Json]) -&gt; String raise PromptError</div><p>Render the template against <code>values</code>. A missing variable renders as the engine's default for it, which is what a template author expects.</p><div class="sig">pub fn Template::render_with(Self, Map[String, @json.Json], &amp;@spec.TemplateEngine) -&gt; String raise PromptError</div><p>Render the template through any custom <code>TemplateEngine</code> implementation.</p></div></div>
+}</div><p>A prompt template.</p><div class="methods"><div class="sig">pub fn Template::message(Self, @moonbitstack/moonmuse/spec.Role, Map[String, @json.Json]) -&gt; @moonbitstack/moonmuse/spec.Message raise PromptError</div><p>Render and wrap in a message of <code>role</code>.</p><div class="sig">pub fn Template::new(String) -&gt; Self</div><p>A template from its source text.</p><div class="sig">pub fn Template::render(Self, Map[String, @json.Json]) -&gt; String raise PromptError</div><p>Render the template against <code>values</code>. A missing variable renders as the engine's default for it, which is what a template author expects.</p><div class="sig">pub fn Template::render_with(Self, Map[String, @json.Json], &amp;@moonbitstack/moonpug/spec.TemplateEngine) -&gt; String raise PromptError</div><p>Render the template through any custom <code>TemplateEngine</code> implementation.</p></div></div>
 </div>
 <div class="item" id="prompt-PromptError">
 <div class="name"><span class="kind">error</span>PromptError</div>
@@ -1229,7 +1146,7 @@
 </div>
 <div class="item" id="prompt-conversation">
 <div class="name"><span class="kind">fn</span>conversation</div>
-<div class="body"><div class="sig">pub fn conversation(Array[(@moonmuse.Role, Template)], Map[String, @json.Json]) -&gt; Array[@moonmuse.Message] raise PromptError</div><p>Render several templates as the messages of one request, in order. The first value of each pair is the role.</p></div>
+<div class="body"><div class="sig">pub fn conversation(Array[(@moonbitstack/moonmuse/spec.Role, Template)], Map[String, @json.Json]) -&gt; Array[@moonbitstack/moonmuse/spec.Message] raise PromptError</div><p>Render several templates as the messages of one request, in order. The first value of each pair is the role.</p></div>
 </div>
 <div class="item" id="prompt-values">
 <div class="name"><span class="kind">fn</span>values</div>
@@ -1241,49 +1158,49 @@
 <div class="item" id="layers-Cache">
 <div class="name"><span class="kind">trait</span>Cache</div>
 <div class="body"><div class="sig">pub(open) trait Cache {
-  fn get(Self, String) -&gt; @moonmuse.Reply?
-  fn put(Self, String, @moonmuse.Reply) -&gt; Unit
+  fn get(Self, String) -&gt; @spec.Reply?
+  fn put(Self, String, @spec.Reply) -&gt; Unit
 }</div><p>A place to keep answers. A process-wide map is the default; a shared store can implement the same two methods.</p></div>
 </div>
 <div class="item" id="layers-Batcher">
 <div class="name"><span class="kind">type</span>Batcher</div>
 <div class="body"><div class="sig">pub struct Batcher {
-  inner : &amp;@moonmuse.EmbedModel
+  inner : &amp;@spec.EmbedModel
   max_batch : Int32
-}</div><p>An <code>EmbedModel</code> wrapper that enforces a maximum batch size per upstream call.</p><p class="impls">Implements <code>@moonmuse.EmbedModel</code></p><div class="methods"><div class="sig">pub async fn Batcher::embed_batch(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub fn Batcher::new(&amp;@moonmuse.EmbedModel, max_batch? : Int32) -&gt; Self</div><p>Wrap <code>inner</code> so each upstream <code>embed_batch</code> call carries at most <code>max_batch</code> inputs.</p></div></div>
+}</div><p>An <code>EmbedModel</code> wrapper that enforces a maximum batch size per upstream call.</p><p class="impls">Implements <code>@spec.EmbedModel</code></p><div class="methods"><div class="sig">pub async fn Batcher::embed_batch(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub fn Batcher::new(&amp;@spec.EmbedModel, max_batch? : Int32) -&gt; Self</div><p>Wrap <code>inner</code> so each upstream <code>embed_batch</code> call carries at most <code>max_batch</code> inputs.</p></div></div>
 </div>
 <div class="item" id="layers-Cached">
 <div class="name"><span class="kind">type</span>Cached</div>
 <div class="body"><div class="sig">pub struct Cached {
-  inner : &amp;@moonmuse.Provider
+  inner : &amp;@spec.Provider
   cache : &amp;Cache
-}</div><p>A provider that answers from <code>cache</code> when it can.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Cached::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Cached::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+}</div><p>A provider that answers from <code>cache</code> when it can.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Cached::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Cached::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Cached::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Cached::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="layers-CostLedger">
 <div class="name"><span class="kind">type</span>CostLedger</div>
 <div class="body"><div class="sig">pub struct CostLedger {
   limit : Double
   mut spent : Double
-}</div><p>Cumulative spend ledger denominated in USD cents (or caller-chosen units).</p><div class="methods"><div class="sig">pub fn CostLedger::charge(Self, Double) -&gt; Unit raise @moonmuse.LlmError</div><p>Charge <code>cost</code> to the ledger, raising HTTP 429 <code>LlmError::Status</code> when the charge would exceed <code>limit</code>.</p><div class="sig">pub fn CostLedger::new(Double) -&gt; Self</div><p>Create a [<code>CostLedger</code>] capped at <code>limit</code> (must be non-negative).</p><div class="sig">pub fn CostLedger::remaining(Self) -&gt; Double</div><p>Remaining budget before hitting the cap.</p><div class="sig">pub fn CostLedger::spent(Self) -&gt; Double</div><p>Total amount charged so far.</p></div></div>
+}</div><p>Cumulative spend ledger denominated in USD cents (or caller-chosen units).</p><div class="methods"><div class="sig">pub fn CostLedger::charge(Self, Double) -&gt; Unit raise @spec.LlmError</div><p>Charge <code>cost</code> to the ledger, raising HTTP 429 <code>LlmError::Status</code> when the charge would exceed <code>limit</code>.</p><div class="sig">pub fn CostLedger::new(Double) -&gt; Self</div><p>Create a [<code>CostLedger</code>] capped at <code>limit</code> (must be non-negative).</p><div class="sig">pub fn CostLedger::remaining(Self) -&gt; Double</div><p>Remaining budget before hitting the cap.</p><div class="sig">pub fn CostLedger::spent(Self) -&gt; Double</div><p>Total amount charged so far.</p></div></div>
 </div>
 <div class="item" id="layers-Fallback">
 <div class="name"><span class="kind">type</span>Fallback</div>
 <div class="body"><div class="sig">pub struct Fallback {
-  providers : Array[&amp;@moonmuse.Provider]
-}</div><p>A chain of providers tried in order.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Fallback::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Fallback::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+  providers : Array[&amp;@spec.Provider]
+}</div><p>A chain of providers tried in order.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Fallback::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Fallback::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Fallback::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Fallback::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="layers-Flight">
 <div class="name"><span class="kind">type</span>Flight</div>
 <div class="body"><div class="sig">pub struct Flight {
-  inner : @concurrent.FlightCache[String, @moonmuse.Reply]
-}</div><p>Singleflight + LRU cache layer backed by <code>moonkart/concurrent::FlightCache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Flight::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Flight::get_or_load(Self, String, (String) -&gt; @moonmuse.Reply) -&gt; (@moonmuse.Reply, Bool)</div><p>Lookup <code>key</code> or invoke <code>load(key)</code> once, returning <code>(reply, hit)</code>.</p><div class="sig">pub fn Flight::new(limit? : Int32) -&gt; Self</div><p>Create a <code>Flight</code> cache of at most <code>limit</code> replies.</p><div class="sig">pub fn Flight::put(Self, String, @moonmuse.Reply) -&gt; Unit</div><div class="sig">pub fn Flight::size(Self) -&gt; Int64</div><p>Number of cached replies currently held.</p></div></div>
+  inner : @concurrent.FlightCache[String, @spec.Reply]
+}</div><p>Singleflight + LRU cache layer backed by <code>moonkart/concurrent::FlightCache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Flight::get(Self, String) -&gt; @spec.Reply?</div><div class="sig">pub fn Flight::get_or_load(Self, String, (String) -&gt; @spec.Reply) -&gt; (@spec.Reply, Bool)</div><p>Lookup <code>key</code> or invoke <code>load(key)</code> once, returning <code>(reply, hit)</code>.</p><div class="sig">pub fn Flight::new(limit? : Int32) -&gt; Self</div><p>Create a <code>Flight</code> cache of at most <code>limit</code> replies.</p><div class="sig">pub fn Flight::put(Self, String, @spec.Reply) -&gt; Unit</div><div class="sig">pub fn Flight::size(Self) -&gt; Int64</div><p>Number of cached replies currently held.</p></div></div>
 </div>
 <div class="item" id="layers-Limited">
 <div class="name"><span class="kind">type</span>Limited</div>
 <div class="body"><div class="sig">pub struct Limited {
-  inner : &amp;@moonmuse.Provider
+  inner : &amp;@spec.Provider
   limiter : Limiter
-}</div><p>A provider behind a bucket.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Limited::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Limited::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Limited::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Limited::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+}</div><p>A provider behind a bucket.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Limited::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Limited::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Limited::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Limited::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="layers-Limiter">
 <div class="name"><span class="kind">type</span>Limiter</div>
@@ -1298,16 +1215,16 @@
 <div class="item" id="layers-Lru">
 <div class="name"><span class="kind">type</span>Lru</div>
 <div class="body"><div class="sig">pub struct Lru {
-  inner : @moonkart.Cache[String, @moonmuse.Reply]
-}</div><p>An LRU-evicting in-memory cache backed by <code>@moonkart.lru_cache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Lru::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Lru::put(Self, String, @moonmuse.Reply) -&gt; Unit</div></div></div>
+  inner : @moonkart.Cache[String, @spec.Reply]
+}</div><p>An LRU-evicting in-memory cache backed by <code>@moonkart.lru_cache</code>.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Lru::get(Self, String) -&gt; @spec.Reply?</div><div class="sig">pub fn Lru::put(Self, String, @spec.Reply) -&gt; Unit</div></div></div>
 </div>
 <div class="item" id="layers-Memory">
 <div class="name"><span class="kind">type</span>Memory</div>
 <div class="body"><div class="sig">pub struct Memory {
-  entries : Map[String, @moonmuse.Reply]
+  entries : Map[String, @spec.Reply]
   mut order : Array[String]
   limit : Int32
-}</div><p>An in-memory cache with a fixed number of entries, oldest evicted first.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Memory::get(Self, String) -&gt; @moonmuse.Reply?</div><div class="sig">pub fn Memory::lru(limit? : Int32) -&gt; Lru</div><p>Create an LRU cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::new(limit? : Int32) -&gt; Self</div><p>A cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::put(Self, String, @moonmuse.Reply) -&gt; Unit</div><div class="sig">pub fn Memory::size(Self) -&gt; Int32</div><p>How many answers are held.</p></div></div>
+}</div><p>An in-memory cache with a fixed number of entries, oldest evicted first.</p><p class="impls">Implements <code>Cache</code></p><div class="methods"><div class="sig">pub fn Memory::get(Self, String) -&gt; @spec.Reply?</div><div class="sig">pub fn Memory::lru(limit? : Int32) -&gt; Lru</div><p>Create an LRU cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::new(limit? : Int32) -&gt; Self</div><p>A cache of at most <code>limit</code> answers.</p><div class="sig">pub fn Memory::put(Self, String, @spec.Reply) -&gt; Unit</div><div class="sig">pub fn Memory::size(Self) -&gt; Int32</div><p>How many answers are held.</p></div></div>
 </div>
 <div class="item" id="layers-Retry">
 <div class="name"><span class="kind">type</span>Retry</div>
@@ -1321,16 +1238,16 @@
 <div class="item" id="layers-Retrying">
 <div class="name"><span class="kind">type</span>Retrying</div>
 <div class="body"><div class="sig">pub struct Retrying {
-  inner : &amp;@moonmuse.Provider
+  inner : &amp;@spec.Provider
   policy : Retry
   wait : async (Int32) -&gt; Unit noraise
-}</div><p>A provider that retries chat and embeddings.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Retrying::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Retrying::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Retrying::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Retrying::policy(Self, Retry) -&gt; Self</div><p>A copy of this provider with another policy.</p><div class="sig">pub async fn Retrying::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+}</div><p>A provider that retries chat and embeddings.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Retrying::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Retrying::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Retrying::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Retrying::policy(Self, Retry) -&gt; Self</div><p>A copy of this provider with another policy.</p><div class="sig">pub async fn Retrying::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="layers-Routed">
 <div class="name"><span class="kind">type</span>Routed</div>
 <div class="body"><div class="sig">pub struct Routed {
-  routes : Map[String, &amp;@moonmuse.Provider]
-}</div><p>A table of prefixes to providers.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Routed::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Routed::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Routed::prefixes(Self) -&gt; Array[String]</div><p>The prefixes this table knows, longest first.</p><div class="sig">pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+  routes : Map[String, &amp;@spec.Provider]
+}</div><p>A table of prefixes to providers.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Routed::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Routed::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Routed::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Routed::prefixes(Self) -&gt; Array[String]</div><p>The prefixes this table knows, longest first.</p><div class="sig">pub async fn Routed::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="layers-SemanticCache">
 <div class="name"><span class="kind">type</span>SemanticCache</div>
@@ -1361,54 +1278,54 @@
 </div>
 <div class="item" id="layers-batched-embed">
 <div class="name"><span class="kind">fn</span>batched_embed</div>
-<div class="body"><div class="sig">pub fn batched_embed(&amp;@moonmuse.EmbedModel, max_batch? : Int32) -&gt; Batcher</div><p>Construct a micro-batching <code>EmbedModel</code> with the given per-request batch cap.</p></div>
+<div class="body"><div class="sig">pub fn batched_embed(&amp;@spec.EmbedModel, max_batch? : Int32) -&gt; Batcher</div><p>Construct a micro-batching <code>EmbedModel</code> with the given per-request batch cap.</p></div>
 </div>
 <div class="item" id="layers-cached">
 <div class="name"><span class="kind">fn</span>cached</div>
-<div class="body"><div class="sig">pub fn cached(&amp;@moonmuse.Provider, &amp;Cache) -&gt; &amp;@moonmuse.Provider</div><p>Put a cache in front of <code>provider</code>.</p></div>
+<div class="body"><div class="sig">pub fn cached(&amp;@spec.Provider, &amp;Cache) -&gt; &amp;@spec.Provider</div><p>Put a cache in front of <code>provider</code>.</p></div>
 </div>
 <div class="item" id="layers-fallback">
 <div class="name"><span class="kind">fn</span>fallback</div>
-<div class="body"><div class="sig">pub fn fallback(Array[&amp;@moonmuse.Provider]) -&gt; &amp;@moonmuse.Provider</div><p>Try each provider in turn. An empty chain answers with <code>Unsupported</code> rather than an index out of bounds.</p></div>
+<div class="body"><div class="sig">pub fn fallback(Array[&amp;@spec.Provider]) -&gt; &amp;@spec.Provider</div><p>Try each provider in turn. An empty chain answers with <code>Unsupported</code> rather than an index out of bounds.</p></div>
 </div>
 <div class="item" id="layers-limited">
 <div class="name"><span class="kind">fn</span>limited</div>
-<div class="body"><div class="sig">pub fn limited(&amp;@moonmuse.Provider, Limiter) -&gt; &amp;@moonmuse.Provider</div><p>Put <code>limiter</code> in front of <code>provider</code>.</p></div>
+<div class="body"><div class="sig">pub fn limited(&amp;@spec.Provider, Limiter) -&gt; &amp;@spec.Provider</div><p>Put <code>limiter</code> in front of <code>provider</code>.</p></div>
 </div>
 <div class="item" id="layers-request-key">
 <div class="name"><span class="kind">fn</span>request_key</div>
-<div class="body"><div class="sig">pub fn request_key(@moonmuse.Request) -&gt; String</div><p>A canonical key for a request: every field that can change the answer, in a fixed order.</p></div>
+<div class="body"><div class="sig">pub fn request_key(@spec.Request) -&gt; String</div><p>A canonical key for a request: every field that can change the answer, in a fixed order.</p></div>
 </div>
 <div class="item" id="layers-retry">
 <div class="name"><span class="kind">fn</span>retry</div>
-<div class="body"><div class="sig">pub fn retry(&amp;@moonmuse.Provider, policy? : Retry, wait? : async (Int32) -&gt; Unit noraise) -&gt; &amp;@moonmuse.Provider</div><p>Wrap <code>inner</code>. <code>wait</code> is the sleep, injectable so a test observes the schedule instead of living through it.</p></div>
+<div class="body"><div class="sig">pub fn retry(&amp;@spec.Provider, policy? : Retry, wait? : async (Int32) -&gt; Unit noraise) -&gt; &amp;@spec.Provider</div><p>Wrap <code>inner</code>. <code>wait</code> is the sleep, injectable so a test observes the schedule instead of living through it.</p></div>
 </div>
 <div class="item" id="layers-routed">
 <div class="name"><span class="kind">fn</span>routed</div>
-<div class="body"><div class="sig">pub fn routed(Map[String, &amp;@moonmuse.Provider]) -&gt; &amp;@moonmuse.Provider</div><p>A provider that picks a route by the requested model.</p></div>
+<div class="body"><div class="sig">pub fn routed(Map[String, &amp;@spec.Provider]) -&gt; &amp;@spec.Provider</div><p>A provider that picks a route by the requested model.</p></div>
 </div>
 <div class="item" id="layers-should-switch">
 <div class="name"><span class="kind">fn</span>should_switch</div>
-<div class="body"><div class="sig">pub fn should_switch(@moonmuse.LlmError) -&gt; Bool</div><p>Whether the next provider is worth trying after <code>error</code>.</p></div>
+<div class="body"><div class="sig">pub fn should_switch(@spec.LlmError) -&gt; Bool</div><p>Whether the next provider is worth trying after <code>error</code>.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-models">
 <div class="pkg-head"><h3>models</h3><span class="path">moonbitstack/moonmuse/models</span></div><p class="pkg-ref">The model catalogue: context windows, output limits, list prices and capabilities, taken from each vendor's published documentation.</p>
 <div class="item" id="models-catalog">
 <div class="name"><span class="kind">fn</span>catalog</div>
-<div class="body"><div class="sig">pub fn catalog() -&gt; Array[@moonmuse.ModelInfo]</div><p>Every model this catalogue knows, grouped by vendor in the order above.</p></div>
+<div class="body"><div class="sig">pub fn catalog() -&gt; Array[@spec.ModelInfo]</div><p>Every model this catalogue knows, grouped by vendor in the order above.</p></div>
 </div>
 <div class="item" id="models-estimate-cost">
 <div class="name"><span class="kind">fn</span>estimate_cost</div>
-<div class="body"><div class="sig">pub fn estimate_cost(String, @moonmuse.Usage) -&gt; Double?</div><p>What one call would cost at list prices, from the usage the endpoint reported. <code>None</code> when the model is unknown or the usage did not report both counts, because a partial estimate reads as a cheaper call than it was.</p></div>
+<div class="body"><div class="sig">pub fn estimate_cost(String, @spec.Usage) -&gt; Double?</div><p>What one call would cost at list prices, from the usage the endpoint reported. <code>None</code> when the model is unknown or the usage did not report both counts, because a partial estimate reads as a cheaper call than it was.</p></div>
 </div>
 <div class="item" id="models-find">
 <div class="name"><span class="kind">fn</span>find</div>
-<div class="body"><div class="sig">pub fn find(String) -&gt; @moonmuse.ModelInfo?</div><p>The model with this id, when the catalogue knows it.</p></div>
+<div class="body"><div class="sig">pub fn find(String) -&gt; @spec.ModelInfo?</div><p>The model with this id, when the catalogue knows it.</p></div>
 </div>
 <div class="item" id="models-with-capability">
 <div class="name"><span class="kind">fn</span>with_capability</div>
-<div class="body"><div class="sig">pub fn with_capability(@moonmuse.Capability) -&gt; Array[@moonmuse.ModelInfo]</div><p>The models that declare <code>capability</code>.</p></div>
+<div class="body"><div class="sig">pub fn with_capability(@spec.Capability) -&gt; Array[@spec.ModelInfo]</div><p>The models that declare <code>capability</code>.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-count">
@@ -1419,7 +1336,7 @@
   tokenizer : @moontoken.Tokenizer
   overhead : Int32
   image : Int32
-}</div><p>A counter over one vocabulary.</p><p class="impls">Implements <code>@moonmuse.Counter</code></p><div class="methods"><div class="sig">pub fn Tokens::count(Self, @moonmuse.Request) -&gt; Int32 raise @moonmuse.LlmError</div><div class="sig">pub fn Tokens::new(tokenizer~ : @moontoken.Tokenizer, overhead? : Int32, image? : Int32) -&gt; Self</div><p>A counter over <code>tokenizer</code>. <code>overhead</code> is what the endpoint adds per message; the default is the four tokens the chat formats reserve for the role and the separator.</p><div class="sig">pub fn Tokens::text(Self, StringView) -&gt; Int32 raise @moonmuse.LlmError</div><p>The tokens of <code>text</code>, which is the one number a tokenizer can give exactly.</p></div></div>
+}</div><p>A counter over one vocabulary.</p><p class="impls">Implements <code>@spec.Counter</code></p><div class="methods"><div class="sig">pub fn Tokens::count(Self, @spec.Request) -&gt; Int32 raise @spec.LlmError</div><div class="sig">pub fn Tokens::new(tokenizer~ : @moontoken.Tokenizer, overhead? : Int32, image? : Int32) -&gt; Self</div><p>A counter over <code>tokenizer</code>. <code>overhead</code> is what the endpoint adds per message; the default is the four tokens the chat formats reserve for the role and the separator.</p><div class="sig">pub fn Tokens::text(Self, StringView) -&gt; Int32 raise @spec.LlmError</div><p>The tokens of <code>text</code>, which is the one number a tokenizer can give exactly.</p></div></div>
 </div>
 </section>
 <section class="pkg" id="pkg-fake">
@@ -1427,15 +1344,15 @@
 <div class="item" id="fake-Fake">
 <div class="name"><span class="kind">type</span>Fake</div>
 <div class="body"><div class="sig">pub struct Fake {
-  replies : Array[@moonmuse.Reply]
+  replies : Array[@spec.Reply]
   mut next : Int32
   mut hits : Int32
-  requests : Array[@moonmuse.Request]
-  models : Array[@moonmuse.ModelInfo]
+  requests : Array[@spec.Request]
+  models : Array[@spec.ModelInfo]
   dimension : Int32
   fail_code : Int32
   mut fail_left : Int32
-}</div><p>A scripted provider.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub fn Fake::calls(String, @json.Json, id? : String) -&gt; Self</div><p>A provider that always asks for one tool call.</p><div class="sig">pub async fn Fake::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Fake::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><p>A deterministic vector per input: the same text always yields the same numbers, and two different texts almost always differ. Enough to test a retriever without a model.</p><div class="sig">pub fn Fake::failing(Int32) -&gt; Self</div><p>A provider that fails every call with <code>code</code>, for the layers that retry or fall back.</p><div class="sig">pub fn Fake::flaky(Int32, @moonmuse.Reply, code? : Int32) -&gt; Self</div><p>A provider that fails <code>fails</code> times with <code>code</code>, then answers with <code>reply</code> — the shape a retry or a fallback is supposed to survive.</p><div class="sig">pub fn Fake::hits(Self) -&gt; Int32</div><p>How many calls have been answered.</p><div class="sig">pub async fn Fake::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Fake::new(Array[@moonmuse.Reply], models? : Array[@moonmuse.ModelInfo], dimension? : Int32) -&gt; Self</div><p>A provider that answers with <code>replies</code> in order.</p><div class="sig">pub fn Fake::seen(Self) -&gt; Array[@moonmuse.Request]</div><p>The requests this provider saw, in order.</p><div class="sig">pub async fn Fake::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Replay the reply as deltas: text in five-character slices, then each call, then <code>Done</code>. A test that checks incremental handling sees more than one text delta.</p><div class="sig">pub fn Fake::text(String) -&gt; Self</div><p>A provider that always answers with one text.</p></div></div>
+}</div><p>A scripted provider.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub fn Fake::calls(String, @json.Json, id? : String) -&gt; Self</div><p>A provider that always asks for one tool call.</p><div class="sig">pub async fn Fake::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Fake::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><p>A deterministic vector per input: the same text always yields the same numbers, and two different texts almost always differ. Enough to test a retriever without a model.</p><div class="sig">pub fn Fake::failing(Int32) -&gt; Self</div><p>A provider that fails every call with <code>code</code>, for the layers that retry or fall back.</p><div class="sig">pub fn Fake::flaky(Int32, @spec.Reply, code? : Int32) -&gt; Self</div><p>A provider that fails <code>fails</code> times with <code>code</code>, then answers with <code>reply</code> — the shape a retry or a fallback is supposed to survive.</p><div class="sig">pub fn Fake::hits(Self) -&gt; Int32</div><p>How many calls have been answered.</p><div class="sig">pub async fn Fake::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Fake::new(Array[@spec.Reply], models? : Array[@spec.ModelInfo], dimension? : Int32) -&gt; Self</div><p>A provider that answers with <code>replies</code> in order.</p><div class="sig">pub fn Fake::seen(Self) -&gt; Array[@spec.Request]</div><p>The requests this provider saw, in order.</p><div class="sig">pub async fn Fake::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>Replay the reply as deltas: text in five-character slices, then each call, then <code>Done</code>. A test that checks incremental handling sees more than one text delta.</p><div class="sig">pub fn Fake::text(String) -&gt; Self</div><p>A provider that always answers with one text.</p></div></div>
 </div>
 </section>
 </div>
@@ -1467,11 +1384,11 @@
 </div>
 <div class="item" id="serve-default-dialects">
 <div class="name"><span class="kind">fn</span>default_dialects</div>
-<div class="body"><div class="sig">pub fn default_dialects() -&gt; Array[&amp;@moonmuse.Dialect]</div><p>The dialect list a gateway offers when the caller does not say: the two formats every client library speaks.</p></div>
+<div class="body"><div class="sig">pub fn default_dialects() -&gt; Array[&amp;@moonbitstack/moonmuse/spec.Dialect]</div><p>The dialect list a gateway offers when the caller does not say: the two formats every client library speaks.</p></div>
 </div>
 <div class="item" id="serve-serve">
 <div class="name"><span class="kind">fn</span>serve</div>
-<div class="body"><div class="sig">pub fn serve(&amp;@moonmuse.Provider, dialects~ : Array[&amp;@moonmuse.Dialect], keys? : &amp;Keys, limits? : Limits, counter? : &amp;@moonmuse.Counter) -&gt; async (@spec.Scope, async () -&gt; @spec.Event, async (@spec.Event) -&gt; Unit) -&gt; Unit</div><p>The path a scope asked for.</p></div>
+<div class="body"><div class="sig">pub fn serve(&amp;@moonbitstack/moonmuse/spec.Provider, dialects~ : Array[&amp;@moonbitstack/moonmuse/spec.Dialect], keys? : &amp;Keys, limits? : Limits, counter? : &amp;@moonbitstack/moonmuse/spec.Counter) -&gt; async (@moonbitstack/moonasgi/spec.Scope, async () -&gt; @moonbitstack/moonasgi/spec.Event, async (@moonbitstack/moonasgi/spec.Event) -&gt; Unit) -&gt; Unit</div><p>The path a scope asked for.</p></div>
 </div>
 </section>
 <section class="pkg" id="pkg-transport">
@@ -1490,7 +1407,7 @@
   headers : Array[(String, String)]
   body : String
   raw : Bytes
-}</div><p>An HTTP answer.</p><div class="methods"><div class="sig">pub fn Response::header(Self, String) -&gt; String?</div><p>The last value of a header, case-insensitively.</p><div class="sig">pub fn Response::json(Self) -&gt; @json.Json raise @moonmuse.LlmError</div><p>The body as JSON, or <code>Decode</code> when it is not.</p><div class="sig">pub fn Response::retry_after(Self) -&gt; Int64?</div><p>The <code>retry-after</code> header in seconds, when the endpoint sent one.</p></div></div>
+}</div><p>An HTTP answer.</p><div class="methods"><div class="sig">pub fn Response::header(Self, String) -&gt; String?</div><p>The last value of a header, case-insensitively.</p><div class="sig">pub fn Response::json(Self) -&gt; @json.Json raise @spec.LlmError</div><p>The body as JSON, or <code>Decode</code> when it is not.</p><div class="sig">pub fn Response::retry_after(Self) -&gt; Int64?</div><p>The <code>retry-after</code> header in seconds, when the endpoint sent one.</p></div></div>
 </div>
 <div class="item" id="transport-Streaming">
 <div class="name"><span class="kind">type</span>Streaming</div>
@@ -1501,7 +1418,7 @@
   client : @moonfetch.Client
   mut pending : Bytes
   mut over : Bool
-}</div><p>An answer whose body is read a piece at a time.</p><div class="methods"><div class="sig">pub fn Streaming::close(Self) -&gt; Unit</div><p>Give up the rest of the body and close the connection. Safe to call twice.</p><div class="sig">pub async fn Streaming::ensure_success(Self) -&gt; Unit raise @moonmuse.LlmError</div><p>Raise the status of a failed answer, after reading the body that explains it.</p><div class="sig">pub fn Streaming::header(Self, String) -&gt; String?</div><p>The last value of a header, case-insensitively.</p><div class="sig">pub fn Streaming::is_over(Self) -&gt; Bool</div><p>Whether the body has been read to its end.</p><div class="sig">pub async fn Streaming::next(Self) -&gt; String? raise @moonmuse.LlmError</div><p>The next piece of the body as text, or <code>None</code> at the end. A piece ends where the network ended it, except that a character split across two reads is held back until its remaining bytes arrive — a caller never sees half a character.</p><div class="sig">pub async fn Streaming::next_bytes(Self) -&gt; Bytes? raise @moonmuse.LlmError</div><p>The next piece of the body as it arrived, without decoding. A binary framing — AWS's event stream, a media container — is read this way; <code>next</code> is the text one.</p><div class="sig">pub fn Streaming::retry_after(Self) -&gt; Int64?</div><p>The <code>retry-after</code> header in seconds, when the endpoint sent one.</p><div class="sig">pub fn Streaming::status(Self) -&gt; Int32</div><p>The status of the head.</p><div class="sig">pub async fn Streaming::text(Self, limit? : Int32) -&gt; String raise @moonmuse.LlmError</div><p>Read the rest of the body as text. Used for the body of a failure, which is small.</p></div></div>
+}</div><p>An answer whose body is read a piece at a time.</p><div class="methods"><div class="sig">pub fn Streaming::close(Self) -&gt; Unit</div><p>Give up the rest of the body and close the connection. Safe to call twice.</p><div class="sig">pub async fn Streaming::ensure_success(Self) -&gt; Unit raise @spec.LlmError</div><p>Raise the status of a failed answer, after reading the body that explains it.</p><div class="sig">pub fn Streaming::header(Self, String) -&gt; String?</div><p>The last value of a header, case-insensitively.</p><div class="sig">pub fn Streaming::is_over(Self) -&gt; Bool</div><p>Whether the body has been read to its end.</p><div class="sig">pub async fn Streaming::next(Self) -&gt; String? raise @spec.LlmError</div><p>The next piece of the body as text, or <code>None</code> at the end. A piece ends where the network ended it, except that a character split across two reads is held back until its remaining bytes arrive — a caller never sees half a character.</p><div class="sig">pub async fn Streaming::next_bytes(Self) -&gt; Bytes? raise @spec.LlmError</div><p>The next piece of the body as it arrived, without decoding. A binary framing — AWS's event stream, a media container — is read this way; <code>next</code> is the text one.</p><div class="sig">pub fn Streaming::retry_after(Self) -&gt; Int64?</div><p>The <code>retry-after</code> header in seconds, when the endpoint sent one.</p><div class="sig">pub fn Streaming::status(Self) -&gt; Int32</div><p>The status of the head.</p><div class="sig">pub async fn Streaming::text(Self, limit? : Int32) -&gt; String raise @spec.LlmError</div><p>Read the rest of the body as text. Used for the body of a failure, which is small.</p></div></div>
 </div>
 <div class="item" id="transport-Framing">
 <div class="name"><span class="kind">type</span>Framing</div>
@@ -1512,7 +1429,7 @@
 </div>
 <div class="item" id="transport-ensure-success">
 <div class="name"><span class="kind">fn</span>ensure_success</div>
-<div class="body"><div class="sig">pub fn ensure_success(Response) -&gt; Response raise @moonmuse.LlmError</div><p>The status of a response that failed, as an error. A success status passes through.</p></div>
+<div class="body"><div class="sig">pub fn ensure_success(Response) -&gt; Response raise @spec.LlmError</div><p>The status of a response that failed, as an error. A success status passes through.</p></div>
 </div>
 <div class="item" id="transport-form">
 <div class="name"><span class="kind">fn</span>form</div>
@@ -1520,23 +1437,23 @@
 </div>
 <div class="item" id="transport-open">
 <div class="name"><span class="kind">fn</span>open</div>
-<div class="body"><div class="sig">pub async fn open(@moonmuse.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Streaming raise @moonmuse.LlmError</div><p>Ask for an answer and return once its head is in. A failed call is a <code>Stream</code> error, which is retryable; a 4xx or 5xx head is not raised here, because the body that explains it has to be read off the same stream.</p></div>
+<div class="body"><div class="sig">pub async fn open(@spec.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Streaming raise @spec.LlmError</div><p>Ask for an answer and return once its head is in. A failed call is a <code>Stream</code> error, which is retryable; a 4xx or 5xx head is not raised here, because the body that explains it has to be read off the same stream.</p></div>
 </div>
 <div class="item" id="transport-send">
 <div class="name"><span class="kind">fn</span>send</div>
-<div class="body"><div class="sig">pub async fn send(@moonmuse.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @moonmuse.LlmError</div><p>Send one call to <code>base + call.path</code>. A transport failure becomes <code>Stream</code>, which is retryable: a refused connection is worth one more try, a malformed body is not.</p></div>
+<div class="body"><div class="sig">pub async fn send(@spec.Call, base~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @spec.LlmError</div><p>Send one call to <code>base + call.path</code>. A transport failure becomes <code>Stream</code>, which is retryable: a refused connection is worth one more try, a malformed body is not.</p></div>
 </div>
 <div class="item" id="transport-send-binary">
 <div class="name"><span class="kind">fn</span>send_binary</div>
-<div class="body"><div class="sig">pub async fn send_binary(String, base~ : String, path~ : String, content_type~ : String, data~ : Bytes, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @moonmuse.LlmError</div><p>Send a body this library did not encode as JSON: a file, an audio payload.</p></div>
+<div class="body"><div class="sig">pub async fn send_binary(String, base~ : String, path~ : String, content_type~ : String, data~ : Bytes, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @spec.LlmError</div><p>Send a body this library did not encode as JSON: a file, an audio payload.</p></div>
 </div>
 <div class="item" id="transport-send-form">
 <div class="name"><span class="kind">fn</span>send_form</div>
-<div class="body"><div class="sig">pub async fn send_form(Form, base~ : String, path~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @moonmuse.LlmError</div><p>Send a form body, for the endpoints that take a file.</p></div>
+<div class="body"><div class="sig">pub async fn send_form(Form, base~ : String, path~ : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Response raise @spec.LlmError</div><p>Send a form body, for the endpoints that take a file.</p></div>
 </div>
 <div class="item" id="transport-stream-reply">
 <div class="name"><span class="kind">fn</span>stream_reply</div>
-<div class="body"><div class="sig">pub async fn stream_reply(&amp;@moonmuse.Dialect, Streaming, framing? : Framing, on_delta~ : (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Drive a dialect's reader over an open answer, calling <code>on_delta</code> for each event as it arrives, and return the reply those events assemble. A stream that ends without a closing event still yields a reply: the events it did carry are the answer.</p></div>
+<div class="body"><div class="sig">pub async fn stream_reply(&amp;@spec.Dialect, Streaming, framing? : Framing, on_delta~ : (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>Drive a dialect's reader over an open answer, calling <code>on_delta</code> for each event as it arrives, and return the reply those events assemble. A stream that ends without a closing event still yields a reply: the events it did carry are the answer.</p></div>
 </div>
 </section>
 </div>
@@ -1549,7 +1466,7 @@
   async fn generate(Self, String, Int32) -&gt; String raise LocalError
   async fn stream(Self, String, Int32, (String) -&gt; Unit) -&gt; String raise LocalError = _
   async fn embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise LocalError = _
-  fn models(Self) -&gt; Array[@moonmuse.ModelInfo] = _
+  fn models(Self) -&gt; Array[@spec.ModelInfo] = _
 }</div><p>The inference engine this package drives. An engine knows weights, tokens and a context window; it does not know <code>Provider</code>, HTTP, or which chat format a model was trained on — those are this package's job.</p></div>
 </div>
 <div class="item" id="local-Local">
@@ -1559,15 +1476,15 @@
   template : @prompt.Template
   model : String
   calls : Calls
-  info : Array[@moonmuse.ModelInfo]
+  info : Array[@spec.ModelInfo]
   limit : Int32
-}</div><p>A provider backed by an inference engine.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Local::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Local::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Local::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub fn Local::new(&amp;Engine, template? : @prompt.Template, model? : String, calls? : Calls, info? : Array[@moonmuse.ModelInfo], limit? : Int32) -&gt; Self</div><p>A provider for <code>engine</code>. The template defaults to ChatML, the format most open models are tuned on; pass <code>template=@local.llama3()</code> for a Llama 3 model.</p><div class="sig">pub fn Local::prompt(Self, @moonmuse.Request) -&gt; String raise LocalError</div><p>The prompt this request becomes. Rendering is where a template and its values meet, so a bad template reports itself here rather than after a model has been loaded.</p><div class="sig">pub async fn Local::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer. With no tools declared the model's text is forwarded as it is produced, so a chat streams token by token. With tools the answer is buffered first: a call is written inside the text, and half of one is not something a caller can act on.</p></div></div>
+}</div><p>A provider backed by an inference engine.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Local::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Local::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Local::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub fn Local::new(&amp;Engine, template? : @prompt.Template, model? : String, calls? : Calls, info? : Array[@spec.ModelInfo], limit? : Int32) -&gt; Self</div><p>A provider for <code>engine</code>. The template defaults to ChatML, the format most open models are tuned on; pass <code>template=@local.llama3()</code> for a Llama 3 model.</p><div class="sig">pub fn Local::prompt(Self, @spec.Request) -&gt; String raise LocalError</div><p>The prompt this request becomes. Rendering is where a template and its values meet, so a bad template reports itself here rather than after a model has been loaded.</p><div class="sig">pub async fn Local::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed answer. With no tools declared the model's text is forwarded as it is produced, so a chat streams token by token. With tools the answer is buffered first: a call is written inside the text, and half of one is not something a caller can act on.</p></div></div>
 </div>
 <div class="item" id="local-Parsed">
 <div class="name"><span class="kind">type</span>Parsed</div>
 <div class="body"><div class="sig">pub struct Parsed {
   text : String
-  calls : Array[@moonmuse.Part]
+  calls : Array[@spec.Part]
 }</div><p>An answer split into what is text and what is a call.</p></div>
 </div>
 <div class="item" id="local-Calls">
@@ -1592,7 +1509,7 @@
 </div>
 <div class="item" id="local-context">
 <div class="name"><span class="kind">fn</span>context</div>
-<div class="body"><div class="sig">pub fn context(@moonmuse.Request, add_generation_prompt? : Bool) -&gt; Map[String, @json.Json]</div><p>The values a chat template is rendered with: the messages, the tools, and whether the assistant turn is left open for the model to continue.</p></div>
+<div class="body"><div class="sig">pub fn context(@spec.Request, add_generation_prompt? : Bool) -&gt; Map[String, @json.Json]</div><p>The values a chat template is rendered with: the messages, the tools, and whether the assistant turn is left open for the model to continue.</p></div>
 </div>
 <div class="item" id="local-llama3">
 <div class="name"><span class="kind">fn</span>llama3</div>
@@ -1610,28 +1527,28 @@
 <div class="item" id="otel-Metered">
 <div class="name"><span class="kind">type</span>Metered</div>
 <div class="body"><div class="sig">pub struct Metered {
-  inner : &amp;@moonmuse.Provider
+  inner : &amp;@spec.Provider
   duration : @meter.Histogram
   input : @meter.Counter
   output : @meter.Counter
   first : @meter.Histogram
-}</div><p>A provider wrapped in metrics.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Metered::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Metered::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Metered::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Metered::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div></div></div>
+}</div><p>A provider wrapped in metrics.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Metered::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Metered::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Metered::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Metered::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div></div></div>
 </div>
 <div class="item" id="otel-Traced">
 <div class="name"><span class="kind">type</span>Traced</div>
 <div class="body"><div class="sig">pub struct Traced {
-  inner : &amp;@moonmuse.Provider
+  inner : &amp;@spec.Provider
   tracer : @trace.Tracer
   content : Bool
-}</div><p>A provider wrapped in tracing.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub async fn Traced::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Traced::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Traced::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Traced::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed call is one span, opened before the first event and closed after the last, with the time to the first event recorded as an event so a trace shows where the wait was.</p></div></div>
+}</div><p>A provider wrapped in tracing.</p><p class="impls">Implements <code>@spec.Provider</code></p><div class="methods"><div class="sig">pub async fn Traced::chat(Self, @spec.Request) -&gt; @spec.Reply raise @spec.LlmError</div><div class="sig">pub async fn Traced::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @spec.LlmError</div><div class="sig">pub async fn Traced::models(Self) -&gt; Array[@spec.ModelInfo] raise @spec.LlmError</div><div class="sig">pub async fn Traced::stream(Self, @spec.Request, (@spec.Delta) -&gt; Unit) -&gt; @spec.Reply raise @spec.LlmError</div><p>A streamed call is one span, opened before the first event and closed after the last, with the time to the first event recorded as an event so a trace shows where the wait was.</p></div></div>
 </div>
 <div class="item" id="otel-metered">
 <div class="name"><span class="kind">fn</span>metered</div>
-<div class="body"><div class="sig">pub fn metered(&amp;@moonmuse.Provider, @meter.Meter) -&gt; &amp;@moonmuse.Provider</div><p>Report <code>provider</code>'s calls into <code>meter</code>. The instruments are created once, here, named by the GenAI semantic conventions, so a backend matches on the names it already matches on for every other client — no Prometheus translation, no renaming at the exporter.</p></div>
+<div class="body"><div class="sig">pub fn metered(&amp;@spec.Provider, @meter.Meter) -&gt; &amp;@spec.Provider</div><p>Report <code>provider</code>'s calls into <code>meter</code>. The instruments are created once, here, named by the GenAI semantic conventions, so a backend matches on the names it already matches on for every other client — no Prometheus translation, no renaming at the exporter.</p></div>
 </div>
 <div class="item" id="otel-traced">
 <div class="name"><span class="kind">fn</span>traced</div>
-<div class="body"><div class="sig">pub fn traced(&amp;@moonmuse.Provider, @trace.Tracer, content? : Bool) -&gt; &amp;@moonmuse.Provider</div><p>Observe <code>provider</code> through <code>tracer</code>. Spans are named after the operation and the model, which is how the convention names them.</p></div>
+<div class="body"><div class="sig">pub fn traced(&amp;@spec.Provider, @trace.Tracer, content? : Bool) -&gt; &amp;@spec.Provider</div><p>Observe <code>provider</code> through <code>tracer</code>. Spans are named after the operation and the model, which is how the convention names them.</p></div>
 </div>
 </section>
 </div>

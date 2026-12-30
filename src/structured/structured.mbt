@@ -77,7 +77,7 @@ pub async fn[T] ask(
 ) -> T raise @moonmuse.LlmError {
   let checker = @moonschema.Schema::new(schema) catch {
     error =>
-      raise @moonmuse.Decode(
+      raise @moonmuse.LlmError::Decode(
         "the schema itself is invalid: " + error.to_string(),
       )
   }
@@ -89,7 +89,7 @@ pub async fn[T] ask(
     let reply = provider.chat(current)
     let text = reply.text()
     let candidate = match extract_object(text) {
-      Some(json) => @moonmuse.parse_json_lossy(json)
+      Some(json) => parse_json_lossy(json)
       None => Json::null()
     }
     let faults = checker.faults(candidate)
@@ -108,10 +108,20 @@ pub async fn[T] ask(
     current = current.push(reply.message)
     current = current.push(@moonmuse.Message::user(repair(failure)))
   }
-  raise @moonmuse.Decode(
+  raise @moonmuse.LlmError::Decode(
     "no reply fitted the schema after " +
     (fixes + 1).to_string() +
     " attempts: " +
     failure,
   )
+}
+
+///|
+fn parse_json_lossy(text : String) -> Json {
+  if text.trim().is_empty() {
+    return Json::object(Map([]))
+  }
+  @moonjson.loads(text, flavor=@moonjson.strict) catch {
+    _ => Json::object(Map([]))
+  }
 }

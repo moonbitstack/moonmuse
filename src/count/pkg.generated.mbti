@@ -2,7 +2,7 @@
 package "moonbitstack/moonmuse/count"
 
 import {
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
   "moonbitstack/moontoken",
 }
 
@@ -16,10 +16,10 @@ pub struct Tokens {
   overhead : Int32
   image : Int32
 }
-pub fn Tokens::count(Self, @moonmuse.Request) -> Int32 raise @moonmuse.LlmError
+pub fn Tokens::count(Self, @spec.Request) -> Int32 raise @spec.LlmError
 pub fn Tokens::new(tokenizer~ : @moontoken.Tokenizer, overhead? : Int32, image? : Int32) -> Self
-pub fn Tokens::text(Self, StringView) -> Int32 raise @moonmuse.LlmError
-pub impl @moonmuse.Counter for Tokens
+pub fn Tokens::text(Self, StringView) -> Int32 raise @spec.LlmError
+pub impl @spec.Counter for Tokens
 
 // Type aliases
 

@@ -5,88 +5,88 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moonkart",
   "moonbitstack/moonkart/concurrent",
-  "moonbitstack/moonmuse",
+  "moonbitstack/moonmuse/spec",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/chan",
 }
 
 // Values
-pub fn batched_embed(&@moonmuse.EmbedModel, max_batch? : Int32) -> Batcher
+pub fn batched_embed(&@spec.EmbedModel, max_batch? : Int32) -> Batcher
 
-pub fn cached(&@moonmuse.Provider, &Cache) -> &@moonmuse.Provider
+pub fn cached(&@spec.Provider, &Cache) -> &@spec.Provider
 
-pub fn fallback(Array[&@moonmuse.Provider]) -> &@moonmuse.Provider
+pub fn fallback(Array[&@spec.Provider]) -> &@spec.Provider
 
-pub fn limited(&@moonmuse.Provider, Limiter) -> &@moonmuse.Provider
+pub fn limited(&@spec.Provider, Limiter) -> &@spec.Provider
 
 pub let once : Retry
 
-pub fn request_key(@moonmuse.Request) -> String
+pub fn request_key(@spec.Request) -> String
 
-pub fn retry(&@moonmuse.Provider, policy? : Retry, wait? : async (Int32) -> Unit noraise) -> &@moonmuse.Provider
+pub fn retry(&@spec.Provider, policy? : Retry, wait? : async (Int32) -> Unit noraise) -> &@spec.Provider
 
-pub fn routed(Map[String, &@moonmuse.Provider]) -> &@moonmuse.Provider
+pub fn routed(Map[String, &@spec.Provider]) -> &@spec.Provider
 
-pub fn should_switch(@moonmuse.LlmError) -> Bool
+pub fn should_switch(@spec.LlmError) -> Bool
 
 // Errors
 
 // Types and methods
 pub struct Batcher {
-  inner : &@moonmuse.EmbedModel
+  inner : &@spec.EmbedModel
   max_batch : Int32
 }
-pub async fn Batcher::embed_batch(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub fn Batcher::new(&@moonmuse.EmbedModel, max_batch? : Int32) -> Self
-pub impl @moonmuse.EmbedModel for Batcher
+pub async fn Batcher::embed_batch(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub fn Batcher::new(&@spec.EmbedModel, max_batch? : Int32) -> Self
+pub impl @spec.EmbedModel for Batcher
 
 pub struct Cached {
-  inner : &@moonmuse.Provider
+  inner : &@spec.Provider
   cache : &Cache
 }
-pub async fn Cached::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Cached::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Cached::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
-pub async fn Cached::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Cached
+pub async fn Cached::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Cached::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Cached::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
+pub async fn Cached::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Cached
 
 pub struct CostLedger {
   limit : Double
   mut spent : Double
 }
-pub fn CostLedger::charge(Self, Double) -> Unit raise @moonmuse.LlmError
+pub fn CostLedger::charge(Self, Double) -> Unit raise @spec.LlmError
 pub fn CostLedger::new(Double) -> Self
 pub fn CostLedger::remaining(Self) -> Double
 pub fn CostLedger::spent(Self) -> Double
 
 pub struct Fallback {
-  providers : Array[&@moonmuse.Provider]
+  providers : Array[&@spec.Provider]
 }
-pub async fn Fallback::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Fallback::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Fallback::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
-pub async fn Fallback::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Fallback
+pub async fn Fallback::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Fallback::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Fallback::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
+pub async fn Fallback::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Fallback
 
 pub struct Flight {
-  inner : @concurrent.FlightCache[String, @moonmuse.Reply]
+  inner : @concurrent.FlightCache[String, @spec.Reply]
 }
-pub fn Flight::get(Self, String) -> @moonmuse.Reply?
-pub fn Flight::get_or_load(Self, String, (String) -> @moonmuse.Reply) -> (@moonmuse.Reply, Bool)
+pub fn Flight::get(Self, String) -> @spec.Reply?
+pub fn Flight::get_or_load(Self, String, (String) -> @spec.Reply) -> (@spec.Reply, Bool)
 pub fn Flight::new(limit? : Int32) -> Self
-pub fn Flight::put(Self, String, @moonmuse.Reply) -> Unit
+pub fn Flight::put(Self, String, @spec.Reply) -> Unit
 pub fn Flight::size(Self) -> Int64
 pub impl Cache for Flight
 
 pub struct Limited {
-  inner : &@moonmuse.Provider
+  inner : &@spec.Provider
   limiter : Limiter
 }
-pub async fn Limited::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Limited::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Limited::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
-pub async fn Limited::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Limited
+pub async fn Limited::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Limited::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Limited::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
+pub async fn Limited::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Limited
 
 pub struct Limiter {
   rate : Double
@@ -98,21 +98,21 @@ pub struct Limiter {
 pub fn Limiter::new(Double, burst? : Double, clock? : () -> Int64) -> Self
 
 pub struct Lru {
-  inner : @moonkart.Cache[String, @moonmuse.Reply]
+  inner : @moonkart.Cache[String, @spec.Reply]
 }
-pub fn Lru::get(Self, String) -> @moonmuse.Reply?
-pub fn Lru::put(Self, String, @moonmuse.Reply) -> Unit
+pub fn Lru::get(Self, String) -> @spec.Reply?
+pub fn Lru::put(Self, String, @spec.Reply) -> Unit
 pub impl Cache for Lru
 
 pub struct Memory {
-  entries : Map[String, @moonmuse.Reply]
+  entries : Map[String, @spec.Reply]
   mut order : Array[String]
   limit : Int32
 }
-pub fn Memory::get(Self, String) -> @moonmuse.Reply?
+pub fn Memory::get(Self, String) -> @spec.Reply?
 pub fn Memory::lru(limit? : Int32) -> Lru
 pub fn Memory::new(limit? : Int32) -> Self
-pub fn Memory::put(Self, String, @moonmuse.Reply) -> Unit
+pub fn Memory::put(Self, String, @spec.Reply) -> Unit
 pub fn Memory::size(Self) -> Int32
 pub impl Cache for Memory
 
@@ -130,26 +130,26 @@ pub fn Retry::not_equal(Self, Self) -> Bool
 pub fn Retry::to_repr(Self) -> @debug.Repr
 
 pub struct Retrying {
-  inner : &@moonmuse.Provider
+  inner : &@spec.Provider
   policy : Retry
   wait : async (Int32) -> Unit noraise
 }
-pub async fn Retrying::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Retrying::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Retrying::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
+pub async fn Retrying::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Retrying::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Retrying::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
 pub fn Retrying::policy(Self, Retry) -> Self
-pub async fn Retrying::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Retrying
+pub async fn Retrying::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Retrying
 
 pub struct Routed {
-  routes : Map[String, &@moonmuse.Provider]
+  routes : Map[String, &@spec.Provider]
 }
-pub async fn Routed::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub async fn Routed::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
-pub async fn Routed::models(Self) -> Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError
+pub async fn Routed::chat(Self, @spec.Request) -> @spec.Reply raise @spec.LlmError
+pub async fn Routed::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @spec.LlmError
+pub async fn Routed::models(Self) -> Array[@spec.ModelInfo] raise @spec.LlmError
 pub fn Routed::prefixes(Self) -> Array[String]
-pub async fn Routed::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -> Unit) -> @moonmuse.Reply raise @moonmuse.LlmError
-pub impl @moonmuse.Provider for Routed
+pub async fn Routed::stream(Self, @spec.Request, (@spec.Delta) -> Unit) -> @spec.Reply raise @spec.LlmError
+pub impl @spec.Provider for Routed
 
 pub struct SemanticCache[V] {
   entries : Array[SemanticEntry[V]]
@@ -182,6 +182,6 @@ pub impl @moonsync.Closable for StreamHub
 
 // Traits
 pub(open) trait Cache {
-  fn get(Self, String) -> @moonmuse.Reply?
-  fn put(Self, String, @moonmuse.Reply) -> Unit
+  fn get(Self, String) -> @spec.Reply?
+  fn put(Self, String, @spec.Reply) -> Unit
 }

@@ -69,7 +69,7 @@ async test "bedrock: chat signs the request and reads the answer" {
     )
     assert_eq(reply.text(), "hello there")
     assert_eq(reply.usage.input, Some(5))
-    assert_eq(reply.finish, @moonmuse.Stop)
+    assert_eq(reply.finish, @moonmuse.Finish::Stop)
   })
   // What was on the wire: the signature over the headers that went with it.
   assert_eq(
@@ -159,7 +159,7 @@ async test "bedrock: a failed call raises the status and the body" {
     }
   })
   match outcome {
-    Err(@moonmuse.Status(code~, body~, ..)) => {
+    Err(@moonmuse.LlmError::Status(code~, body~, ..)) => {
       assert_eq(code, 403)
       assert_eq(body.contains("bad key"), true)
     }

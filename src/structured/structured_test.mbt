@@ -4,15 +4,18 @@
 
 ///|
 fn schema() -> Json {
-  @moonmuse.parse_json_lossy(
-    "{\"type\":\"object\",\"properties\":{\"answer\":{\"type\":\"integer\"}},\"required\":[\"answer\"],\"additionalProperties\":false}",
-  )
+  {
+    "type": "object",
+    "properties": { "answer": { "type": "integer" } },
+    "required": ["answer"],
+    "additionalProperties": false,
+  }
 }
 
 ///|
 /// Decode the one field the schema names.
 fn decode(json : Json) -> Int32? {
-  @moonmuse.json_int(json, "answer")
+  @moonjson.get_int(json, "answer")
 }
 
 ///|
@@ -111,7 +114,7 @@ async test "ask: the repair budget is finite and the failure is explained" {
     )
     false
   } catch {
-    @moonmuse.Decode(message) => message.contains("2 attempts")
+    @moonmuse.LlmError::Decode(message) => message.contains("2 attempts")
     _ => false
   }
   assert_eq(failed, true)

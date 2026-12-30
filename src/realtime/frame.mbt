@@ -148,7 +148,7 @@ fn session_config_json(cfg : SessionConfig) -> Json {
       fields.push(
         (
           "turn_detection",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("server_vad")),
             ("threshold", Json::number(threshold)),
             ("prefix_padding_ms", Json::number(prefix_ms.to_double())),
@@ -159,7 +159,7 @@ fn session_config_json(cfg : SessionConfig) -> Json {
   }
   if !cfg.tools.is_empty() {
     let encoded = cfg.tools.map(tool => {
-      @moonmuse.object_json([
+      object_json([
         ("type", Json::string("function")),
         ("name", Json::string(tool.name)),
         ("description", Json::string(tool.description)),
@@ -172,7 +172,7 @@ fn session_config_json(cfg : SessionConfig) -> Json {
     Some(temp) => fields.push(("temperature", Json::number(temp)))
     None => ()
   }
-  @moonmuse.object_json(fields)
+  object_json(fields)
 }
 
 ///|
@@ -196,13 +196,13 @@ pub fn encode_client(event : ClientEvent, event_id? : String) -> String {
         ("type", Json::string("conversation.item.create")),
         (
           "item",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("message")),
             ("role", Json::string("user")),
             (
               "content",
               Json::array([
-                @moonmuse.object_json([
+                object_json([
                   ("type", Json::string("input_text")),
                   ("text", Json::string(text)),
                 ]),
@@ -216,7 +216,7 @@ pub fn encode_client(event : ClientEvent, event_id? : String) -> String {
         ("type", Json::string("conversation.item.create")),
         (
           "item",
-          @moonmuse.object_json([
+          object_json([
             ("type", Json::string("function_call_output")),
             ("call_id", Json::string(call_id)),
             ("output", Json::string(output)),
@@ -230,7 +230,7 @@ pub fn encode_client(event : ClientEvent, event_id? : String) -> String {
       }
       [
         ("type", Json::string("response.create")),
-        ("response", @moonmuse.object_json(body)),
+        ("response", object_json(body)),
       ]
     }
     ResponseCancel(response_id~) => {
@@ -248,106 +248,102 @@ pub fn encode_client(event : ClientEvent, event_id? : String) -> String {
     Some(id) => fields.push(("event_id", Json::string(id)))
     None => ()
   }
-  @json.dumps(@moonmuse.object_json(fields))
+  @json.dumps(object_json(fields))
 }
 
 ///|
 /// Decode a server Realtime WebSocket JSON text frame into a `ServerEvent`.
 pub fn decode_server(text : StringView) -> ServerEvent raise @moonmuse.LlmError {
   let json = @json.loads(text, flavor=@moonjson.strict) catch {
-    _ => raise @moonmuse.Decode("realtime frame is not valid JSON")
+    _ => raise @moonmuse.LlmError::Decode("realtime frame is not valid JSON")
   }
-  let kind = @moonmuse.json_string_or(json, "type", "")
+  let kind = @moonjson.get_str_or(json, "type", "")
   if kind == "" {
-    raise @moonmuse.Decode("realtime frame missing type field")
+    raise @moonmuse.LlmError::Decode("realtime frame missing type field")
   }
   match kind {
     "session.created" => {
-      let session = @moonmuse.json_field(json, "session").unwrap_or(
-        Json::null(),
-      )
-      SessionCreated(id=@moonmuse.json_string_or(session, "id", ""))
+      let session = @moonjson.field(json, "session").unwrap_or(Json::null())
+      SessionCreated(id=@moonjson.get_str_or(session, "id", ""))
     }
     "session.updated" => {
-      let session = @moonmuse.json_field(json, "session").unwrap_or(
-        Json::null(),
-      )
-      SessionUpdated(id=@moonmuse.json_string_or(session, "id", ""))
+      let session = @moonjson.field(json, "session").unwrap_or(Json::null())
+      SessionUpdated(id=@moonjson.get_str_or(session, "id", ""))
     }
     "input_audio_buffer.speech_started" =>
       SpeechStarted(
-        audio_ms=@moonmuse.json_int(json, "audio_start_ms").unwrap_or(0),
-        item_id=@moonmuse.json_string_or(json, "item_id", ""),
+        audio_ms=@moonjson.get_int(json, "audio_start_ms").unwrap_or(0),
+        item_id=@moonjson.get_str_or(json, "item_id", ""),
       )
     "input_audio_buffer.speech_stopped" =>
       SpeechStopped(
-        audio_ms=@moonmuse.json_int(json, "audio_end_ms").unwrap_or(0),
-        item_id=@moonmuse.json_string_or(json, "item_id", ""),
+        audio_ms=@moonjson.get_int(json, "audio_end_ms").unwrap_or(0),
+        item_id=@moonjson.get_str_or(json, "item_id", ""),
       )
     "input_audio_buffer.committed" =>
-      AudioCommitted(item_id=@moonmuse.json_string_or(json, "item_id", ""))
+      AudioCommitted(item_id=@moonjson.get_str_or(json, "item_id", ""))
     "input_audio_buffer.cleared" => AudioCleared
     "response.created" => {
-      let resp = @moonmuse.json_field(json, "response").unwrap_or(Json::null())
-      ResponseCreated(response_id=@moonmuse.json_string_or(resp, "id", ""))
+      let resp = @moonjson.field(json, "response").unwrap_or(Json::null())
+      ResponseCreated(response_id=@moonjson.get_str_or(resp, "id", ""))
     }
     "response.audio.delta" =>
       AudioDelta(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        item_id=@moonmuse.json_string_or(json, "item_id", ""),
-        delta=@moonmuse.json_string_or(json, "delta", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        item_id=@moonjson.get_str_or(json, "item_id", ""),
+        delta=@moonjson.get_str_or(json, "delta", ""),
       )
     "response.audio.done" =>
       AudioDone(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        item_id=@moonmuse.json_string_or(json, "item_id", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        item_id=@moonjson.get_str_or(json, "item_id", ""),
       )
     "response.text.delta" =>
       TextDelta(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        delta=@moonmuse.json_string_or(json, "delta", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        delta=@moonjson.get_str_or(json, "delta", ""),
       )
     "response.text.done" =>
       TextDone(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        text=@moonmuse.json_string_or(json, "text", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        text=@moonjson.get_str_or(json, "text", ""),
       )
     "response.audio_transcript.delta" =>
       TranscriptDelta(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        delta=@moonmuse.json_string_or(json, "delta", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        delta=@moonjson.get_str_or(json, "delta", ""),
       )
     "response.audio_transcript.done" =>
       TranscriptDone(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        transcript=@moonmuse.json_string_or(json, "transcript", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        transcript=@moonjson.get_str_or(json, "transcript", ""),
       )
     "response.function_call_arguments.delta" =>
       CallArgsDelta(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        call_id=@moonmuse.json_string_or(json, "call_id", ""),
-        name=@moonmuse.json_string_or(json, "name", ""),
-        delta=@moonmuse.json_string_or(json, "delta", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        call_id=@moonjson.get_str_or(json, "call_id", ""),
+        name=@moonjson.get_str_or(json, "name", ""),
+        delta=@moonjson.get_str_or(json, "delta", ""),
       )
     "response.function_call_arguments.done" =>
       CallArgsDone(
-        response_id=@moonmuse.json_string_or(json, "response_id", ""),
-        call_id=@moonmuse.json_string_or(json, "call_id", ""),
-        name=@moonmuse.json_string_or(json, "name", ""),
-        arguments=@moonmuse.json_string_or(json, "arguments", ""),
+        response_id=@moonjson.get_str_or(json, "response_id", ""),
+        call_id=@moonjson.get_str_or(json, "call_id", ""),
+        name=@moonjson.get_str_or(json, "name", ""),
+        arguments=@moonjson.get_str_or(json, "arguments", ""),
       )
     "response.done" => {
-      let resp = @moonmuse.json_field(json, "response").unwrap_or(Json::null())
+      let resp = @moonjson.field(json, "response").unwrap_or(Json::null())
       ResponseDone(
-        response_id=@moonmuse.json_string_or(resp, "id", ""),
-        status=@moonmuse.json_string_or(resp, "status", "completed"),
+        response_id=@moonjson.get_str_or(resp, "id", ""),
+        status=@moonjson.get_str_or(resp, "status", "completed"),
       )
     }
     "error" => {
-      let err = @moonmuse.json_field(json, "error").unwrap_or(Json::null())
+      let err = @moonjson.field(json, "error").unwrap_or(Json::null())
       ErrorEvent(
-        code=@moonmuse.json_string_or(err, "code", "unknown"),
-        message=@moonmuse.json_string_or(err, "message", ""),
+        code=@moonjson.get_str_or(err, "code", "unknown"),
+        message=@moonjson.get_str_or(err, "message", ""),
       )
     }
     _ => Unknown(kind~, raw=json)
@@ -395,3 +391,12 @@ pub extend ServerEvent with Eq::{equal, not_equal}
 
 ///|
 pub extend ServerEvent with Debug::{to_repr}
+
+///|
+fn object_json(fields : Array[(String, Json)]) -> Json {
+  let map = Map([])
+  for pair in fields {
+    map[pair.0] = pair.1
+  }
+  Json::object(map)
+}

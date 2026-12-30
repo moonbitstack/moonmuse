@@ -47,7 +47,9 @@ pub fn Fake::new(
 pub fn Fake::text(text : String) -> Fake {
   Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [@moonmuse.Part::text(text)]),
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
+        @moonmuse.Part::text(text),
+      ]),
     ),
   ])
 }
@@ -75,10 +77,10 @@ pub fn Fake::flaky(
 pub fn Fake::calls(name : String, args : Json, id~ : String = "call_1") -> Fake {
   Fake::new([
     @moonmuse.Reply::new(
-      @moonmuse.Message::new(@moonmuse.Assistant, [
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, [
         @moonmuse.Part::call(id, name, args),
       ]),
-      finish=@moonmuse.Calls,
+      finish=@moonmuse.Finish::Calls,
     ),
   ])
 }
@@ -107,7 +109,9 @@ fn Fake::pick(self : Fake, request : @moonmuse.Request) -> @moonmuse.Reply {
   }
   self.next = self.next + 1
   if self.replies.is_empty() {
-    return @moonmuse.Reply::new(@moonmuse.Message::new(@moonmuse.Assistant, []))
+    return @moonmuse.Reply::new(
+      @moonmuse.Message::new(@moonmuse.Role::Assistant, []),
+    )
   }
   self.replies[index]
 }
@@ -121,7 +125,7 @@ pub impl @moonmuse.Provider for Fake with fn chat(self, request) {
     if self.fail_left > 0 {
       self.fail_left = self.fail_left - 1
     }
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=self.fail_code,
       body="scripted failure",
       retry_after=None,
@@ -186,9 +190,9 @@ pub impl @moonmuse.Provider for Fake with fn models(self) {
   if self.models.is_empty() {
     return [
       @moonmuse.ModelInfo::new("fake", context=8192, capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Embedding,
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Embedding,
       ]),
     ]
   }

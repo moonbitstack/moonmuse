@@ -44,7 +44,7 @@ async fn Client::send(
 pub impl @moonmuse.Provider for Client with fn chat(self, request) {
   let response = self.send(chat_call(request))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -70,13 +70,13 @@ pub impl @moonmuse.Provider for Client with fn stream(self, request, on_delta) {
 
 ///|
 pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
-  let body = @moonmuse.object_json([
+  let body = object_json([
     ("model", Json::string(model)),
-    ("input", @moonmuse.strings_json(inputs)),
+    ("input", strings_json(inputs)),
   ])
   let response = self.send(@moonmuse.Call::new("POST", "/api/embed", body))
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -84,8 +84,13 @@ pub impl @moonmuse.Provider for Client with fn embed(self, model, inputs) {
   }
   let payload = response.json()
   let vectors = []
-  for item in @moonmuse.json_array(payload, "embeddings") {
-    vectors.push(@moonmuse.json_numbers(item))
+  for item in @moonjson.get_array(payload, "embeddings").unwrap_or([]) {
+    vectors.push(
+      match item {
+        Array(items) => items.filter_map(v => @moonjson.as_double(v))
+        _ => []
+      },
+    )
   }
   @moonmuse.check_vectors(inputs, vectors)
 }
@@ -96,7 +101,7 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
     @moonmuse.Call::new("GET", "/api/tags", Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
@@ -104,12 +109,12 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
   }
   let body = response.json()
   let out = []
-  for item in @moonmuse.json_array(body, "models") {
+  for item in @moonjson.get_array(body, "models").unwrap_or([]) {
     out.push(
-      @moonmuse.ModelInfo::new(@moonmuse.json_string_or(item, "name", ""), capabilities=[
-        @moonmuse.Chat,
-        @moonmuse.Tools,
-        @moonmuse.Embedding,
+      @moonmuse.ModelInfo::new(@moonjson.get_str_or(item, "name", ""), capabilities=[
+        @moonmuse.Capability::Chat,
+        @moonmuse.Capability::Tools,
+        @moonmuse.Capability::Embedding,
       ]),
     )
   }
@@ -123,14 +128,14 @@ pub async fn Client::version(self : Client) -> String raise @moonmuse.LlmError {
     @moonmuse.Call::new("GET", "/api/version", Json::null()),
   )
   if response.status >= 400 {
-    raise @moonmuse.Status(
+    raise @moonmuse.LlmError::Status(
       code=response.status,
       body=response.body,
       retry_after=response.retry_after(),
     )
   }
   let body = response.json()
-  @moonmuse.json_string_or(body, "version", "")
+  @moonjson.get_str_or(body, "version", "")
 }
 
 ///|
