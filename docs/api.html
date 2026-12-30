@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 512 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 526 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -497,7 +497,7 @@
   key : String?
   headers : Array[(String, String)]
   timeout : Int32
-}</div><p>A connection to an OpenAI-compatible endpoint.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub fn Client::at(Self, String) -&gt; Self</div><p>A copy pointed at another endpoint, keeping the credentials — how a caller reaches a second deployment of the same service.</p><div class="sig">pub async fn Client::batch(Self, String) -&gt; Batch raise @moonmuse.LlmError</div><p>One batch job, by id.</p><div class="sig">pub async fn Client::batches(Self) -&gt; Array[Batch] raise @moonmuse.LlmError</div><p>The batch jobs this account has run.</p><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::delete_file(Self, String) -&gt; Bool raise @moonmuse.LlmError</div><p>Delete a file.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::file(Self, String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>One file, by id.</p><div class="sig">pub async fn Client::files(Self) -&gt; Array[FileInfo] raise @moonmuse.LlmError</div><p>The files this account has uploaded.</p><div class="sig">pub async fn Client::fine_tune(Self, String) -&gt; FineTune raise @moonmuse.LlmError</div><p>One fine-tuning job, by id.</p><div class="sig">pub async fn Client::fine_tunes(Self) -&gt; Array[FineTune] raise @moonmuse.LlmError</div><p>The fine-tuning jobs this account has run.</p><div class="sig">pub async fn Client::images(Self, String, model? : String, size? : String, count? : Int32) -&gt; Array[Image] raise @moonmuse.LlmError</div><p>Generate images from a prompt.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::moderate(Self, String, Array[String]) -&gt; Moderation raise @moonmuse.LlmError</div><p>Check text against the moderation model. A result with nothing flagged still carries the scores of the categories that were checked.</p><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>. <code>api_key</code> is left out for a local server that wants none; <code>headers</code> adds what a gateway needs, from an organisation id to a beta switch.</p><div class="sig">pub async fn Client::responses(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Answer through the Responses API. Its request shape differs from chat — <code>input</code> instead of <code>messages</code>, <code>instructions</code> for the system prompt — so the body is built here and the reply is read from <code>output</code>.</p><div class="sig">pub async fn Client::speech(Self, String, model? : String, voice? : String, format? : String) -&gt; Bytes raise @moonmuse.LlmError</div><p>Synthesise speech. The answer is audio bytes, not JSON, so it comes back as bytes.</p><div class="sig">pub async fn Client::start_batch(Self, String, endpoint? : String, window? : String) -&gt; Batch raise @moonmuse.LlmError</div><p>Start a batch job over an uploaded file.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. The same <code>Turn</code> the gateway writes with reads the stream here, so the deltas a client sees are the ones the frames carried, not a replay of the finished answer.</p><div class="sig">pub async fn Client::transcribe(Self, Bytes, filename? : String, model? : String, language? : String) -&gt; String raise @moonmuse.LlmError</div><p>Transcribe an audio file. The file travels as a form, which is the only shape this endpoint accepts; <code>language</code> narrows the decoder when the audio is known.</p><div class="sig">pub async fn Client::upload_file(Self, Bytes, filename~ : String, purpose? : String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>Upload a file for a batch or a fine-tuning job.</p></div></div>
+}</div><p>A connection to an OpenAI-compatible endpoint.</p><p class="impls">Implements <code>@moonmuse.Provider</code></p><div class="methods"><div class="sig">pub fn Client::at(Self, String) -&gt; Self</div><p>A copy pointed at another endpoint, keeping the credentials — how a caller reaches a second deployment of the same service.</p><div class="sig">pub async fn Client::batch(Self, String) -&gt; Batch raise @moonmuse.LlmError</div><p>One batch job, by id.</p><div class="sig">pub async fn Client::batches(Self) -&gt; Array[Batch] raise @moonmuse.LlmError</div><p>The batch jobs this account has run.</p><div class="sig">pub async fn Client::cancel_batch(Self, String) -&gt; Batch raise @moonmuse.LlmError</div><p>Cancel an in-flight batch job.</p><div class="sig">pub async fn Client::chat(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::delete_file(Self, String) -&gt; Bool raise @moonmuse.LlmError</div><p>Delete a file.</p><div class="sig">pub async fn Client::embed(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::file(Self, String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>One file, by id.</p><div class="sig">pub async fn Client::file_content(Self, String) -&gt; String raise @moonmuse.LlmError</div><p>Download the raw content of an uploaded or batch output file.</p><div class="sig">pub async fn Client::files(Self) -&gt; Array[FileInfo] raise @moonmuse.LlmError</div><p>The files this account has uploaded.</p><div class="sig">pub async fn Client::fine_tune(Self, String) -&gt; FineTune raise @moonmuse.LlmError</div><p>One fine-tuning job, by id.</p><div class="sig">pub async fn Client::fine_tunes(Self) -&gt; Array[FineTune] raise @moonmuse.LlmError</div><p>The fine-tuning jobs this account has run.</p><div class="sig">pub async fn Client::images(Self, String, model? : String, size? : String, count? : Int32) -&gt; Array[Image] raise @moonmuse.LlmError</div><p>Generate images from a prompt.</p><div class="sig">pub async fn Client::models(Self) -&gt; Array[@moonmuse.ModelInfo] raise @moonmuse.LlmError</div><div class="sig">pub async fn Client::moderate(Self, String, Array[String]) -&gt; Moderation raise @moonmuse.LlmError</div><p>Check text against the moderation model. A result with nothing flagged still carries the scores of the categories that were checked.</p><div class="sig">pub fn Client::new(api_key? : String, base? : String, headers? : Array[(String, String)], timeout? : Int32) -&gt; Self</div><p>A client for <code>base</code>. <code>api_key</code> is left out for a local server that wants none; <code>headers</code> adds what a gateway needs, from an organisation id to a beta switch.</p><div class="sig">pub async fn Client::responses(Self, @moonmuse.Request) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>Answer through the Responses API. Its request shape differs from chat — <code>input</code> instead of <code>messages</code>, <code>instructions</code> for the system prompt — so the body is built here and the reply is read from <code>output</code>.</p><div class="sig">pub async fn Client::speech(Self, String, model? : String, voice? : String, format? : String) -&gt; Bytes raise @moonmuse.LlmError</div><p>Synthesise speech. The answer is audio bytes, not JSON, so it comes back as bytes.</p><div class="sig">pub async fn Client::start_batch(Self, String, endpoint? : String, window? : String) -&gt; Batch raise @moonmuse.LlmError</div><p>Start a batch job over an uploaded file.</p><div class="sig">pub async fn Client::stream(Self, @moonmuse.Request, (@moonmuse.Delta) -&gt; Unit) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>A streamed answer, forwarded as the endpoint produces it. The same <code>Turn</code> the gateway writes with reads the stream here, so the deltas a client sees are the ones the frames carried, not a replay of the finished answer.</p><div class="sig">pub async fn Client::transcribe(Self, Bytes, filename? : String, model? : String, language? : String) -&gt; String raise @moonmuse.LlmError</div><p>Transcribe an audio file. The file travels as a form, which is the only shape this endpoint accepts; <code>language</code> narrows the decoder when the audio is known.</p><div class="sig">pub async fn Client::upload_file(Self, Bytes, filename~ : String, purpose? : String) -&gt; FileInfo raise @moonmuse.LlmError</div><p>Upload a file for a batch or a fine-tuning job.</p></div></div>
 </div>
 <div class="item" id="openai-FileInfo">
 <div class="name"><span class="kind">type</span>FileInfo</div>
@@ -826,6 +826,10 @@
 <div class="name"><span class="kind">fn</span>usage_of</div>
 <div class="body"><div class="sig">pub fn usage_of(@json.Json) -&gt; @moonmuse.Usage</div><p>The usage an Anthropic body reports. Its two counts are named, and a cached read is reported apart from the input count.</p></div>
 </div>
+<div class="item" id="anthropic-with-cache-control">
+<div class="name"><span class="kind">fn</span>with_cache_control</div>
+<div class="body"><div class="sig">pub fn with_cache_control(@json.Json, ttl? : String) -&gt; @json.Json</div><p>Attach an Anthropic prompt-cache breakpoint (<code>cache_control: {"type": "ephemeral"}</code>) to a JSON content block object.</p></div>
+</div>
 </section>
 <section class="pkg" id="pkg-gemini">
 <div class="pkg-head"><h3>gemini</h3><span class="path">moonbitstack/moonmuse/gemini</span></div><p class="pkg-ref">Gemini's generateContent shape: the model sits in the path, messages are <code>contents</code> with <code>user</code> and <code>model</code> roles, and a tool call has no id of its own — one is synthesized here so the shared vocabulary can pair calls with results.</p>
@@ -886,6 +890,10 @@
 <div class="item" id="gemini-reply-of">
 <div class="name"><span class="kind">fn</span>reply_of</div>
 <div class="body"><div class="sig">pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -&gt; @moonmuse.Reply</div><p>The reply the accumulated chunks describe.</p></div>
+</div>
+<div class="item" id="gemini-sanitize-schema">
+<div class="name"><span class="kind">fn</span>sanitize_schema</div>
+<div class="body"><div class="sig">pub fn sanitize_schema(@json.Json) -&gt; @json.Json</div><p>Recursively remove JSON Schema keywords rejected by Gemini <code>functionDeclarations</code> (<code>$schema</code>, <code>$defs</code>, <code>additionalProperties</code>).</p></div>
 </div>
 <div class="item" id="gemini-stream-delta">
 <div class="name"><span class="kind">fn</span>stream_delta</div>
@@ -1029,7 +1037,7 @@
 </div>
 <div class="item" id="bedrock-crc32">
 <div class="name"><span class="kind">fn</span>crc32</div>
-<div class="body"><div class="sig">pub fn crc32(BytesView) -&gt; Int32</div><p>The CRC-32 the framing checks, in the reflected IEEE form the protocol names.</p></div>
+<div class="body"><div class="sig">pub fn crc32(BytesView) -&gt; Int32</div><p>The CRC-32 the framing checks, in the reflected IEEE form the protocol names. Delegates to <code>moonbitstack/moonzip</code>'s canonical CRC-32 implementation.</p></div>
 </div>
 <div class="item" id="bedrock-empty-hash">
 <div class="name"><span class="kind">fn</span>empty_hash</div>
@@ -1132,6 +1140,13 @@
   fn get(Self, String) -&gt; @moonmuse.Reply?
   fn put(Self, String, @moonmuse.Reply) -&gt; Unit
 }</div><p>A place to keep answers. A process-wide map is the default; a shared store can implement the same two methods.</p></div>
+</div>
+<div class="item" id="layers-Batcher">
+<div class="name"><span class="kind">type</span>Batcher</div>
+<div class="body"><div class="sig">pub struct Batcher {
+  inner : &amp;@moonmuse.EmbedModel
+  max_batch : Int32
+}</div><p>An <code>EmbedModel</code> wrapper that enforces a maximum batch size per upstream call.</p><p class="impls">Implements <code>@moonmuse.EmbedModel</code></p><div class="methods"><div class="sig">pub async fn Batcher::embed_batch(Self, String, Array[String]) -&gt; Array[Array[Double]] raise @moonmuse.LlmError</div><div class="sig">pub fn Batcher::new(&amp;@moonmuse.EmbedModel, max_batch? : Int32) -&gt; Self</div><p>Wrap <code>inner</code> so each upstream <code>embed_batch</code> call carries at most <code>max_batch</code> inputs.</p></div></div>
 </div>
 <div class="item" id="layers-Cached">
 <div class="name"><span class="kind">type</span>Cached</div>
@@ -1239,6 +1254,10 @@
 <div class="item" id="layers-once">
 <div class="name"><span class="kind">let</span>once</div>
 <div class="body"><div class="sig">pub let once : Retry</div><p>One attempt only.</p></div>
+</div>
+<div class="item" id="layers-batched-embed">
+<div class="name"><span class="kind">fn</span>batched_embed</div>
+<div class="body"><div class="sig">pub fn batched_embed(&amp;@moonmuse.EmbedModel, max_batch? : Int32) -&gt; Batcher</div><p>Construct a micro-batching <code>EmbedModel</code> with the given per-request batch cap.</p></div>
 </div>
 <div class="item" id="layers-cached">
 <div class="name"><span class="kind">fn</span>cached</div>
@@ -1515,6 +1534,10 @@
 <div class="group" id="group-laws"><div class="group-head"><h2>Laws</h2></div><p class="pkg-note">Formally proved invariants for token budgets, retries, rate limits and fallback.</p>
 <section class="pkg" id="pkg-laws">
 <div class="pkg-head"><h3>laws</h3><span class="path">moonbitstack/moonmuse/laws</span></div><p class="pkg-ref">Formal verification laws for moonmuse.</p>
+<div class="item" id="laws-batch-counts-conserved">
+<div class="name"><span class="kind">fn</span>batch_counts_conserved</div>
+<div class="body"><div class="sig">pub fn batch_counts_conserved(Int32, Int32, Int32) -&gt; Bool</div></div>
+</div>
 <div class="item" id="laws-cost-ledger-monotone-bounded">
 <div class="name"><span class="kind">fn</span>cost_ledger_monotone_bounded</div>
 <div class="body"><div class="sig">pub fn cost_ledger_monotone_bounded(Int32, Int32, Int32) -&gt; Bool</div></div>
@@ -1530,6 +1553,26 @@
 <div class="item" id="laws-fallback-index-in-range">
 <div class="name"><span class="kind">fn</span>fallback_index_in_range</div>
 <div class="body"><div class="sig">pub fn fallback_index_in_range(Int32, Int32) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-hedged-winner-single-bill">
+<div class="name"><span class="kind">fn</span>hedged_winner_single_bill</div>
+<div class="body"><div class="sig">pub fn hedged_winner_single_bill(Int32, Int32, Bool) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-knob-override-idempotent">
+<div class="name"><span class="kind">fn</span>knob_override_idempotent</div>
+<div class="body"><div class="sig">pub fn knob_override_idempotent(Int32, Int32, Bool) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-micro-batch-size-bounded">
+<div class="name"><span class="kind">fn</span>micro_batch_size_bounded</div>
+<div class="body"><div class="sig">pub fn micro_batch_size_bounded(Int32, Int32) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-partial-json-depth-non-negative">
+<div class="name"><span class="kind">fn</span>partial_json_depth_non_negative</div>
+<div class="body"><div class="sig">pub fn partial_json_depth_non_negative(Int32, Bool) -&gt; Int32</div></div>
+</div>
+<div class="item" id="laws-prompt-cache-bounded">
+<div class="name"><span class="kind">fn</span>prompt_cache_bounded</div>
+<div class="body"><div class="sig">pub fn prompt_cache_bounded(Int32, Int32) -&gt; Int32</div></div>
 </div>
 <div class="item" id="laws-rate-limit-blocks-zero-tokens">
 <div class="name"><span class="kind">fn</span>rate_limit_blocks_zero_tokens</div>

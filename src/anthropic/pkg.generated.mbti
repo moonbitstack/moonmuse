@@ -39,6 +39,8 @@ pub fn usage_of(@json.Json) -> @moonmuse.Usage
 
 pub let version : String
 
+pub fn with_cache_control(@json.Json, ttl? : String) -> @json.Json
+
 // Errors
 
 // Types and methods

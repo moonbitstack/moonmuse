@@ -156,4 +156,100 @@ pub impl @moonmuse.Provider for Client with fn models(self) {
 }
 
 ///|
+/// Answer through the Responses API. Its request shape differs from chat — `input` instead of
+/// `messages`, `instructions` for the system prompt — so the body is built here and the reply
+/// is read from `output`.
+pub async fn Client::responses(
+  self : Client,
+  request : @moonmuse.Request,
+) -> @moonmuse.Reply raise @moonmuse.LlmError {
+  let input = []
+  let mut instructions = ""
+  for message in request.messages {
+    match message.role {
+      @moonmuse.System => {
+        let text = message.text_content(separator="\n")
+        if instructions != "" {
+          instructions = instructions + "\n"
+        }
+        instructions = instructions + text
+      }
+      _ =>
+        input.push(
+          @moonmuse.object_json([
+            ("role", Json::string(message.role.code())),
+            ("content", Json::string(message.text_content(separator=""))),
+          ]),
+        )
+    }
+  }
+  let fields : Array[(String, Json)] = [
+    ("model", Json::string(request.model)),
+    ("input", Json::array(input)),
+  ]
+  if instructions != "" {
+    fields.push(("instructions", Json::string(instructions)))
+  }
+  match request.max_tokens {
+    Some(value) =>
+      fields.push(("max_output_tokens", Json::number(value.to_double())))
+    None => ()
+  }
+  match request.temperature {
+    Some(value) => fields.push(("temperature", Json::number(value)))
+    None => ()
+  }
+  let body = Json::object(@moonmuse.merge_json(of_pairs(fields), request.extra))
+  let response = self.send(@moonmuse.Call::new("POST", "/responses", body))
+  if response.status >= 400 {
+    raise @moonmuse.Status(
+      code=response.status,
+      body=response.body,
+      retry_after=response.retry_after(),
+    )
+  }
+  let payload = response.json()
+  let parts = []
+  for item in @moonmuse.json_array(payload, "output") {
+    match @moonmuse.json_string(item, "type") {
+      Some("message") =>
+        for block in @moonmuse.json_array(item, "content") {
+          match @moonmuse.json_string(block, "text") {
+            Some(text) => parts.push(@moonmuse.Part::text(text))
+            None => ()
+          }
+        }
+      Some("function_call") =>
+        parts.push(
+          @moonmuse.Part::call(
+            @moonmuse.json_string_or(item, "call_id", ""),
+            @moonmuse.json_string_or(item, "name", ""),
+            @moonmuse.parse_json_lossy(
+              @moonmuse.json_string_or(item, "arguments", ""),
+            ),
+          ),
+        )
+      _ => ()
+    }
+  }
+  let usage = match @moonmuse.json_object(payload, "usage") {
+    Some(fields) => {
+      let map = Json::object(fields)
+      @moonmuse.Usage::{
+        input: @moonmuse.json_int(map, "input_tokens"),
+        output: @moonmuse.json_int(map, "output_tokens"),
+        cached: None,
+      }
+    }
+    None => @moonmuse.Usage::zero()
+  }
+  @moonmuse.Reply::new(
+    @moonmuse.Message::new(@moonmuse.Assistant, parts),
+    finish=@moonmuse.Stop,
+    usage~,
+    raw=payload,
+  )
+}
+
+///|
 pub extend Client with @moonmuse.Provider::{chat, stream, embed, models}

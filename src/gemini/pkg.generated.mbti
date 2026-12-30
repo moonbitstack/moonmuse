@@ -29,6 +29,8 @@ pub fn models_answer(Array[@moonmuse.ModelInfo]) -> @json.Json
 
 pub fn reply_of(@moonmuse.Turn, @moonmuse.Finish) -> @moonmuse.Reply
 
+pub fn sanitize_schema(@json.Json) -> @json.Json
+
 pub fn stream_delta(@moonmuse.Frame, @moonmuse.Turn) -> Array[@moonmuse.Delta] raise @moonmuse.LlmError
 
 pub fn stream_frame(@moonmuse.Delta, @moonmuse.Turn) -> Array[@moonmuse.Frame]

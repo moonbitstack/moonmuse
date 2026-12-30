@@ -16,6 +16,7 @@ options(
   targets: {
     "send.mbt": [ "native", "wasm" ],
     "stream.mbt": [ "native", "wasm" ],
+    "lines.mbt": [ "native", "wasm" ],
     "stream_wbtest.mbt": [ "native" ],
   },
 )

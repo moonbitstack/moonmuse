@@ -174,9 +174,12 @@ async test "otel: metrics carry the conventional names and the model attribute" 
   let input = metric(
     metrics, @semconv.gen_ai_client_inference_operation_input_tokens,
   )
-  assert_eq(input.kind, @otlp.Sum(temporality=@otlp.Cumulative, monotonic=true))
+  assert_eq(
+    input.kind,
+    @meter.Sum(temporality=@meter.Cumulative, monotonic=true),
+  )
   let point = input.points[0]
-  assert_eq(point.point, @otlp.AsDouble(7.0))
+  assert_eq(point.point, @meter.AsDouble(7.0))
   assert_eq(
     attribute_value(point.attributes, @semconv.gen_ai_operation_name),
     Some(@trace.Str("chat")),
@@ -188,9 +191,9 @@ async test "otel: metrics carry the conventional names and the model attribute" 
   let output = metric(
     metrics, @semconv.gen_ai_client_inference_operation_output_tokens,
   )
-  assert_eq(output.points[0].point, @otlp.AsDouble(3.0))
+  assert_eq(output.points[0].point, @meter.AsDouble(3.0))
   let duration = metric(metrics, @semconv.gen_ai_client_operation_duration)
-  assert_eq(duration.kind, @otlp.Histogram(temporality=@otlp.Cumulative))
+  assert_eq(duration.kind, @meter.Histogram(temporality=@meter.Cumulative))
 }
 
 ///|

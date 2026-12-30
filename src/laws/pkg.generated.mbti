@@ -2,6 +2,8 @@
 package "moonbitstack/moonmuse/laws"
 
 // Values
+pub fn batch_counts_conserved(Int32, Int32, Int32) -> Bool
+
 pub fn cost_ledger_monotone_bounded(Int32, Int32, Int32) -> Bool
 
 pub fn delta_seq_monotonic(Int32) -> Int32
@@ -9,6 +11,16 @@ pub fn delta_seq_monotonic(Int32) -> Int32
 pub fn dual_bucket_debit_non_negative(Int32, Int32, Int32) -> Bool
 
 pub fn fallback_index_in_range(Int32, Int32) -> Int32
+
+pub fn hedged_winner_single_bill(Int32, Int32, Bool) -> Int32
+
+pub fn knob_override_idempotent(Int32, Int32, Bool) -> Int32
+
+pub fn micro_batch_size_bounded(Int32, Int32) -> Int32
+
+pub fn partial_json_depth_non_negative(Int32, Bool) -> Int32
+
+pub fn prompt_cache_bounded(Int32, Int32) -> Int32
 
 pub fn rate_limit_blocks_zero_tokens(Int32, Int32) -> Bool
 

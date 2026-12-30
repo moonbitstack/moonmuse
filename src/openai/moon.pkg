@@ -15,7 +15,8 @@ warnings = "-29"
 options(
   targets: {
     "client.mbt": [ "native", "wasm" ],
-    "extras.mbt": [ "native", "wasm" ],
+    "media.mbt": [ "native", "wasm" ],
+    "batch.mbt": [ "native", "wasm" ],
     "client_wbtest.mbt": [ "native", "wasm" ],
   },
 )

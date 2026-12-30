@@ -123,10 +123,12 @@ pub struct Client {
 pub fn Client::at(Self, String) -> Self
 pub async fn Client::batch(Self, String) -> Batch raise @moonmuse.LlmError
 pub async fn Client::batches(Self) -> Array[Batch] raise @moonmuse.LlmError
+pub async fn Client::cancel_batch(Self, String) -> Batch raise @moonmuse.LlmError
 pub async fn Client::chat(Self, @moonmuse.Request) -> @moonmuse.Reply raise @moonmuse.LlmError
 pub async fn Client::delete_file(Self, String) -> Bool raise @moonmuse.LlmError
 pub async fn Client::embed(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
 pub async fn Client::file(Self, String) -> FileInfo raise @moonmuse.LlmError
+pub async fn Client::file_content(Self, String) -> String raise @moonmuse.LlmError
 pub async fn Client::files(Self) -> Array[FileInfo] raise @moonmuse.LlmError
 pub async fn Client::fine_tune(Self, String) -> FineTune raise @moonmuse.LlmError
 pub async fn Client::fine_tunes(Self) -> Array[FineTune] raise @moonmuse.LlmError

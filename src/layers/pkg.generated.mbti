@@ -11,6 +11,8 @@ import {
 }
 
 // Values
+pub fn batched_embed(&@moonmuse.EmbedModel, max_batch? : Int32) -> Batcher
+
 pub fn cached(&@moonmuse.Provider, &Cache) -> &@moonmuse.Provider
 
 pub fn fallback(Array[&@moonmuse.Provider]) -> &@moonmuse.Provider
@@ -30,6 +32,14 @@ pub fn should_switch(@moonmuse.LlmError) -> Bool
 // Errors
 
 // Types and methods
+pub struct Batcher {
+  inner : &@moonmuse.EmbedModel
+  max_batch : Int32
+}
+pub async fn Batcher::embed_batch(Self, String, Array[String]) -> Array[Array[Double]] raise @moonmuse.LlmError
+pub fn Batcher::new(&@moonmuse.EmbedModel, max_batch? : Int32) -> Self
+pub impl @moonmuse.EmbedModel for Batcher
+
 pub struct Cached {
   inner : &@moonmuse.Provider
   cache : &Cache

@@ -8,6 +8,7 @@ import {
   "moonbitstack/moonmuse/transport",
   "moonbitstack/mooncrypt/hash/sha2",
   "moonbitstack/mooncrypt/mac/hmac",
+  "moonbitstack/moonzip",
   "moonbitlang/async",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",

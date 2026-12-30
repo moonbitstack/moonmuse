@@ -99,3 +99,114 @@ pub fn cost_ledger_monotone_bounded(
 } {
   spent_cents + delta_cents <= budget_cents
 }
+
+///|
+pub fn batch_counts_conserved(
+  completed : Int32,
+  failed : Int32,
+  total : Int32,
+) -> Bool where {
+  proof_require: completed >= 0 &&
+  failed >= 0 &&
+  total >= 0 &&
+  completed <= 1000000 &&
+  failed <= 1000000 &&
+  total <= 2000000 &&
+  completed + failed <= total,
+  proof_ensure: res => res,
+} {
+  total - completed - failed >= 0
+}
+
+///|
+pub fn prompt_cache_bounded(
+  cached_tokens : Int32,
+  input_tokens : Int32,
+) -> Int32 where {
+  proof_require: cached_tokens >= 0 &&
+  input_tokens >= 0 &&
+  cached_tokens <= input_tokens &&
+  input_tokens <= 1048576,
+  proof_ensure: res => res >= 0 && res <= input_tokens,
+} {
+  input_tokens - cached_tokens
+}
+
+///|
+pub fn hedged_winner_single_bill(
+  primary_cost : Int32,
+  hedge_cost : Int32,
+  primary_won : Bool,
+) -> Int32 where {
+  proof_require: primary_cost >= 0 &&
+  hedge_cost >= 0 &&
+  primary_cost <= 1000000 &&
+  hedge_cost <= 1000000,
+  proof_ensure: res => {
+    res >= 0 &&
+    res <= primary_cost + hedge_cost &&
+    (if primary_won { res == primary_cost } else { res == hedge_cost })
+  },
+} {
+  if primary_won {
+    primary_cost
+  } else {
+    hedge_cost
+  }
+}
+
+///|
+pub fn partial_json_depth_non_negative(
+  depth : Int32,
+  opening : Bool,
+) -> Int32 where {
+  proof_require: depth >= 0 && depth < 1024,
+  proof_ensure: res => res >= 0,
+} {
+  if opening {
+    depth + 1
+  } else if depth > 0 {
+    depth - 1
+  } else {
+    0
+  }
+}
+
+///|
+pub fn micro_batch_size_bounded(
+  queued : Int32,
+  max_batch : Int32,
+) -> Int32 where {
+  proof_require: queued > 0 &&
+  max_batch > 0 &&
+  queued <= 100000 &&
+  max_batch <= 4096,
+  proof_ensure: res => res >= 1 && res <= max_batch && res <= queued,
+} {
+  if queued < max_batch {
+    queued
+  } else {
+    max_batch
+  }
+}
+
+///|
+pub fn knob_override_idempotent(
+  preset : Int32,
+  config : Int32,
+  has_config : Bool,
+) -> Int32 where {
+  proof_require: preset >= 0 &&
+  config >= 0 &&
+  preset <= 100000 &&
+  config <= 100000,
+  proof_ensure: res => {
+    if has_config { config == res } else { res >= 0 && res == preset }
+  },
+} {
+  if has_config {
+    config
+  } else {
+    preset
+  }
+}

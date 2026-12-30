@@ -133,22 +133,9 @@ fn read_headers(
 
 ///|
 /// The CRC-32 the framing checks, in the reflected IEEE form the protocol names.
+/// Delegates to `moonbitstack/moonzip`'s canonical CRC-32 implementation.
 pub fn crc32(data : BytesView) -> Int32 {
-  // The shift is logical, so the register is unsigned: an arithmetic shift on a signed
-  // integer would drag the sign bit down and produce a checksum that is merely wrong.
-  let mut crc : UInt32 = 0xFFFF_FFFF
-  for byte in data {
-    crc = crc ^ byte.to_uint()
-    for i = 0; i < 8; i = i + 1 {
-      if (crc & 1) == 1 {
-        crc = (crc >> 1) ^ 0xEDB8_8320
-      } else {
-        crc = crc >> 1
-      }
-      let _ = i
-    }
-  }
-  (crc ^ 0xFFFF_FFFF).reinterpret_as_int()
+  @moonzip.crc32(data).reinterpret_as_int()
 }
 
 ///|
