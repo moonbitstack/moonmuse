@@ -15,8 +15,6 @@ pub fn converse_body(@moonmuse.Request) -> @json.Json
 
 pub fn converse_reply(@json.Json) -> @moonmuse.Reply raise @moonmuse.LlmError
 
-pub fn crc32(BytesView) -> Int32
-
 pub fn empty_hash() -> String
 
 pub fn encode_frame(String, Bytes) -> Bytes

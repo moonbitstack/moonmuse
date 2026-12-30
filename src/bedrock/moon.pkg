@@ -20,6 +20,7 @@ warnings = "-29"
 
 import {
   "moonbitstack/moonmuse/fake",
+  "moonbitstack/moonzip",
   "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonjson",
@@ -28,8 +29,8 @@ import {
 
 import {
   "moonbitstack/moonmuse",
-  "moonbitstack/moonnet/tcp",
   "moonbitlang/async",
+  "moonbitlang/async/socket",
   "moonbitlang/core/encoding/utf8",
 } for "wbtest"
 

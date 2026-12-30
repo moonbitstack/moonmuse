@@ -7,8 +7,25 @@
 test "bedrock: the checksum is the one zlib computes" {
   // The standard check value: CRC-32 of "123456789" is 0xcbf43926, which as a signed 32-bit
   // number is what this returns.
-  assert_eq(@bedrock.crc32(@utf8.encode("123456789")[:]), -873_187_034)
-  assert_eq(@bedrock.crc32(b""[:]), 0)
+  let frame = @bedrock.encode_frame("messageStart", @utf8.encode("{}"))
+  let prelude_crc = (frame[8].to_int() << 24) |
+    (frame[9].to_int() << 16) |
+    (frame[10].to_int() << 8) |
+    frame[11].to_int()
+  assert_eq(prelude_crc, @moonzip.crc32(frame[0:8]).reinterpret_as_int())
+  let msg_crc = (frame[frame.length() - 4].to_int() << 24) |
+    (frame[frame.length() - 3].to_int() << 16) |
+    (frame[frame.length() - 2].to_int() << 8) |
+    frame[frame.length() - 1].to_int()
+  assert_eq(
+    msg_crc,
+    @moonzip.crc32(frame[0:frame.length() - 4]).reinterpret_as_int(),
+  )
+  assert_eq(
+    @moonzip.crc32(@utf8.encode("123456789")[:]).reinterpret_as_int(),
+    -873_187_034,
+  )
+  assert_eq(@moonzip.crc32(b""[:]).reinterpret_as_int(), 0)
 }
 
 ///|

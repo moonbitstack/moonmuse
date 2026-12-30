@@ -54,6 +54,22 @@ pub struct Retrying {
 }
 
 ///|
+/// Portable real-time sleep used by retry and rate limiting when no test stub is injected.
+#cfg(not(target="wasm-gc"))
+async fn sleep(ms : Int32) -> Unit noraise {
+  @async.sleep(ms)
+}
+
+///|
+/// On wasm-gc a sleep may be cancelled; swallow cancellation so the caller surfaces it next.
+#cfg(target="wasm-gc")
+async fn sleep(ms : Int32) -> Unit noraise {
+  @async.sleep(ms) catch {
+    _ => ()
+  }
+}
+
+///|
 /// Wrap `inner`. `wait` is the sleep, injectable so a test observes the schedule instead of
 /// living through it.
 pub fn retry(

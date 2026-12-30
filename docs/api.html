@@ -56,7 +56,7 @@
     <div class="head-page">
       <p class="eyebrow">Reference</p>
       <h1>Every package, in order</h1>
-      <p class="lede">Generated from each package's interface file and the comments above its declarations: 526 public declarations across 18 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
+      <p class="lede">Generated from each package's interface file and the comments above its declarations: 563 public declarations across 19 packages. A type is followed by its methods, because that is where a reader looks for them.</p>
     </div>
 
     <div class="doc-shell api">
@@ -71,6 +71,7 @@
           <li><a href="#pkg-gemini" style="padding-left:22px">gemini</a></li>
           <li><a href="#pkg-ollama" style="padding-left:22px">ollama</a></li>
           <li><a href="#pkg-bedrock" style="padding-left:22px">bedrock</a></li>
+          <li><a href="#pkg-realtime" style="padding-left:22px">realtime</a></li>
           <li><a href="#group-around"><span class="n">›</span>Around one call</a></li>
           <li><a href="#pkg-toolbox" style="padding-left:22px">toolbox</a></li>
           <li><a href="#pkg-structured" style="padding-left:22px">structured</a></li>
@@ -1035,10 +1036,6 @@
 <div class="name"><span class="kind">fn</span>converse_reply</div>
 <div class="body"><div class="sig">pub fn converse_reply(@json.Json) -&gt; @moonmuse.Reply raise @moonmuse.LlmError</div><p>The reply a Converse body describes.</p></div>
 </div>
-<div class="item" id="bedrock-crc32">
-<div class="name"><span class="kind">fn</span>crc32</div>
-<div class="body"><div class="sig">pub fn crc32(BytesView) -&gt; Int32</div><p>The CRC-32 the framing checks, in the reflected IEEE form the protocol names. Delegates to <code>moonbitstack/moonzip</code>'s canonical CRC-32 implementation.</p></div>
-</div>
 <div class="item" id="bedrock-empty-hash">
 <div class="name"><span class="kind">fn</span>empty_hash</div>
 <div class="body"><div class="sig">pub fn empty_hash() -&gt; String</div><p>The hash of an empty body, which is what a GET sends.</p></div>
@@ -1066,6 +1063,113 @@
 <div class="item" id="bedrock-string-to-sign">
 <div class="name"><span class="kind">fn</span>string_to_sign</div>
 <div class="body"><div class="sig">pub fn string_to_sign(String, String, String, String, String) -&gt; String</div><p>The string that is signed: the algorithm, the stamp, the scope and the hash of the canonical request.</p></div>
+</div>
+</section>
+<section class="pkg" id="pkg-realtime">
+<div class="pkg-head"><h3>realtime</h3><span class="path">moonbitstack/moonmuse/realtime</span></div><p class="pkg-ref">Bidirectional Realtime WebSocket session framing, state machine, and transport-injected client for low-latency multimodal voice and tool sessions.</p>
+<div class="item" id="realtime-Transport">
+<div class="name"><span class="kind">trait</span>Transport</div>
+<div class="body"><div class="sig">pub(open) trait Transport {
+  async fn send(Self, String) -&gt; Unit raise @moonmuse.LlmError
+  async fn recv(Self) -&gt; String? raise @moonmuse.LlmError
+  async fn close(Self) -&gt; Unit
+}</div><p>Full-duplex text-frame transport backing a <code>Client</code>.</p></div>
+</div>
+<div class="item" id="realtime-Client">
+<div class="name"><span class="kind">type</span>Client</div>
+<div class="body"><div class="sig">pub struct Client {
+  transport : &amp;Transport
+  session : Session
+  mut seq : Int32
+}</div><p>Stateful client combining a <code>Transport</code> with the pure <code>Session</code> state machine.</p><div class="methods"><div class="sig">pub async fn Client::append_audio(Self, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Stream a base64-encoded audio chunk to the input buffer.</p><div class="sig">pub async fn Client::cancel(Self) -&gt; String? raise @moonmuse.LlmError</div><p>Interrupt the active response immediately, flushing local buffers and emitting <code>response.cancel</code> over the wire so the server stops sending stale audio.</p><div class="sig">pub async fn Client::clear_audio(Self) -&gt; Unit raise @moonmuse.LlmError</div><p>Clear the input audio buffer on the server.</p><div class="sig">pub async fn Client::close(Self) -&gt; Unit</div><p>Close the underlying transport.</p><div class="sig">pub async fn Client::commit_audio(Self) -&gt; Unit raise @moonmuse.LlmError</div><p>Commit the buffered input audio to end the user turn.</p><div class="sig">pub async fn Client::create_response(Self, instructions? : String) -&gt; Unit raise @moonmuse.LlmError</div><p>Ask the server to start generating a new response.</p><div class="sig">pub fn Client::new(&amp;Transport) -&gt; Self</div><p>Wrap an already-connected duplex transport into a <code>Client</code>.</p><div class="sig">pub async fn Client::next_event(Self) -&gt; ServerEvent? raise @moonmuse.LlmError</div><p>Receive the next accepted server event, automatically skipping stale frames belonging to cancelled responses. Returns <code>None</code> when the transport closes.</p><div class="sig">pub async fn Client::send_event(Self, ClientEvent) -&gt; Unit raise @moonmuse.LlmError</div><p>Encode and transmit a single client event.</p><div class="sig">pub async fn Client::send_text(Self, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Send a user text message item.</p><div class="sig">pub async fn Client::send_tool_result(Self, String, String) -&gt; Unit raise @moonmuse.LlmError</div><p>Send the output of a completed tool call.</p><div class="sig">pub fn Client::session(Self) -&gt; Session</div><p>Access the underlying session state machine.</p><div class="sig">pub async fn Client::update_session(Self, SessionConfig) -&gt; Unit raise @moonmuse.LlmError</div><p>Update session parameters.</p></div></div>
+</div>
+<div class="item" id="realtime-Session">
+<div class="name"><span class="kind">type</span>Session</div>
+<div class="body"><div class="sig">pub struct Session {
+  mut session_id : String
+  mut active_response : String?
+  mut speaking : Bool
+  mut interrupted_count : Int32
+  cancelled : Map[String, Bool]
+  audio_chunks : Array[String]
+  mut text_buf : StringBuilder
+  mut transcript_buf : StringBuilder
+  call_args : Map[String, StringBuilder]
+  call_names : Map[String, String]
+  completed_calls : Array[(String, String, String)]
+}</div><p>Mutable state accumulated across a full-duplex voice/tool session.</p><div class="methods"><div class="sig">pub fn Session::active_response(Self) -&gt; String?</div><p>The currently streaming response id, if any.</p><div class="sig">pub fn Session::apply(Self, ServerEvent) -&gt; Bool</div><p>Apply a decoded server event to the session state. Returns <code>true</code> if the event was accepted, or <code>false</code> if it was dropped as stale output belonging to a previously cancelled response.</p><div class="sig">pub fn Session::audio_chunks(Self) -&gt; Array[String]</div><p>Audio delta payloads accumulated for the current turn.</p><div class="sig">pub fn Session::calls(Self) -&gt; Array[(String, String, String)]</div><p>Completed function calls <code>(call_id, name, arguments)</code> collected so far.</p><div class="sig">pub fn Session::cancel(Self) -&gt; String?</div><p>Interrupt the active response immediately (user barge-in). Marks the response cancelled so late frames from the server are dropped, flushes buffered audio/text for that turn, and returns the cancelled <code>response_id</code> if one was active.</p><div class="sig">pub fn Session::id(Self) -&gt; String</div><p>The server-assigned session id once <code>session.created</code> arrives.</p><div class="sig">pub fn Session::interrupted_count(Self) -&gt; Int32</div><p>Number of times <code>cancel()</code> has interrupted an active response.</p><div class="sig">pub fn Session::is_speaking(Self) -&gt; Bool</div><p>Whether server VAD currently considers the user to be speaking.</p><div class="sig">pub fn Session::new() -&gt; Self</div><p>Start a fresh session with no active response.</p><div class="sig">pub fn Session::text(Self) -&gt; String</div><p>Text accumulated for the current turn.</p><div class="sig">pub fn Session::transcript(Self) -&gt; String</div><p>Audio transcript accumulated for the current turn.</p></div></div>
+</div>
+<div class="item" id="realtime-SessionConfig">
+<div class="name"><span class="kind">type</span>SessionConfig</div>
+<div class="body"><div class="sig">pub(all) struct SessionConfig {
+  model : String
+  voice : String
+  instructions : String
+  input_format : AudioFormat
+  output_format : AudioFormat
+  turn_detection : TurnDetection
+  tools : Array[@moonmuse.Tool]
+  temperature : Double?
+}</div><p>Session parameters sent via <code>session.update</code>.</p><div class="methods"><div class="sig">pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@moonmuse.Tool], temperature? : Double) -&gt; Self</div><p>Default voice session configuration.</p></div></div>
+</div>
+<div class="item" id="realtime-AudioFormat">
+<div class="name"><span class="kind">type</span>AudioFormat</div>
+<div class="body"><div class="sig">pub(all) enum AudioFormat {
+  Pcm16
+  G711Ulaw
+  G711Alaw
+}</div><p>Audio sample encoding exchanged on the realtime wire.</p><div class="methods"><div class="sig">pub fn AudioFormat::parse(String) -&gt; Self</div><p>Parse an audio format name from the wire.</p><div class="sig">pub fn AudioFormat::wire(Self) -&gt; String</div><p>Wire name for an audio format.</p></div></div>
+</div>
+<div class="item" id="realtime-ClientEvent">
+<div class="name"><span class="kind">type</span>ClientEvent</div>
+<div class="body"><div class="sig">pub(all) enum ClientEvent {
+  SessionUpdate(SessionConfig)
+  AudioAppend(audio~ : String)
+  AudioCommit
+  AudioClear
+  TextCreate(text~ : String)
+  ToolResult(call_id~ : String, output~ : String)
+  ResponseCreate(instructions~ : String?)
+  ResponseCancel(response_id~ : String?)
+}</div><p>Outgoing client event sent over the WebSocket connection.</p></div>
+</div>
+<div class="item" id="realtime-ServerEvent">
+<div class="name"><span class="kind">type</span>ServerEvent</div>
+<div class="body"><div class="sig">pub(all) enum ServerEvent {
+  SessionCreated(id~ : String)
+  SessionUpdated(id~ : String)
+  SpeechStarted(audio_ms~ : Int32, item_id~ : String)
+  SpeechStopped(audio_ms~ : Int32, item_id~ : String)
+  AudioCommitted(item_id~ : String)
+  AudioCleared
+  ResponseCreated(response_id~ : String)
+  AudioDelta(response_id~ : String, item_id~ : String, delta~ : String)
+  AudioDone(response_id~ : String, item_id~ : String)
+  TextDelta(response_id~ : String, delta~ : String)
+  TextDone(response_id~ : String, text~ : String)
+  TranscriptDelta(response_id~ : String, delta~ : String)
+  TranscriptDone(response_id~ : String, transcript~ : String)
+  CallArgsDelta(response_id~ : String, call_id~ : String, name~ : String, delta~ : String)
+  CallArgsDone(response_id~ : String, call_id~ : String, name~ : String, arguments~ : String)
+  ResponseDone(response_id~ : String, status~ : String)
+  ErrorEvent(code~ : String, message~ : String)
+  Unknown(kind~ : String, raw~ : @json.Json)
+}</div><p>Incoming server event decoded from a WebSocket text frame.</p><div class="methods"><div class="sig">pub fn ServerEvent::to_delta(Self) -&gt; @moonmuse.Delta?</div><p>Project a text-bearing or tool-call server event into the shared <code>Delta</code> stream shape.</p></div></div>
+</div>
+<div class="item" id="realtime-TurnDetection">
+<div class="name"><span class="kind">type</span>TurnDetection</div>
+<div class="body"><div class="sig">pub(all) enum TurnDetection {
+  ServerVad(threshold~ : Double, prefix_ms~ : Int32, silence_ms~ : Int32)
+  Disabled
+}</div><p>Server-side voice activity detection configuration.</p></div>
+</div>
+<div class="item" id="realtime-decode-server">
+<div class="name"><span class="kind">fn</span>decode_server</div>
+<div class="body"><div class="sig">pub fn decode_server(StringView) -&gt; ServerEvent raise @moonmuse.LlmError</div><p>Decode a server Realtime WebSocket JSON text frame into a <code>ServerEvent</code>.</p></div>
+</div>
+<div class="item" id="realtime-encode-client">
+<div class="name"><span class="kind">fn</span>encode_client</div>
+<div class="body"><div class="sig">pub fn encode_client(ClientEvent, event_id? : String) -&gt; String</div><p>Encode a client event into a Realtime WebSocket JSON text frame.</p></div>
 </div>
 </section>
 </div>

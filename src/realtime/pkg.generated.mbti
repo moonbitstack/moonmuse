@@ -1,0 +1,147 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonmuse/realtime"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonmuse",
+}
+
+// Values
+pub fn decode_server(StringView) -> ServerEvent raise @moonmuse.LlmError
+
+pub fn encode_client(ClientEvent, event_id? : String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AudioFormat {
+  Pcm16
+  G711Ulaw
+  G711Alaw
+}
+pub fn AudioFormat::equal(Self, Self) -> Bool
+pub fn AudioFormat::not_equal(Self, Self) -> Bool
+pub fn AudioFormat::parse(String) -> Self
+pub fn AudioFormat::to_repr(Self) -> @debug.Repr
+pub fn AudioFormat::wire(Self) -> String
+
+pub struct Client {
+  transport : &Transport
+  session : Session
+  mut seq : Int32
+}
+pub async fn Client::append_audio(Self, String) -> Unit raise @moonmuse.LlmError
+pub async fn Client::cancel(Self) -> String? raise @moonmuse.LlmError
+pub async fn Client::clear_audio(Self) -> Unit raise @moonmuse.LlmError
+pub async fn Client::close(Self) -> Unit
+pub async fn Client::commit_audio(Self) -> Unit raise @moonmuse.LlmError
+pub async fn Client::create_response(Self, instructions? : String) -> Unit raise @moonmuse.LlmError
+pub fn Client::new(&Transport) -> Self
+pub async fn Client::next_event(Self) -> ServerEvent? raise @moonmuse.LlmError
+pub async fn Client::send_event(Self, ClientEvent) -> Unit raise @moonmuse.LlmError
+pub async fn Client::send_text(Self, String) -> Unit raise @moonmuse.LlmError
+pub async fn Client::send_tool_result(Self, String, String) -> Unit raise @moonmuse.LlmError
+pub fn Client::session(Self) -> Session
+pub async fn Client::update_session(Self, SessionConfig) -> Unit raise @moonmuse.LlmError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ClientEvent {
+  SessionUpdate(SessionConfig)
+  AudioAppend(audio~ : String)
+  AudioCommit
+  AudioClear
+  TextCreate(text~ : String)
+  ToolResult(call_id~ : String, output~ : String)
+  ResponseCreate(instructions~ : String?)
+  ResponseCancel(response_id~ : String?)
+}
+pub fn ClientEvent::equal(Self, Self) -> Bool
+pub fn ClientEvent::not_equal(Self, Self) -> Bool
+pub fn ClientEvent::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ServerEvent {
+  SessionCreated(id~ : String)
+  SessionUpdated(id~ : String)
+  SpeechStarted(audio_ms~ : Int32, item_id~ : String)
+  SpeechStopped(audio_ms~ : Int32, item_id~ : String)
+  AudioCommitted(item_id~ : String)
+  AudioCleared
+  ResponseCreated(response_id~ : String)
+  AudioDelta(response_id~ : String, item_id~ : String, delta~ : String)
+  AudioDone(response_id~ : String, item_id~ : String)
+  TextDelta(response_id~ : String, delta~ : String)
+  TextDone(response_id~ : String, text~ : String)
+  TranscriptDelta(response_id~ : String, delta~ : String)
+  TranscriptDone(response_id~ : String, transcript~ : String)
+  CallArgsDelta(response_id~ : String, call_id~ : String, name~ : String, delta~ : String)
+  CallArgsDone(response_id~ : String, call_id~ : String, name~ : String, arguments~ : String)
+  ResponseDone(response_id~ : String, status~ : String)
+  ErrorEvent(code~ : String, message~ : String)
+  Unknown(kind~ : String, raw~ : @json.Json)
+}
+pub fn ServerEvent::equal(Self, Self) -> Bool
+pub fn ServerEvent::not_equal(Self, Self) -> Bool
+pub fn ServerEvent::to_delta(Self) -> @moonmuse.Delta?
+pub fn ServerEvent::to_repr(Self) -> @debug.Repr
+
+pub struct Session {
+  mut session_id : String
+  mut active_response : String?
+  mut speaking : Bool
+  mut interrupted_count : Int32
+  cancelled : Map[String, Bool]
+  audio_chunks : Array[String]
+  mut text_buf : StringBuilder
+  mut transcript_buf : StringBuilder
+  call_args : Map[String, StringBuilder]
+  call_names : Map[String, String]
+  completed_calls : Array[(String, String, String)]
+}
+pub fn Session::active_response(Self) -> String?
+pub fn Session::apply(Self, ServerEvent) -> Bool
+pub fn Session::audio_chunks(Self) -> Array[String]
+pub fn Session::calls(Self) -> Array[(String, String, String)]
+pub fn Session::cancel(Self) -> String?
+pub fn Session::id(Self) -> String
+pub fn Session::interrupted_count(Self) -> Int32
+pub fn Session::is_speaking(Self) -> Bool
+pub fn Session::new() -> Self
+pub fn Session::text(Self) -> String
+pub fn Session::transcript(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionConfig {
+  model : String
+  voice : String
+  instructions : String
+  input_format : AudioFormat
+  output_format : AudioFormat
+  turn_detection : TurnDetection
+  tools : Array[@moonmuse.Tool]
+  temperature : Double?
+}
+pub fn SessionConfig::equal(Self, Self) -> Bool
+pub fn SessionConfig::new(model? : String, voice? : String, instructions? : String, input_format? : AudioFormat, output_format? : AudioFormat, turn_detection? : TurnDetection, tools? : Array[@moonmuse.Tool], temperature? : Double) -> Self
+pub fn SessionConfig::not_equal(Self, Self) -> Bool
+pub fn SessionConfig::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TurnDetection {
+  ServerVad(threshold~ : Double, prefix_ms~ : Int32, silence_ms~ : Int32)
+  Disabled
+}
+pub fn TurnDetection::equal(Self, Self) -> Bool
+pub fn TurnDetection::not_equal(Self, Self) -> Bool
+pub fn TurnDetection::to_repr(Self) -> @debug.Repr
+
+// Type aliases
+
+// Traits
+pub(open) trait Transport {
+  async fn send(Self, String) -> Unit raise @moonmuse.LlmError
+  async fn recv(Self) -> String? raise @moonmuse.LlmError
+  async fn close(Self) -> Unit
+}

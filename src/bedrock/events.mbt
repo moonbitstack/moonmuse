@@ -134,7 +134,7 @@ fn read_headers(
 ///|
 /// The CRC-32 the framing checks, in the reflected IEEE form the protocol names.
 /// Delegates to `moonbitstack/moonzip`'s canonical CRC-32 implementation.
-pub fn crc32(data : BytesView) -> Int32 {
+fn crc32(data : BytesView) -> Int32 {
   @moonzip.crc32(data).reinterpret_as_int()
 }
 

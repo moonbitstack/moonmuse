@@ -12,7 +12,7 @@ priv struct Wire {
 }
 
 ///|
-async fn answer_once(listener : @tcp.Listener, wire : Wire) -> Unit {
+async fn answer_once(listener : @socket.TcpServer, wire : Wire) -> Unit {
   let (conn, _) = listener.accept()
   wire.seen = match conn.read_until("\r\n\r\n") {
     Some(head) => head
@@ -29,8 +29,8 @@ async fn answer_once(listener : @tcp.Listener, wire : Wire) -> Unit {
 
 ///|
 async fn[X] with_wire(wire : Wire, body : async (String) -> X) -> X {
-  let listener = @tcp.listen(host="127.0.0.1", port=0)
-  let port = listener.addr().port()
+  let listener = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let port = listener.addr.port()
   @async.with_task_group(group => {
     group.spawn_bg(() => answer_once(listener, wire))
     let out = body("http://127.0.0.1:" + port.to_string())

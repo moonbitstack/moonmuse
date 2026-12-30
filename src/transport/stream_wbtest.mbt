@@ -16,7 +16,7 @@ priv struct Wire {
 
 ///|
 /// Answer one request with the script.
-async fn answer_once(listener : @tcp.Listener, wire : Wire) -> Unit {
+async fn answer_once(listener : @socket.TcpServer, wire : Wire) -> Unit {
   let (conn, _) = listener.accept()
   let _ = conn.read_until("\r\n\r\n")
   conn.write(wire.head)
@@ -36,8 +36,8 @@ async fn answer_once(listener : @tcp.Listener, wire : Wire) -> Unit {
 ///|
 /// Run `body` against a server that answers with `wire`, on a port the system chose.
 async fn[X] with_wire(wire : Wire, body : async (Int32) -> X) -> X {
-  let listener = @tcp.listen(host="127.0.0.1", port=0)
-  let port = listener.addr().port()
+  let listener = @socket.TcpServer(@socket.Addr::parse("127.0.0.1:0"))
+  let port = listener.addr.port()
   @async.with_task_group(group => {
     group.spawn_bg(() => answer_once(listener, wire))
     let out = body(port)

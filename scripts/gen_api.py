@@ -35,7 +35,7 @@ GROUPS = [
         "formats",
         "Wire formats",
         "One package per specification, each with a client and the reader and writer for its JSON.",
-        ["openai", "anthropic", "gemini", "ollama", "bedrock"],
+        ["openai", "anthropic", "gemini", "ollama", "bedrock", "realtime"],
     ),
     (
         "around",
