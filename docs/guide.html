@@ -185,21 +185,23 @@ whole answer: Air scatters blue light more than red, so the sky looks blue.</div
           <div class="listing-bar"><span class="label">MoonBit</span><span class="spacer"></span></div>
 <pre data-lang="mbt">let provider = @fake.Fake::new([
   @moonmuse.Reply::new(
-    @moonmuse.Message::new(@moonmuse.Assistant, [
-      @moonmuse.Part::call(
-        "c1",
-        "add",
-        @moonmuse.parse_json_lossy("{\"a\":2,\"b\":40}"),
-      ),
+    @moonmuse.Message::new(@moonmuse.Role::Assistant, [
+      @moonmuse.Part::call("c1", "add", { "a": 2, "b": 40 }),
     ]),
-    finish=@moonmuse.Calls,
+    finish=@moonmuse.Finish::Calls,
   ),
   @moonmuse.Reply::new(@moonmuse.Message::assistant("The sum is 42.")),
 ])
 let tools = @toolbox.Toolbox::new()
 tools.add(@moonmuse.Tool::new("add", "Add two integers"), args => {
-  let a = @moonmuse.json_int(args, "a").unwrap_or(0)
-  let b = @moonmuse.json_int(args, "b").unwrap_or(0)
+  let a = match args {
+    { "a": Number(n, ..), .. } => n.to_int()
+    _ => 0
+  }
+  let b = match args {
+    { "b": Number(n, ..), .. } => n.to_int()
+    _ => 0
+  }
   (a + b).to_string()
 })
 let reply = @toolbox.run(
@@ -256,7 +258,12 @@ let celsius = @structured.ask(
   ]),
   name="weather",
   schema~,
-  decode=json => @moonmuse.json_int(json, "celsius"),
+  decode=json => {
+    match json {
+      { "celsius": Number(n, ..), .. } => Some(n.to_int())
+      _ => None
+    }
+  },
 )
 println("celsius: " + celsius.to_string())</pre>
         </div>
