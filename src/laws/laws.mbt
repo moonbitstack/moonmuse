@@ -201,7 +201,11 @@ pub fn knob_override_idempotent(
   preset <= 100000 &&
   config <= 100000,
   proof_ensure: res => {
-    if has_config { config == res } else { res >= 0 && res == preset }
+    if has_config {
+      config == res
+    } else {
+      res >= 0 && res == preset
+    }
   },
 } {
   if has_config {
