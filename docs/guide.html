@@ -166,10 +166,10 @@ let request = @moonmuse.Request::new(
 let pieces = []
 let reply = provider.stream(request, delta => {
   match delta {
-    @moonmuse.Text(chunk) => pieces.push(chunk)
-    @moonmuse.CallStart(name~, ..) => println("call " + name)
-    @moonmuse.CallArgs(chunk~, ..) => println(chunk)
-    @moonmuse.Done(_) => ()
+    @moonmuse.Delta::Text(chunk) => pieces.push(chunk)
+    @moonmuse.Delta::CallStart(name~, ..) => println("call " + name)
+    @moonmuse.Delta::CallArgs(chunk~, ..) => println(chunk)
+    @moonmuse.Delta::Done(_) => ()
   }
 })
 println("pieces: " + pieces.length().to_string())
@@ -248,9 +248,11 @@ second answer: Answered by the second provider.</div>
         <div class="listing">
           <div class="listing-bar"><span class="label">MoonBit</span><span class="spacer"></span></div>
 <pre data-lang="mbt">let provider = @fake.Fake::text("{\"celsius\": 21}")
-let schema = @moonmuse.parse_json_lossy(
-  "{\"type\":\"object\",\"properties\":{\"celsius\":{\"type\":\"number\"}},\"required\":[\"celsius\"]}",
-)
+let schema : Json = {
+  "type": "object",
+  "properties": { "celsius": { "type": "number" } },
+  "required": ["celsius"],
+}
 let celsius = @structured.ask(
   provider,
   @moonmuse.Request::new("fake", [
